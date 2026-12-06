@@ -1,0 +1,69 @@
+// Crowdella free event kit: registration form → Google Sheet (Apps Script web app). ~2 KB, no dependencies.
+// Markup: <form data-register data-endpoint="https://script.google.com/macros/s/…/exec" data-event="<event id>"
+//   data-thanks="thank-you.html" data-msg-required="…" data-msg-email="…" data-msg-consent="…"
+//   data-msg-duplicate="…" data-msg-error="…" data-msg-sending="…"> … <div role="alert" data-form-status></div></form>
+// Field names: first_name, last_name, email, company, job_title, phone, country, consent (checkbox), website (honeypot).
+(() => {
+  const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+  // Keep UTM tags for the visit even if the visitor browses to another page first.
+  try {
+    const qs = new URLSearchParams(location.search);
+    UTM.forEach((k) => qs.get(k) && sessionStorage.setItem(k, qs.get(k)));
+  } catch (e) { /* storage blocked: UTM falls back to the current URL */ }
+  const utm = (k) => { try { return sessionStorage.getItem(k) || new URLSearchParams(location.search).get(k) || ''; } catch (e) { return ''; } };
+
+  document.querySelectorAll('form[data-register]').forEach((form) => {
+    const loadedAt = Date.now();
+    const status = form.querySelector('[data-form-status]');
+    const msg = (k) => form.dataset[`msg${k}`] || '';
+    const setStatus = (text, kind) => { if (status) { status.textContent = text; status.dataset.kind = kind || ''; } };
+    const fieldError = (input, text) => {
+      input.setAttribute('aria-invalid', text ? 'true' : 'false');
+      const el = form.querySelector(`[data-error-for="${input.name}"]`);
+      if (el) el.textContent = text || '';
+    };
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      setStatus('');
+      let firstBad = null;
+      form.querySelectorAll('input, select, textarea').forEach((input) => {
+        if (input.name === 'website' || input.type === 'hidden') return;
+        let err = '';
+        if (input.type === 'checkbox' && input.required && !input.checked) err = msg('Consent') || msg('Required');
+        else if (input.required && !String(input.value).trim()) err = msg('Required');
+        else if (input.type === 'email' && input.value && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(input.value.trim())) err = msg('Email');
+        fieldError(input, err);
+        if (err && !firstBad) firstBad = input;
+      });
+      if (firstBad) { firstBad.focus(); return; }
+
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint || /REPLACE/.test(endpoint)) { setStatus(msg('Error'), 'error'); console.warn('Registration endpoint not set (see sheets-registration/SETUP.md)'); return; }
+
+      const fd = new FormData(form);
+      const data = { event_id: form.dataset.event, language: document.documentElement.lang || '', page: location.href.split('?')[0], referrer: document.referrer, elapsed_ms: Date.now() - loadedAt };
+      for (const [k, v] of fd.entries()) data[k] = typeof v === 'string' ? v.trim() : v;
+      data.consent = !!form.querySelector('input[name="consent"]')?.checked;
+      data.consent_text = form.querySelector('[data-consent-text]')?.textContent.trim() || '';
+      UTM.forEach((k) => { data[k] = utm(k); });
+
+      const button = form.querySelector('[type="submit"]');
+      const label = button?.textContent;
+      if (button) { button.disabled = true; button.textContent = msg('Sending') || label; }
+      try {
+        // text/plain keeps this a "simple" request: no CORS preflight, which Apps Script can't answer.
+        const res = await fetch(endpoint, { method: 'POST', body: JSON.stringify(data), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow' });
+        const out = await res.json();
+        if (out.ok) { location.href = form.dataset.thanks || 'thank-you.html'; return; }
+        if (out.error === 'already_registered') setStatus(msg('Duplicate'), 'warning');
+        else if (out.field) { const input = form.querySelector(`[name="${out.field}"]`); if (input) { fieldError(input, out.error === 'invalid_email' ? msg('Email') : msg('Required')); input.focus(); } setStatus(msg('Error'), 'error'); }
+        else setStatus(msg('Error'), 'error');
+      } catch (e) {
+        setStatus(msg('Error'), 'error');
+      } finally {
+        if (button) { button.disabled = false; button.textContent = label; }
+      }
+    });
+  });
+})();

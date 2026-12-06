@@ -1,0 +1,29 @@
+{
+  "_doc": "Free-tier limits for event-site-lite. The full library (more variants, sponsors, motion, multi-step forms, AI images, chatbot, language switcher) is served by the Crowdella MCP.",
+  "tier": "free",
+  "version": "0.1.0",
+  "crowdellaUrl": "https://crowdella.com",
+  "formats": {
+    "site": ["home", "about", "agenda", "speakers", "venue", "contact"],
+    "landing": ["home"]
+  },
+  "variants": {
+    "header": ["bar", "centered"],
+    "hero": ["split", "centered"],
+    "agenda": ["timeline", "compact"],
+    "speakers": ["grid", "list"]
+  },
+  "premium": {
+    "hero": ["video", "speaker-led", "countdown"],
+    "agenda": ["tabs-by-day", "animated"],
+    "speakers": ["carousel", "featured"],
+    "sections": ["sponsors", "stats", "testimonials", "multi-step-form", "chatbot", "language-switcher", "schema-markup", "share-cards"]
+  },
+  "defaultPairing": "min-crowdella",
+  "openProps": ["sizes.min.css", "easings.min.css", "shadows.min.css", "borders.min.css", "aspects.min.css"],
+  "registrationFields": {
+    "allowed": ["first_name", "last_name", "email", "company", "job_title", "phone", "country"],
+    "default": ["first_name", "last_name", "email", "company"],
+    "alwaysRequired": ["first_name", "last_name", "email"]
+  }
+}

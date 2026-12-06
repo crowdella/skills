@@ -1,0 +1,19 @@
+<section class="section section--sunken" id="agenda" aria-labelledby="agenda-title">
+  <div class="container stack" style="--stack-space:var(--space-md)">
+    <div class="section-head"><h2 id="agenda-title">{{t "agenda.title"}}</h2><p class="muted">{{agenda.timesIn}}</p></div>
+    {{#each agenda.days}}<div class="agenda-day">
+      {{#if agenda.multiDay}}<h3 class="agenda-day__title">{{label}}</h3>{{/if}}
+      <ol class="timeline" role="list">{{#each items}}
+        <li class="timeline__item{{#if isBreak}} timeline__item--break{{/if}}">
+          <p class="timeline__time"><time datetime="{{start}}">{{time}}</time></p>
+          <div class="timeline__body">
+            {{#if typeLabel}}<p class="tag">{{typeLabel}}</p>{{/if}}
+            <h4>{{title}}</h4>
+            {{#if description}}<p class="muted">{{description}}</p>{{/if}}
+            {{#if speakerNames}}<p class="timeline__speakers">{{icon "users"}}{{speakerNames}}</p>{{/if}}
+          </div>
+        </li>{{/each}}
+      </ol>
+    </div>{{/each}}
+  </div>
+</section>

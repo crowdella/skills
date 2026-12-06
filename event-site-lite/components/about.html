@@ -1,0 +1,11 @@
+<section class="section" id="about" aria-labelledby="about-title">
+  <div class="container grid">
+    <div class="lg:span-8 stack">
+      <h2 id="about-title">{{t "about.title"}}</h2>
+      {{#each about.paragraphs}}<p>{{this}}</p>{{/each}}
+    </div>
+    {{#if about.facts}}<aside class="lg:span-4">
+      <dl class="facts card">{{#each about.facts}}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}</dl>
+    </aside>{{/if}}
+  </div>
+</section>

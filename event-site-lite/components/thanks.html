@@ -1,0 +1,11 @@
+<section class="section thanks">
+  <div class="container--narrow stack" style="--stack-space:var(--space-sm)">
+    <p class="thanks__icon" aria-hidden="true">{{icon "check"}}</p>
+    <h1>{{t "thanks.title"}}</h1>
+    <p class="lead">{{thanks.body}}</p>
+    {{> event-meta}}
+    <p>{{t "thanks.add_to_calendar"}}</p>
+    {{{thanks.widgetHtml}}}
+    <p><a class="thanks__back" href="index.html">{{event.name}} {{icon "arrow-right"}}</a></p>
+  </div>
+</section>

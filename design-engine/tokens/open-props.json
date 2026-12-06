@@ -1,0 +1,13 @@
+{
+  "note": "Open Props files we vendor. Add a file here, then run: npm run sync-tokens",
+  "files": [
+    "sizes.min.css",
+    "easings.min.css",
+    "animations.min.css",
+    "shadows.min.css",
+    "borders.min.css",
+    "aspects.min.css",
+    "gradients.min.css",
+    "zindex.min.css"
+  ]
+}

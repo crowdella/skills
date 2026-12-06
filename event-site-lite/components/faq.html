@@ -1,0 +1,6 @@
+{{#if faq}}<section class="section" id="faq" aria-labelledby="faq-title">
+  <div class="container stack measure-narrow" style="--stack-space:var(--space-md)">
+    <h2 id="faq-title">{{t "faq.title"}}</h2>
+    <div class="faq">{{#each faq}}<details class="faq__item"><summary>{{q}}{{icon "chevron-down"}}</summary><p>{{a}}</p></details>{{/each}}</div>
+  </div>
+</section>{{/if}}

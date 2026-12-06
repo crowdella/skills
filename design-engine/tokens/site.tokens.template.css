@@ -1,0 +1,87 @@
+/*
+  Site tokens: the semantic layer every Crowdella site uses.
+  The brand-kit skill copies this file to <site>/css/site.tokens.css and fills the BRAND values
+  from the customer's brand kit. Templates use ONLY these semantic names, never raw Open Props
+  values or hex codes, so a brand swap is a one-file change.
+  Requires (in this order): tokens/open-props/*.min.css, then this file, then base.css.
+*/
+:root {
+  /* BRAND: filled from the brand kit */
+  --brand-primary: #4338CA;        /* main brand colour: buttons, links, focus */
+  --brand-primary-ink: #FFFFFF;    /* text on --brand-primary; must meet 4.5:1 */
+  --brand-accent: #E8573A;         /* one accent per section: highlights, badges */
+  --brand-accent-ink: #15161A;
+  --brand-ink: #15161A;            /* body text */
+  --brand-surface: #FAFAF7;        /* page background */
+  /* Named families only, no generic fallback here: base.css appends the language's CJK font
+     (--font-cjk, set by :lang rules) and then --font-fallback, so CJK glyphs reach Noto, not the system font. */
+  --font-heading: 'Space Grotesk';
+  --font-body: 'Inter';
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-fallback: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --brand-radius: var(--radius-2);  /* from the brand's buttons: radius-1 sharp … radius-round pill */
+
+  /* COLOUR ROLES (derived; adjust only if contrast fails) */
+  --color-text: var(--brand-ink);
+  --color-text-muted: color-mix(in oklab, var(--brand-ink) 68%, var(--brand-surface));
+  --color-bg: var(--brand-surface);
+  --color-bg-raised: color-mix(in oklab, var(--brand-surface) 92%, white);
+  --color-bg-sunken: color-mix(in oklab, var(--brand-surface) 94%, var(--brand-ink));
+  --color-border: color-mix(in oklab, var(--brand-ink) 14%, var(--brand-surface));
+  --color-link: var(--brand-primary);
+  --color-focus: var(--brand-primary);
+  --color-success: #15803D;
+  --color-danger: #B91C1C;
+
+  /* TYPE: fluid scale, 1.25 ratio at mobile → ~1.333 at desktop */
+  --text-xs: clamp(0.75rem, 0.72rem + 0.1vw, 0.8rem);
+  --text-sm: clamp(0.875rem, 0.85rem + 0.12vw, 0.94rem);
+  --text-base: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --text-lg: clamp(1.2rem, 1.12rem + 0.35vw, 1.4rem);
+  --text-xl: clamp(1.44rem, 1.3rem + 0.65vw, 1.875rem);
+  --text-2xl: clamp(1.73rem, 1.5rem + 1.1vw, 2.5rem);
+  --text-3xl: clamp(2.07rem, 1.7rem + 1.8vw, 3.33rem);
+  --text-4xl: clamp(2.49rem, 1.9rem + 2.9vw, 4.44rem);
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-body: 1.6;
+  --measure: 68ch;                 /* body line length target: 60-75 characters */
+
+  /* SPACE: Open Props size scale (4px base) */
+  --space-3xs: var(--size-1);      /* 4px */
+  --space-2xs: var(--size-2);      /* 8px */
+  --space-xs: var(--size-3);       /* 16px */
+  --space-sm: var(--size-5);       /* 24px */
+  --space-md: var(--size-7);       /* 32px */
+  --space-lg: var(--size-8);       /* 48px */
+  --space-xl: var(--size-9);       /* 64px */
+  --space-section: clamp(var(--size-9), 8vw, var(--size-11)); /* 64-120px between sections */
+
+  /* LAYOUT */
+  --container: 75rem;              /* 1200px */
+  --container-narrow: 45rem;       /* text-heavy pages */
+  --gutter: clamp(var(--size-3), 4vw, var(--size-7));
+  --grid-gap: clamp(var(--size-3), 2.5vw, var(--size-6));
+
+  /* SURFACES: max 2 shadow levels and 1 radius family per site */
+  --radius: var(--brand-radius);
+  --radius-lg: calc(var(--brand-radius) * 2);
+  --border: var(--border-size-1) solid var(--color-border);
+  --elevation-1: var(--shadow-2);  /* cards, inputs */
+  --elevation-2: var(--shadow-4);  /* popovers, sticky header */
+
+  /* ICONS: one stroke width per site */
+  --icon-stroke: 1.75;
+  --icon-sm: 1rem;
+  --icon-md: 1.25rem;
+  --icon-lg: 1.5rem;
+  --icon-feature: 2.5rem;          /* Phosphor marketing icons */
+
+  /* MOTION: 150-400ms, Open Props easings */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 400ms;
+  --ease-out: var(--ease-3);
+  --ease-emphasis: var(--ease-out-4);
+  --ease-spring: var(--ease-spring-2);
+}

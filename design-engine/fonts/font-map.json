@@ -1,0 +1,718 @@
+{
+  "_doc": {
+    "purpose": "Maps fonts found on a customer's site or files to a Google font we can self-host. Used by scripts/match-font.mjs and the brand-kit skill.",
+    "fit": {
+      "google": "The customer already uses this Google font: we self-host the same font.",
+      "metric": "Same character widths as the original, so text reflows identically. Use when matching layout matters (e.g. the customer's own pages).",
+      "close": "Same style and proportions; most visitors won't notice the difference.",
+      "approx": "Same mood and category; visibly different on close inspection. Tell the customer."
+    },
+    "rule": "Never copy the customer's font files. Use the match, or font files the customer uploads and holds a licence for (handled per site by the MCP, never stored in this repo)."
+  },
+  "googleFonts": [
+    "inter",
+    "roboto",
+    "open-sans",
+    "lato",
+    "montserrat",
+    "poppins",
+    "raleway",
+    "nunito",
+    "nunito-sans",
+    "merriweather",
+    "playfair-display",
+    "lora",
+    "source-sans-3",
+    "source-serif-4",
+    "work-sans",
+    "dm-sans",
+    "dm-serif-display",
+    "manrope",
+    "figtree",
+    "sora",
+    "outfit",
+    "plus-jakarta-sans",
+    "ibm-plex-sans",
+    "ibm-plex-serif",
+    "ibm-plex-mono",
+    "fraunces",
+    "eb-garamond",
+    "cormorant-garamond",
+    "space-grotesk",
+    "jetbrains-mono",
+    "jost",
+    "mulish",
+    "barlow",
+    "archivo",
+    "public-sans",
+    "lexend",
+    "fira-sans",
+    "hanken-grotesk",
+    "josefin-sans",
+    "libre-baskerville",
+    "crimson-pro",
+    "bodoni-moda",
+    "libre-caslon-text",
+    "arimo",
+    "tinos",
+    "cousine",
+    "carlito",
+    "caladea",
+    "gelasio",
+    "noto-sans-jp",
+    "noto-sans-kr",
+    "noto-sans-sc"
+  ],
+  "fonts": [
+    {
+      "name": "Arial",
+      "category": "sans",
+      "match": "arimo",
+      "fit": "metric",
+      "alternatives": [
+        "inter"
+      ]
+    },
+    {
+      "name": "Helvetica",
+      "category": "sans",
+      "match": "inter",
+      "fit": "close",
+      "alternatives": [
+        "arimo"
+      ],
+      "aliases": [
+        "Helvetica Neue",
+        "HelveticaNeue",
+        "Neue Helvetica",
+        "Neue Haas Grotesk",
+        "Neue Haas Grotesk Display"
+      ],
+      "note": "Arimo is width-compatible if exact layout matters."
+    },
+    {
+      "name": "Times New Roman",
+      "category": "serif",
+      "match": "tinos",
+      "fit": "metric",
+      "alternatives": [
+        "source-serif-4"
+      ],
+      "aliases": [
+        "Times",
+        "TimesNewRoman"
+      ]
+    },
+    {
+      "name": "Courier New",
+      "category": "mono",
+      "match": "cousine",
+      "fit": "metric",
+      "alternatives": [
+        "jetbrains-mono"
+      ],
+      "aliases": [
+        "Courier"
+      ]
+    },
+    {
+      "name": "Calibri",
+      "category": "sans",
+      "match": "carlito",
+      "fit": "metric",
+      "alternatives": [
+        "open-sans"
+      ]
+    },
+    {
+      "name": "Cambria",
+      "category": "serif",
+      "match": "caladea",
+      "fit": "metric",
+      "alternatives": [
+        "source-serif-4"
+      ]
+    },
+    {
+      "name": "Georgia",
+      "category": "serif",
+      "match": "gelasio",
+      "fit": "metric",
+      "alternatives": [
+        "lora"
+      ]
+    },
+    {
+      "name": "Verdana",
+      "category": "sans",
+      "match": "open-sans",
+      "fit": "approx",
+      "alternatives": [
+        "nunito-sans"
+      ],
+      "note": "Verdana is unusually wide; Open Sans is the closest readable match."
+    },
+    {
+      "name": "Tahoma",
+      "category": "sans",
+      "match": "open-sans",
+      "fit": "approx"
+    },
+    {
+      "name": "Trebuchet MS",
+      "category": "sans",
+      "match": "fira-sans",
+      "fit": "approx",
+      "aliases": [
+        "Trebuchet"
+      ]
+    },
+    {
+      "name": "Segoe UI",
+      "category": "sans",
+      "match": "open-sans",
+      "fit": "close",
+      "alternatives": [
+        "inter"
+      ],
+      "aliases": [
+        "SegoeUI",
+        "Segoe"
+      ]
+    },
+    {
+      "name": "San Francisco",
+      "category": "sans",
+      "match": "inter",
+      "fit": "close",
+      "aliases": [
+        "SF Pro",
+        "SF Pro Display",
+        "SF Pro Text",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui"
+      ],
+      "note": "System UI fonts: Inter is the standard web stand-in."
+    },
+    {
+      "name": "Gill Sans",
+      "category": "sans",
+      "match": "lato",
+      "fit": "approx",
+      "aliases": [
+        "Gill Sans MT",
+        "Gill Sans Nova"
+      ]
+    },
+    {
+      "name": "Myriad Pro",
+      "category": "sans",
+      "match": "source-sans-3",
+      "fit": "close",
+      "alternatives": [
+        "open-sans"
+      ],
+      "aliases": [
+        "Myriad"
+      ]
+    },
+    {
+      "name": "Frutiger",
+      "category": "sans",
+      "match": "open-sans",
+      "fit": "close",
+      "alternatives": [
+        "source-sans-3"
+      ],
+      "aliases": [
+        "Frutiger Next"
+      ]
+    },
+    {
+      "name": "Univers",
+      "category": "sans",
+      "match": "archivo",
+      "fit": "approx",
+      "alternatives": [
+        "inter"
+      ],
+      "aliases": [
+        "Univers Next"
+      ]
+    },
+    {
+      "name": "Akzidenz-Grotesk",
+      "category": "sans",
+      "match": "inter",
+      "fit": "approx",
+      "alternatives": [
+        "archivo"
+      ],
+      "aliases": [
+        "Akzidenz Grotesk"
+      ]
+    },
+    {
+      "name": "DIN",
+      "category": "sans",
+      "match": "barlow",
+      "fit": "close",
+      "aliases": [
+        "DIN Next",
+        "DIN Pro",
+        "DIN 2014",
+        "FF DIN",
+        "D-DIN"
+      ]
+    },
+    {
+      "name": "Gotham",
+      "category": "sans",
+      "match": "montserrat",
+      "fit": "close",
+      "alternatives": [
+        "figtree"
+      ],
+      "aliases": [
+        "Gotham SSm",
+        "Gotham Pro"
+      ]
+    },
+    {
+      "name": "Gotham Rounded",
+      "category": "sans",
+      "match": "nunito",
+      "fit": "close"
+    },
+    {
+      "name": "Futura",
+      "category": "sans",
+      "match": "jost",
+      "fit": "close",
+      "aliases": [
+        "Futura PT",
+        "Futura Std",
+        "Futura Now"
+      ]
+    },
+    {
+      "name": "Avenir",
+      "category": "sans",
+      "match": "nunito-sans",
+      "fit": "close",
+      "alternatives": [
+        "figtree"
+      ],
+      "aliases": [
+        "Avenir Next",
+        "Avenir LT",
+        "Avenir Next LT Pro"
+      ]
+    },
+    {
+      "name": "Proxima Nova",
+      "category": "sans",
+      "match": "figtree",
+      "fit": "close",
+      "alternatives": [
+        "montserrat"
+      ],
+      "aliases": [
+        "ProximaNova",
+        "proxima-nova"
+      ]
+    },
+    {
+      "name": "Brandon Grotesque",
+      "category": "sans",
+      "match": "josefin-sans",
+      "fit": "approx",
+      "alternatives": [
+        "jost"
+      ]
+    },
+    {
+      "name": "Circular",
+      "category": "sans",
+      "match": "dm-sans",
+      "fit": "close",
+      "alternatives": [
+        "figtree"
+      ],
+      "aliases": [
+        "Circular Std",
+        "Circular XX",
+        "CircularStd"
+      ]
+    },
+    {
+      "name": "Graphik",
+      "category": "sans",
+      "match": "inter",
+      "fit": "close",
+      "alternatives": [
+        "public-sans"
+      ]
+    },
+    {
+      "name": "Söhne",
+      "category": "sans",
+      "match": "inter",
+      "fit": "close",
+      "alternatives": [
+        "hanken-grotesk"
+      ],
+      "aliases": [
+        "Sohne",
+        "Soehne"
+      ]
+    },
+    {
+      "name": "GT Walsheim",
+      "category": "sans",
+      "match": "dm-sans",
+      "fit": "close",
+      "alternatives": [
+        "outfit"
+      ],
+      "aliases": [
+        "GT Walsheim Pro"
+      ]
+    },
+    {
+      "name": "GT America",
+      "category": "sans",
+      "match": "inter",
+      "fit": "close",
+      "alternatives": [
+        "archivo"
+      ]
+    },
+    {
+      "name": "Apercu",
+      "category": "sans",
+      "match": "figtree",
+      "fit": "approx",
+      "alternatives": [
+        "work-sans"
+      ],
+      "aliases": [
+        "Apercu Pro"
+      ]
+    },
+    {
+      "name": "Aeonik",
+      "category": "sans",
+      "match": "manrope",
+      "fit": "approx",
+      "alternatives": [
+        "outfit"
+      ]
+    },
+    {
+      "name": "Sofia Pro",
+      "category": "sans",
+      "match": "plus-jakarta-sans",
+      "fit": "close",
+      "alternatives": [
+        "lexend"
+      ],
+      "aliases": [
+        "Sofia"
+      ]
+    },
+    {
+      "name": "Museo Sans",
+      "category": "sans",
+      "match": "mulish",
+      "fit": "close",
+      "aliases": [
+        "Museo Sans Rounded"
+      ]
+    },
+    {
+      "name": "Calibre",
+      "category": "sans",
+      "match": "hanken-grotesk",
+      "fit": "close",
+      "alternatives": [
+        "inter"
+      ]
+    },
+    {
+      "name": "Objektiv",
+      "category": "sans",
+      "match": "outfit",
+      "fit": "approx",
+      "alternatives": [
+        "dm-sans"
+      ],
+      "aliases": [
+        "Objektiv Mk1",
+        "Objektiv Mk2"
+      ]
+    },
+    {
+      "name": "Basis Grotesque",
+      "category": "sans",
+      "match": "work-sans",
+      "fit": "approx",
+      "alternatives": [
+        "inter"
+      ]
+    },
+    {
+      "name": "Euclid Circular",
+      "category": "sans",
+      "match": "plus-jakarta-sans",
+      "fit": "close",
+      "alternatives": [
+        "dm-sans"
+      ],
+      "aliases": [
+        "Euclid Circular A",
+        "Euclid Circular B"
+      ]
+    },
+    {
+      "name": "TT Commons",
+      "category": "sans",
+      "match": "figtree",
+      "fit": "close",
+      "alternatives": [
+        "manrope"
+      ],
+      "aliases": [
+        "TT Commons Pro"
+      ]
+    },
+    {
+      "name": "Gilroy",
+      "category": "sans",
+      "match": "plus-jakarta-sans",
+      "fit": "close",
+      "alternatives": [
+        "montserrat"
+      ]
+    },
+    {
+      "name": "Nexa",
+      "category": "sans",
+      "match": "montserrat",
+      "fit": "approx",
+      "alternatives": [
+        "jost"
+      ],
+      "aliases": [
+        "Nexa Bold"
+      ]
+    },
+    {
+      "name": "Neue Montreal",
+      "category": "sans",
+      "match": "inter",
+      "fit": "close",
+      "alternatives": [
+        "hanken-grotesk"
+      ],
+      "aliases": [
+        "PP Neue Montreal"
+      ]
+    },
+    {
+      "name": "Gordita",
+      "category": "sans",
+      "match": "dm-sans",
+      "fit": "close",
+      "alternatives": [
+        "plus-jakarta-sans"
+      ]
+    },
+    {
+      "name": "Garamond",
+      "category": "serif",
+      "match": "eb-garamond",
+      "fit": "close",
+      "alternatives": [
+        "cormorant-garamond"
+      ],
+      "aliases": [
+        "Adobe Garamond",
+        "Adobe Garamond Pro",
+        "Garamond Premier",
+        "ITC Garamond",
+        "Monotype Garamond"
+      ]
+    },
+    {
+      "name": "Caslon",
+      "category": "serif",
+      "match": "libre-caslon-text",
+      "fit": "close",
+      "aliases": [
+        "Adobe Caslon",
+        "Adobe Caslon Pro",
+        "Big Caslon"
+      ]
+    },
+    {
+      "name": "Baskerville",
+      "category": "serif",
+      "match": "libre-baskerville",
+      "fit": "close",
+      "aliases": [
+        "Baskerville Old Face",
+        "ITC New Baskerville",
+        "Mrs Eaves"
+      ]
+    },
+    {
+      "name": "Didot",
+      "category": "serif",
+      "match": "playfair-display",
+      "fit": "close",
+      "alternatives": [
+        "bodoni-moda"
+      ],
+      "aliases": [
+        "Linotype Didot",
+        "HFJ Didot"
+      ]
+    },
+    {
+      "name": "Bodoni",
+      "category": "serif",
+      "match": "bodoni-moda",
+      "fit": "close",
+      "alternatives": [
+        "playfair-display"
+      ],
+      "aliases": [
+        "Bodoni 72",
+        "Bauer Bodoni",
+        "ITC Bodoni"
+      ]
+    },
+    {
+      "name": "Minion",
+      "category": "serif",
+      "match": "crimson-pro",
+      "fit": "close",
+      "alternatives": [
+        "source-serif-4"
+      ],
+      "aliases": [
+        "Minion Pro"
+      ]
+    },
+    {
+      "name": "Palatino",
+      "category": "serif",
+      "match": "eb-garamond",
+      "fit": "approx",
+      "alternatives": [
+        "lora"
+      ],
+      "aliases": [
+        "Palatino Linotype",
+        "Book Antiqua"
+      ]
+    },
+    {
+      "name": "Tiempos",
+      "category": "serif",
+      "match": "source-serif-4",
+      "fit": "close",
+      "alternatives": [
+        "lora"
+      ],
+      "aliases": [
+        "Tiempos Text",
+        "Tiempos Headline"
+      ]
+    },
+    {
+      "name": "Freight",
+      "category": "serif",
+      "match": "lora",
+      "fit": "approx",
+      "alternatives": [
+        "source-serif-4"
+      ],
+      "aliases": [
+        "Freight Text",
+        "FreightText Pro",
+        "Freight Display",
+        "Freight Big"
+      ]
+    },
+    {
+      "name": "Canela",
+      "category": "serif",
+      "match": "dm-serif-display",
+      "fit": "approx",
+      "alternatives": [
+        "playfair-display"
+      ]
+    },
+    {
+      "name": "GT Sectra",
+      "category": "serif",
+      "match": "fraunces",
+      "fit": "approx",
+      "alternatives": [
+        "playfair-display"
+      ]
+    },
+    {
+      "name": "Chronicle",
+      "category": "serif",
+      "match": "libre-baskerville",
+      "fit": "approx",
+      "alternatives": [
+        "source-serif-4"
+      ],
+      "aliases": [
+        "Chronicle Display",
+        "Chronicle Text"
+      ]
+    },
+    {
+      "name": "Recoleta",
+      "category": "serif",
+      "match": "fraunces",
+      "fit": "close"
+    },
+    {
+      "name": "Publico",
+      "category": "serif",
+      "match": "source-serif-4",
+      "fit": "close",
+      "alternatives": [
+        "lora"
+      ],
+      "aliases": [
+        "Publico Text",
+        "Publico Headline"
+      ]
+    },
+    {
+      "name": "SF Mono",
+      "category": "mono",
+      "match": "jetbrains-mono",
+      "fit": "close",
+      "alternatives": [
+        "ibm-plex-mono"
+      ],
+      "aliases": [
+        "Menlo",
+        "Monaco",
+        "Consolas",
+        "ui-monospace",
+        "Fira Code",
+        "Source Code Pro"
+      ]
+    }
+  ]
+}

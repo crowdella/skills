@@ -1,0 +1,6 @@
+<ul class="event-meta" role="list">
+  <li>{{icon "calendar"}}<time datetime="{{event.start}}">{{event.dateText}}</time></li>
+  <li>{{icon "clock"}}<span>{{event.timeText}}</span></li>
+  <li>{{#if event.isOnline}}{{icon "video"}}<span>{{event.placeText}}</span>{{else}}{{icon "map-pin"}}<span>{{event.placeText}}</span>{{/if}}</li>
+</ul>
+<p class="event-meta__local" data-local-time="{{event.start}}" data-event-tz="{{event.timezone}}" data-template="{{event.localTemplate}}" data-format="datetime"></p>

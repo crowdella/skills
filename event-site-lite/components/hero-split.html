@@ -1,0 +1,15 @@
+<section class="hero hero--split">
+  <div class="container hero__grid">
+    <div class="stack" style="--stack-space:var(--space-sm)">
+      <p class="badge">{{event.typeLabel}}{{#if event.free}} · {{t "event.free"}}{{/if}}</p>
+      <h1>{{event.name}}</h1>
+      {{#if event.tagline}}<p class="lead">{{event.tagline}}</p>{{/if}}
+      {{> event-meta}}
+      <div class="cluster" style="--cluster-gap:var(--space-xs)">
+        <a class="btn btn--primary" href="{{links.register}}">{{t "cta.register"}} {{icon "arrow-right"}}</a>
+        <a class="btn btn--ghost" href="{{links.calendar}}" download>{{icon "calendar-plus"}}{{t "cta.add_to_calendar"}}</a>
+      </div>
+    </div>
+    <div class="hero__media media">{{#if hero.image}}<img src="{{hero.image}}" alt="{{hero.alt}}" width="1200" height="900" fetchpriority="high">{{else}}{{{hero.svg}}}{{/if}}</div>
+  </div>
+</section>

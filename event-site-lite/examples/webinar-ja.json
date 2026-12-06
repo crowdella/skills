@@ -1,0 +1,31 @@
+{
+  "id": "ai-clinical-trials-ja",
+  "name": "AIで臨床試験をスケールする",
+  "tagline": "被験者募集からデータレビューまで、患者の信頼を損なわずにAIを活用する実践手法を45分で解説します。",
+  "summary": "臨床試験の担当者向けライブウェビナー。被験者募集、モニタリング、監査対応にAIを取り入れる具体的な方法を紹介します。",
+  "type": "webinar",
+  "format": "landing",
+  "lang": "ja",
+  "start": "2027-01-21T10:00:00+09:00",
+  "end": "2027-01-21T10:45:00+09:00",
+  "timezone": "Asia/Tokyo",
+  "online": { "platform": "Zoom" },
+  "organiser": { "name": "MedNova株式会社", "email": "events@mednova.example" },
+  "brand": { "primary": "#4338CA", "accent": "#E8573A", "ink": "#15161A", "surface": "#FAFAF7", "pairing": "min-crowdella" },
+  "design": { "hero": "centered", "agenda": "compact", "speakers": "list" },
+  "speakers": [
+    { "name": "佐藤 美咲", "title": "臨床開発部長", "company": "MedNova株式会社", "bio": "国内外で40件以上の臨床試験を統括。AIを活用した被験者募集の導入を主導。" },
+    { "name": "高橋 健", "title": "データサイエンティスト", "company": "MedNova株式会社", "bio": "リスクベースモニタリングと監査証跡の設計を担当。" }
+  ],
+  "agenda": [
+    { "start": "2027-01-21T10:00:00+09:00", "end": "2027-01-21T10:10:00+09:00", "type": "talk", "title": "なぜ今、臨床試験にAIなのか", "speakers": ["佐藤 美咲"] },
+    { "start": "2027-01-21T10:10:00+09:00", "end": "2027-01-21T10:25:00+09:00", "type": "talk", "title": "被験者募集を数か月から数日へ", "speakers": ["佐藤 美咲"] },
+    { "start": "2027-01-21T10:25:00+09:00", "end": "2027-01-21T10:35:00+09:00", "type": "talk", "title": "監査に耐えるAIの判断記録", "speakers": ["高橋 健"] },
+    { "start": "2027-01-21T10:35:00+09:00", "end": "2027-01-21T10:45:00+09:00", "type": "panel", "title": "質疑応答", "speakers": ["佐藤 美咲", "高橋 健"] }
+  ],
+  "faq": [
+    { "q": "参加費はかかりますか？", "a": "無料です。お申し込み後、参加用リンクをメールでお送りします。" },
+    { "q": "録画はありますか？", "a": "お申し込みいただいた方に、終了後に録画をお送りします。" }
+  ],
+  "registration": { "endpoint": "", "privacyUrl": "https://mednova.example/privacy", "fields": ["last_name", "first_name", "email", "company"] }
+}

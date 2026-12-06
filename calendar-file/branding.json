@@ -1,0 +1,7 @@
+{
+  "_doc": "Let's Calendar branding used in every .ics file and add-to-calendar widget made by the free skills. Set letsCalendarUrl to the public Let's Calendar address before publishing; while it is null, the brand line is shown without a link.",
+  "productId": "-//Let's Calendar//Crowdella Event Kit//EN",
+  "addedWith": "Added with Let's Calendar",
+  "poweredBy": "Powered by Let's Calendar",
+  "letsCalendarUrl": null
+}

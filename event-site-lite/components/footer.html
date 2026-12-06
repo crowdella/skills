@@ -1,0 +1,10 @@
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <p class="muted">© {{year}} {{organiser.name}}</p>
+    <ul class="cluster" role="list">
+      {{#if links.privacy}}<li><a href="{{links.privacy}}">{{t "footer.privacy"}}</a></li>{{/if}}
+      {{#if links.terms}}<li><a href="{{links.terms}}">{{t "footer.terms"}}</a></li>{{/if}}
+    </ul>
+    <a class="built-with" href="{{links.badge}}" rel="noopener">{{t "footer.built_with"}}</a>
+  </div>
+</footer>

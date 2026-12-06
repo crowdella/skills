@@ -1,0 +1,2 @@
+/* Open Props 1.7.23 (MIT) - zindex.min.css - see licenses/open-props.LICENSE.txt */
+:where(html){--layer-1:1;--layer-2:2;--layer-3:3;--layer-4:4;--layer-5:5;--layer-important:2147483647}

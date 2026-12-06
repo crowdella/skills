@@ -1,0 +1,21 @@
+{
+  "note": "Only assets under these licences may be added. Change this file only with an owner's approval and a note in the PR.",
+  "licenses": {
+    "MIT": { "credit": false },
+    "ISC": { "credit": false },
+    "Apache-2.0": { "credit": false, "keepNotice": true },
+    "OFL-1.1": { "credit": false, "keepLicenseWithFont": true },
+    "CC0-1.0": { "credit": false },
+    "CC-BY-4.0": { "credit": true, "requiresFlag": "--allow-credit", "note": "Figma Community free files and some icon sets. Credit line required in THIRD_PARTY_NOTICES and wherever the licence requires it." }
+  },
+  "blocked": ["GPL-2.0", "GPL-3.0", "LGPL", "CC-BY-SA-4.0", "CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "UNKNOWN", "UNLICENSED"],
+  "iconFamilies": {
+    "lucide": { "package": "lucide-static", "style": "line", "role": "ui" },
+    "tabler": { "package": "@tabler/icons", "style": "line", "role": "ui-fallback", "weights": ["outline", "filled"] },
+    "phosphor": { "package": "@phosphor-icons/core", "style": "expressive", "role": "marketing", "weights": ["regular", "duotone", "fill", "light", "bold", "thin"] }
+  },
+  "iconifyBlockedPrefixes": {
+    "reason": "Brand logos carry trademark rights beyond the icon licence; emoji sets break the no-emoji rule.",
+    "prefixes": ["simple-icons", "logos", "skill-icons", "devicon", "devicon-plain", "vscode-icons", "cib", "fa-brands", "fa6-brands", "bxl", "mdi-brands", "fluent-emoji", "fluent-emoji-flat", "fluent-emoji-high-contrast", "noto", "noto-v1", "twemoji", "openmoji", "emojione", "emojione-v1", "emojione-monotone", "streamline-emojis"]
+  }
+}

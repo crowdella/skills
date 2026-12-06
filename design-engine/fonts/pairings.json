@@ -1,0 +1,69 @@
+{
+  "_doc": {
+    "purpose": "Curated heading + body pairings per design style (matches the Awesome Design styles in the generate step). Every font here is pre-vendored in assets/fonts. Use when the customer's brand has no fonts of its own, or only a heading font (pick the pair with that heading).",
+    "weights": "Headings use 500 or 700, body uses 400 (and 700 for bold). Fonts marked italic also ship 400 italic for editorial body text.",
+    "mono": "All pairs use JetBrains Mono for code.",
+    "cjk": "For ja/ko/zh-Hans pages keep the pair; Noto Sans JP/KR/SC is added behind it automatically (rules/languages.md)."
+  },
+  "styles": {
+    "professional": [
+      { "id": "prof-inter", "heading": "inter", "body": "inter", "headingWeight": 700, "mood": "Neutral, clear, works for any industry" },
+      { "id": "prof-plex", "heading": "ibm-plex-sans", "body": "ibm-plex-sans", "headingWeight": 500, "mood": "Engineered, trustworthy; tech, finance, healthcare" },
+      { "id": "prof-figtree", "heading": "figtree", "body": "inter", "headingWeight": 700, "mood": "Friendly geometric headings on a neutral body" }
+    ],
+    "editorial": [
+      { "id": "ed-fraunces", "heading": "fraunces", "body": "source-sans-3", "headingWeight": 700, "mood": "Characterful serif headlines; conferences, culture, research" },
+      { "id": "ed-playfair", "heading": "playfair-display", "body": "lora", "headingWeight": 700, "mood": "Classic magazine; long-form agendas and speaker stories" },
+      { "id": "ed-source", "heading": "source-serif-4", "body": "source-sans-3", "headingWeight": 700, "mood": "Calm, scholarly; academic and policy events" }
+    ],
+    "corporate": [
+      { "id": "corp-montserrat", "heading": "montserrat", "body": "open-sans", "headingWeight": 700, "mood": "Confident and familiar; enterprise summits" },
+      { "id": "corp-jakarta", "heading": "plus-jakarta-sans", "body": "inter", "headingWeight": 700, "mood": "Modern corporate; SaaS and B2B webinars" },
+      { "id": "corp-source", "heading": "source-sans-3", "body": "source-sans-3", "headingWeight": 700, "mood": "Plain and efficient; internal and partner events" }
+    ],
+    "premium": [
+      { "id": "prem-cormorant", "heading": "cormorant-garamond", "body": "manrope", "headingWeight": 500, "mood": "Luxury, refined; galas, private wealth, fashion" },
+      { "id": "prem-dmserif", "heading": "dm-serif-display", "body": "dm-sans", "headingWeight": 400, "mood": "Elegant contrast; leadership forums, awards" },
+      { "id": "prem-garamond", "heading": "eb-garamond", "body": "inter", "headingWeight": 500, "mood": "Heritage and authority; law, universities, institutions" }
+    ],
+    "minimal": [
+      { "id": "min-manrope", "heading": "manrope", "body": "manrope", "headingWeight": 700, "mood": "Quiet and precise; design and product events" },
+      { "id": "min-dmsans", "heading": "dm-sans", "body": "dm-sans", "headingWeight": 700, "mood": "Soft geometric; startups and community meetups" },
+      { "id": "min-crowdella", "heading": "space-grotesk", "body": "inter", "headingWeight": 700, "mood": "Crisp tech minimalism (Crowdella's own pair)" }
+    ],
+    "modern": [
+      { "id": "mod-sora", "heading": "sora", "body": "inter", "headingWeight": 700, "mood": "Futuristic but readable; AI, crypto, developer events" },
+      { "id": "mod-jakarta", "heading": "plus-jakarta-sans", "body": "plus-jakarta-sans", "headingWeight": 800, "mood": "Bold product launches" }
+    ]
+  },
+  "vendor": {
+    "_doc": "Exactly what scripts/vendor-fonts.mjs installs. Weights are intersected with what each family offers.",
+    "families": {
+      "inter": { "weights": [400, 500, 700] },
+      "space-grotesk": { "weights": [500, 700] },
+      "jetbrains-mono": { "weights": [400] },
+      "ibm-plex-sans": { "weights": [400, 500, 700] },
+      "figtree": { "weights": [400, 700] },
+      "fraunces": { "weights": [500, 700] },
+      "source-sans-3": { "weights": [400, 700] },
+      "playfair-display": { "weights": [700] },
+      "lora": { "weights": [400, 700], "italic": true },
+      "source-serif-4": { "weights": [400, 700], "italic": true },
+      "montserrat": { "weights": [500, 700] },
+      "open-sans": { "weights": [400, 700] },
+      "plus-jakarta-sans": { "weights": [400, 700, 800] },
+      "cormorant-garamond": { "weights": [500, 700], "italic": true },
+      "manrope": { "weights": [400, 700] },
+      "dm-serif-display": { "weights": [400] },
+      "dm-sans": { "weights": [400, 700] },
+      "eb-garamond": { "weights": [400, 500], "italic": true },
+      "sora": { "weights": [700] },
+      "arimo": { "weights": [400, 700], "metricFor": "Arial, Helvetica" },
+      "tinos": { "weights": [400, 700], "metricFor": "Times New Roman" },
+      "cousine": { "weights": [400], "metricFor": "Courier New" },
+      "carlito": { "weights": [400, 700], "metricFor": "Calibri" },
+      "caladea": { "weights": [400, 700], "metricFor": "Cambria" },
+      "gelasio": { "weights": [400, 700], "metricFor": "Georgia" }
+    }
+  }
+}

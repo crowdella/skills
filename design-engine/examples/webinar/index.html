@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scaling Clinical Trials with AI | Live webinar</title>
+  <meta name="icon-mix-reason" content="Line icons for UI chrome; Phosphor duotone only in the 'What you'll learn' feature grid">
+  <link rel="stylesheet" href="../../assets/fonts/space-grotesk/space-grotesk.css">
+  <link rel="stylesheet" href="../../assets/fonts/inter/inter.css">
+  <link rel="stylesheet" href="../../tokens/open-props/sizes.min.css">
+  <link rel="stylesheet" href="../../tokens/open-props/easings.min.css">
+  <link rel="stylesheet" href="../../tokens/open-props/shadows.min.css">
+  <link rel="stylesheet" href="../../tokens/open-props/borders.min.css">
+  <link rel="stylesheet" href="../../tokens/open-props/aspects.min.css">
+  <link rel="stylesheet" href="../../tokens/site.tokens.template.css">
+  <link rel="stylesheet" href="../../tokens/base.css">
+  <style>
+    .hero { padding-block: var(--space-section); background: radial-gradient(60rem 30rem at 85% -10%, color-mix(in oklab, var(--brand-primary) 14%, transparent), transparent); }
+    .eyebrow { font-size: var(--text-sm); font-weight: 500; color: var(--brand-primary); letter-spacing: .02em; }
+    .meta { --cluster-gap: var(--space-sm); color: var(--color-text-muted); font-size: var(--text-sm); }
+    .meta span { display: inline-flex; gap: var(--space-2xs); align-items: center; }
+    .btn { display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 44px; padding: 0 var(--space-sm); border-radius: var(--radius); background: var(--brand-primary); color: var(--brand-primary-ink); font-weight: 500; text-decoration: none; transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--elevation-1); }
+    .btn--ghost { background: transparent; color: var(--color-text); border: var(--border); }
+    .feature h3 { margin-top: var(--space-xs); }
+    .feature p { color: var(--color-text-muted); margin: 0; }
+    .badge { display: inline-block; padding: 2px var(--space-2xs); border-radius: var(--radius-round); background: color-mix(in oklab, var(--brand-accent) 14%, transparent); color: color-mix(in oklab, var(--brand-accent) 70%, black); font-size: var(--text-xs); font-weight: 500; }
+  </style>
+</head>
+<body>
+  <header class="container cluster" style="justify-content:space-between;padding-block:var(--space-xs)">
+    <strong style="font-family:var(--font-heading)">MedNova</strong>
+    <button class="btn btn--ghost" aria-label="Open menu"><svg class="icon" aria-hidden="true"><use href="../../assets/icons/sprite-lucide.svg#menu"/></svg></button>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="container stack" style="--stack-space:var(--space-sm)">
+        <span class="badge">Live webinar</span>
+        <p class="eyebrow">Clinical research series</p>
+        <h1>Scaling clinical trials with AI, without losing patient trust</h1>
+        <p style="font-size:var(--text-lg);color:var(--color-text-muted)">A 45-minute session with practical playbooks for recruitment, monitoring and data review.</p>
+        <div class="cluster meta">
+          <span><svg class="icon" aria-hidden="true"><use href="../../assets/icons/sprite-lucide.svg#calendar"/></svg>Thu, 21 Jan 2027</span>
+          <span><svg class="icon" aria-hidden="true"><use href="../../assets/icons/sprite-lucide.svg#clock"/></svg>10:00 ET · 45 min</span>
+          <span><svg class="icon" aria-hidden="true"><use href="../../assets/icons/sprite-lucide.svg#video"/></svg>Online on Zoom</span>
+        </div>
+        <div class="cluster" style="--cluster-gap:var(--space-xs)">
+          <a class="btn" href="#register">Register free <svg class="icon" aria-hidden="true"><use href="../../assets/icons/sprite-lucide.svg#arrow-right"/></svg></a>
+          <a class="btn btn--ghost" href="#agenda"><svg class="icon" aria-hidden="true"><use href="../../assets/icons/sprite-lucide.svg#calendar-plus"/></svg>Add to calendar</a>
+        </div>
+      </div>
+    </section>
+    <section class="section" style="background:var(--color-bg-sunken)">
+      <div class="container stack" style="--stack-space:var(--space-lg)">
+        <h2>What you'll learn</h2>
+        <div class="auto-grid">
+          <article class="card feature reveal"><svg class="icon icon--feature" aria-hidden="true"><use href="../../assets/icons/sprite-phosphor-duotone.svg#users-three"/></svg><h3>Faster recruitment</h3><p>Match eligible patients across sites in days, not months.</p></article>
+          <article class="card feature reveal"><svg class="icon icon--feature" aria-hidden="true"><use href="../../assets/icons/sprite-phosphor-duotone.svg#presentation-chart"/></svg><h3>Smarter monitoring</h3><p>Flag protocol deviations early with risk-based review.</p></article>
+          <article class="card feature reveal"><svg class="icon icon--feature" aria-hidden="true"><use href="../../assets/icons/sprite-phosphor-duotone.svg#certificate"/></svg><h3>Audit-ready data</h3><p>Keep every AI decision traceable for regulators.</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="../../tokens/reveal.js" defer></script>
+</body>
+</html>

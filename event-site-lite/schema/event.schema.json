@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crowdella.com/schema/event-lite.json",
+  "title": "Crowdella free event kit: event.json",
+  "type": "object",
+  "required": ["id", "name", "type", "format", "start", "end", "timezone", "organiser", "registration"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,60}$", "description": "Stable id, also used by the Google Sheet script (EVENT_ID)." },
+    "name": { "type": "string" },
+    "tagline": { "type": "string", "description": "One sentence under the title." },
+    "summary": { "type": "string", "description": "2–3 sentences; used for the page description and the calendar file." },
+    "about": { "type": "array", "items": { "type": "string" }, "description": "Paragraphs for the About section." },
+    "about_facts": { "type": "array", "items": { "type": "object", "required": ["label", "value"], "properties": { "label": { "type": "string" }, "value": { "type": "string" } } } },
+    "type": { "enum": ["webinar", "in_person", "hybrid"] },
+    "format": { "enum": ["site", "landing"], "description": "site = up to 6 pages; landing = one page." },
+    "lang": { "enum": ["en", "es", "fr", "de", "ja", "ko", "zh-Hans"], "default": "en" },
+    "free": { "type": "boolean", "default": true },
+    "start": { "type": "string", "description": "ISO 8601 with UTC offset, e.g. 2027-03-04T09:00:00+08:00" },
+    "end": { "type": "string" },
+    "timezone": { "type": "string", "description": "IANA time zone, e.g. Asia/Singapore" },
+    "url": { "type": "string", "format": "uri", "description": "Public address of the site once uploaded (used in the calendar file)." },
+    "venue": { "type": "object", "properties": { "name": { "type": "string" }, "address": { "type": "string" }, "city": { "type": "string" }, "country": { "type": "string" }, "directions": { "type": "string" }, "accessibility": { "type": "string" } } },
+    "online": { "type": "object", "properties": { "platform": { "type": "string", "description": "Zoom, Microsoft Teams, Webex, GoTo Webinar, Zoho Webinar, YouTube Live…" } } },
+    "organiser": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string" }, "email": { "type": "string", "format": "email" }, "website": { "type": "string", "format": "uri" }, "logo": { "type": "string", "description": "Path relative to event.json (SVG or PNG)." } } },
+    "brand": {
+      "type": "object",
+      "properties": {
+        "primary": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }, "accent": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "ink": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }, "surface": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "headingFont": { "type": "string", "description": "Self-hosted family name from design-engine (after match-font)." },
+        "bodyFont": { "type": "string" },
+        "pairing": { "type": "string", "description": "Pairing id from design-engine/fonts/pairings.json when the brand has no fonts." },
+        "radius": { "enum": ["sharp", "soft", "round", "pill"] }
+      }
+    },
+    "design": {
+      "type": "object",
+      "properties": {
+        "header": { "enum": ["bar", "centered"] }, "hero": { "enum": ["split", "centered"] },
+        "agenda": { "enum": ["timeline", "compact"] }, "speakers": { "enum": ["grid", "list"] }
+      }
+    },
+    "hero": { "type": "object", "properties": { "image": { "type": "string" }, "alt": { "type": "string" } } },
+    "speakers": { "type": "array", "items": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string" }, "title": { "type": "string" }, "company": { "type": "string" }, "bio": { "type": "string" }, "photo": { "type": "string" }, "photoAlt": { "type": "string" } } } },
+    "agenda": { "type": "array", "items": { "type": "object", "required": ["start", "end"], "properties": { "start": { "type": "string" }, "end": { "type": "string" }, "type": { "enum": ["talk", "keynote", "panel", "workshop", "break", "lunch"] }, "title": { "type": "string" }, "description": { "type": "string" }, "speakers": { "type": "array", "items": { "type": "string" } } } } },
+    "faq": { "type": "array", "items": { "type": "object", "required": ["q", "a"], "properties": { "q": { "type": "string" }, "a": { "type": "string" } } } },
+    "registration": {
+      "type": "object", "required": ["privacyUrl"],
+      "properties": {
+        "endpoint": { "type": "string", "description": "Google Apps Script Web app URL (/exec). See sheets-registration/SETUP.md." },
+        "privacyUrl": { "type": "string", "format": "uri" }, "termsUrl": { "type": "string", "format": "uri" },
+        "fields": { "type": "array", "items": { "enum": ["first_name", "last_name", "email", "company", "job_title", "phone", "country"] }, "description": "Order shown on the form. first_name, last_name and email are always required." },
+        "required": { "type": "array", "items": { "type": "string" }, "description": "Extra required fields." }
+      }
+    }
+  }
+}
