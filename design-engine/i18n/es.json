@@ -5,7 +5,7 @@
     "dir": "ltr",
     "htmlLang": "es",
     "font": null,
-    "status": "draft: AI translation, needs native-speaker review before launch"
+    "status": "beta: AI translation, needs native-speaker review"
   },
   "nav.home": "Inicio",
   "nav.about": "Acerca de",
@@ -68,10 +68,8 @@
   "form.required": "Este campo es obligatorio.",
   "form.invalid_email": "Introduce un correo electrónico válido.",
   "form.already_registered": "Este correo ya está inscrito en este evento.",
-  "form.error": "Algo salió mal. Inténtalo de nuevo.",
+  "form.error": "No hemos podido guardar tu inscripción. Inténtalo de nuevo en unos instantes.",
   "thanks.title": "Ya estás inscrito",
-  "thanks.body": "Revisa tu bandeja de entrada: te hemos enviado un correo de confirmación con tu enlace de acceso.",
-  "thanks.body_in_person": "Revisa tu bandeja de entrada: te hemos enviado un correo de confirmación con los detalles del evento.",
   "thanks.add_to_calendar": "Añádelo a tu calendario para no perdértelo.",
   "thanks.share": "Comparte este evento",
   "footer.privacy": "Privacidad",
@@ -100,5 +98,13 @@
   "cal.outlook": "Outlook.com",
   "cal.office365": "Microsoft 365",
   "cal.ics": "Apple y otros calendarios (.ics)",
-  "ics.added_with": "Added with Let's Calendar"
+  "ics.added_with": "Added with Let's Calendar",
+  "thanks.fallback": "Gracias por inscribirte. Añade este evento a tu calendario.",
+  "thanks.placeholder": "[Indica cómo recibirán los asistentes las instrucciones para unirse]",
+  "form.rate_limited": "Muchas personas se están inscribiendo ahora mismo. Espera un minuto y vuelve a intentarlo.",
+  "form.unavailable": "La inscripción no está disponible en este momento. Ponte en contacto con el organizador.",
+  "reg.inactive": "La inscripción aún no está conectada. Esto es una vista previa.",
+  "reg.external_note": "{provider} gestiona la inscripción y la confirmación.",
+  "reg.external_cta": "Inscríbete en {provider}",
+  "preview.banner": "Vista previa: aún no lista para publicar"
 }

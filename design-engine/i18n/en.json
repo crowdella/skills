@@ -68,10 +68,8 @@
   "form.required": "This field is required.",
   "form.invalid_email": "Enter a valid email address.",
   "form.already_registered": "This email is already registered for this event.",
-  "form.error": "Something went wrong. Please try again.",
+  "form.error": "We couldn't save your registration. Please try again in a moment.",
   "thanks.title": "You're registered",
-  "thanks.body": "Check your inbox for a confirmation email with your join link.",
-  "thanks.body_in_person": "Check your inbox for a confirmation email with the event details.",
   "thanks.add_to_calendar": "Add it to your calendar so you don't miss it.",
   "thanks.share": "Share this event",
   "footer.privacy": "Privacy",
@@ -100,5 +98,13 @@
   "cal.outlook": "Outlook.com",
   "cal.office365": "Microsoft 365",
   "cal.ics": "Apple and other calendars (.ics)",
-  "ics.added_with": "Added with Let's Calendar"
+  "ics.added_with": "Added with Let's Calendar",
+  "thanks.fallback": "Thanks for registering. Add this event to your calendar.",
+  "thanks.placeholder": "[Add how attendees will receive joining instructions]",
+  "form.rate_limited": "Lots of people are registering right now. Please wait a minute and try again.",
+  "form.unavailable": "Registration isn't available right now. Please contact the organiser.",
+  "reg.inactive": "Registration isn't connected yet. This is a preview.",
+  "reg.external_note": "Registration and confirmation are handled by {provider}.",
+  "reg.external_cta": "Register on {provider}",
+  "preview.banner": "Preview: not ready to publish"
 }

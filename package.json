@@ -5,7 +5,9 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "test": "node calendar-file/tests/run.mjs && node sheets-registration/tests/apps-script.test.mjs && node event-site-lite/tests/run.mjs && cd design-engine && npm test --silent"
+    "test": "node calendar-file/tests/run.mjs && node sheets-registration/tests/apps-script.test.mjs && node event-site-lite/tests/run.mjs && node tests/local-install.test.mjs && cd design-engine && npm test --silent"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }

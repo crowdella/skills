@@ -27,7 +27,7 @@ Open `examples/webinar/index.html` through a local server (`python3 -m http.serv
 | `assets/icons/` | Registered icons plus sprites (`sprite-lucide.svg`, `sprite-tabler-outline.svg`, `sprite-phosphor-duotone.svg`) |
 | `assets/fonts/` | Space Grotesk 500/700, Inter 400/500/700, JetBrains Mono 400 (Crowdella brand); Noto Sans JP/KR/SC 400/700 in unicode-range chunks; 25 Latin families for the pairings and width-compatible substitutes (Arimo, Tinos, Carlito, Caladea, Gelasio, Cousine); each with `LICENSE.txt` |
 | `fonts/font-map.json`, `fonts/pairings.json` | 57 commercial/system fonts mapped to Google fonts (with fit rating); 17 curated pairings in 6 styles |
-| `i18n/` | UI strings for en, es, fr, de, ja, ko, zh-Hans (non-English are drafts pending native review) |
+| `i18n/` | UI strings for en, es, fr, de, ja, ko, zh-Hans (English supported; the other six are beta, pending native-speaker review) |
 | `tokens/locale.js` | Event date/time in the page language, visitor's local time, countdown |
 | `registry/registry.json` | Every asset: path, source, version, licence, SHA-256 |
 | `registry/allowlist.json` | Allowed licences, icon families, blocked Iconify sets (brand logos, emoji) |

@@ -1,9 +1,13 @@
 #!/usr/bin/env node
-// event-site-lite: event.json → a static event website (6 pages) or landing page, ready to upload anywhere.
-// Usage: node scripts/build.mjs <event.json> [--out site] [--force]
+// event-site-lite: event.json → a static event website (up to 6 pages) or landing page, ready to upload anywhere.
+// Usage: node scripts/build.mjs <event.json> [--out site] [--preview]
+//
+// Safety: the output folder must be empty, missing, or a folder this builder created for the same event.
+// The site is built and checked in a staging folder next to it; the previous build is replaced only after
+// every check passes, so a failed rebuild never leaves a broken or half-written site.
 // Needs the sibling skills from crowdella/skills: design-engine, calendar-file, sheets-registration.
-import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, readdirSync, rmSync, statSync } from 'node:fs';
-import { dirname, join, resolve, basename, extname } from 'node:path';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, readdirSync, rmSync, statSync, renameSync } from 'node:fs';
+import { dirname, join, resolve, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createRenderer } from './template.mjs';
@@ -14,26 +18,52 @@ const ENGINE = process.env.CROWDELLA_DESIGN_ENGINE || join(SKILLS, 'design-engin
 const CAL = join(SKILLS, 'calendar-file');
 const SHEETS = join(SKILLS, 'sheets-registration');
 const config = JSON.parse(readFileSync(join(SKILL, 'config.json'), 'utf8'));
+const MARKER = '.crowdella-event.json';
 
+let STAGE = null; // removed on any failure (see exit handler)
+process.on('exit', () => { if (STAGE && existsSync(STAGE)) rmSync(STAGE, { recursive: true, force: true }); });
 const die = (m) => { console.error(`✗ ${m}`); process.exit(1); };
 const warn = (m) => console.warn(`! ${m}`);
 const ok = (m) => console.log(`✓ ${m}`);
 for (const [n, d] of [['design-engine', ENGINE], ['calendar-file', CAL], ['sheets-registration', SHEETS]])
-  if (!existsSync(d)) die(`Missing sibling skill "${n}" (${d}). Install the whole set: npx skills add crowdella/skills`);
+  if (!existsSync(d)) die(`Missing sibling skill "${n}" (${d}). Install all four skills together (see README).`);
 const { buildIcs, widgetHtml } = await import(pathToFileURL(join(CAL, 'scripts', 'ics.mjs')).href);
 
 // ---------- args + event ----------
 const argv = process.argv.slice(2);
-const file = argv.find((a) => !a.startsWith('--'));
-if (!file) die('Usage: build.mjs <event.json> [--out site] [--force]');
-const outArg = argv[argv.indexOf('--out') + 1];
-const OUT = resolve(argv.includes('--out') ? outArg : 'site');
+const file = argv.find((a, i) => !a.startsWith('--') && argv[i - 1] !== '--out');
+if (!file) die('Usage: build.mjs <event.json> [--out site] [--preview]');
+const OUT = resolve(argv.includes('--out') ? argv[argv.indexOf('--out') + 1] : 'site');
 const BASE = dirname(resolve(file));
-const ev = JSON.parse(readFileSync(file, 'utf8'));
+let ev;
+try { ev = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { die(`Cannot read ${file}: ${e.message}`); }
+const reg = ev.registration || {};
 
-// ---------- validation ----------
+// ---------- dates: explicit zone, offset-bearing timestamps, offsets must match the zone ----------
+const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?([+-]\d{2}:\d{2}|Z)$/;
+const validTz = (tz) => { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return typeof tz === 'string' && tz.includes('/') || tz === 'UTC'; } catch { return false; } };
+const zoneOffset = (tz, d) => { // minutes east of UTC for zone tz at instant d
+  const name = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'longOffset' }).formatToParts(d).find((p) => p.type === 'timeZoneName').value; // "GMT+05:30" | "GMT"
+  const m = name.match(/GMT([+-])(\d{2}):?(\d{2})?/); return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] || 0)) : 0;
+};
+const givenOffset = (s) => { if (s.endsWith('Z')) return null; const m = s.match(/([+-])(\d{2}):(\d{2})$/); return (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])); };
+const fmtOffset = (min) => `${min < 0 ? '-' : '+'}${String(Math.floor(Math.abs(min) / 60)).padStart(2, '0')}:${String(Math.abs(min) % 60).padStart(2, '0')}`;
+const localIso = (d, tz) => { // the same instant written in zone tz, e.g. 2027-03-04T18:30:00+05:30
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}${fmtOffset(zoneOffset(tz, d))}`;
+};
+
 const errors = [];
 const need = (cond, msg) => { if (!cond) errors.push(msg); };
+function checkTime(label, value, tz) {
+  if (typeof value !== 'string' || !ISO.test(value)) { errors.push(`${label} "${value ?? ''}" must be ISO 8601 with a UTC offset, e.g. 2027-03-04T09:00:00+08:00`); return null; }
+  const d = new Date(value);
+  if (isNaN(d)) { errors.push(`${label} "${value}" is not a real date`); return null; }
+  const given = givenOffset(value);
+  if (tz && validTz(tz) && given !== null && given !== zoneOffset(tz, d))
+    errors.push(`${label} "${value}" has offset ${fmtOffset(given)}, but ${tz} is ${fmtOffset(zoneOffset(tz, d))} at that moment (daylight saving?). That instant is ${localIso(d, tz)} in ${tz}; fix the time or the offset.`);
+  return d;
+}
 need(/^[a-z0-9][a-z0-9-]{2,60}$/.test(ev.id || ''), 'id: 3–60 lowercase letters, digits or dashes (e.g. "summit-2027")');
 need(ev.name, 'name is required');
 need(['webinar', 'in_person', 'hybrid'].includes(ev.type), 'type must be webinar, in_person or hybrid');
@@ -41,40 +71,71 @@ need(['site', 'landing'].includes(ev.format), 'format must be "site" (up to 6 pa
 const lang = ev.lang || 'en';
 const stringsFile = join(ENGINE, 'i18n', `${lang}.json`);
 need(existsSync(stringsFile), `lang "${lang}" not supported (have: ${readdirSync(join(ENGINE, 'i18n')).map((f) => f.replace('.json', '')).join(', ')})`);
-const validTz = (tz) => { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch { return false; } };
-need(validTz(ev.timezone), `timezone "${ev.timezone}" is not a valid IANA time zone (e.g. "Asia/Tokyo")`);
-const start = new Date(ev.start), end = new Date(ev.end);
-need(!isNaN(start) && /([+-]\d\d:\d\d|Z)$/.test(ev.start || ''), 'start must be ISO 8601 with a UTC offset, e.g. 2027-03-04T09:00:00+08:00');
-need(!isNaN(end) && end > start, 'end must be after start (ISO 8601 with offset)');
+const tz = ev.timezone;
+need(validTz(tz), `timezone "${tz ?? ''}" must be an IANA time zone name such as "Asia/Tokyo" or "America/New_York" (not an abbreviation or offset)`);
+const start = checkTime('start', ev.start, tz), end = checkTime('end', ev.end, tz);
+if (start && end) need(end > start, `end (${ev.end}) must be after start (${ev.start})`);
+(ev.agenda || []).forEach((a, i) => {
+  const label = `agenda[${i}]${a.title ? ` "${a.title}"` : ''}`;
+  const s = checkTime(`${label} start`, a.start, tz), e = checkTime(`${label} end`, a.end, tz);
+  if (s && e) { need(e > s, `${label}: end must be after start`); if (start && end && (s < start || e > end)) warn(`${label} falls outside the event's start and end`); }
+});
 need(ev.organiser?.name, 'organiser.name is required');
 need(ev.type === 'webinar' || ev.venue?.name, 'venue.name is required for in-person and hybrid events');
 need(ev.type === 'in_person' || ev.online?.platform, 'online.platform is required for webinars and hybrid events (e.g. "Zoom")');
-need(ev.registration?.privacyUrl, 'registration.privacyUrl is required: the consent checkbox must link to the organiser\'s privacy policy');
 for (const [slot, allowed] of Object.entries(config.variants)) {
   const v = ev.design?.[slot];
   if (v && !allowed.includes(v)) errors.push(`design.${slot} "${v}" is not in the free kit (free: ${allowed.join(', ')}${config.premium[slot] ? `; with Crowdella: ${config.premium[slot].join(', ')}` : ''})`);
 }
-const fields = ev.registration?.fields || config.registrationFields.default;
+for (const s of ev.premium || []) errors.push(`"${s}" is a Crowdella feature, not part of the free kit`);
+
+// ---------- registration route ----------
+const mode = reg.mode;
+need(mode === undefined || ['sheets', 'external'].includes(mode), 'registration.mode must be "sheets" (built-in form → Google Sheet) or "external" (link to your Zoom, Teams, Google Forms or other registration page)');
+const isLocal = (u) => /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(u);
+let regState = 'inactive';
+if (mode === 'external') {
+  need(/^https:\/\/[^\s]+$/.test(reg.externalUrl || ''), 'registration.externalUrl must be the https address of your registration page');
+  regState = 'external';
+} else if (mode === 'sheets') {
+  const ep = reg.endpoint || '';
+  if (ep) {
+    need(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(ep) || isLocal(ep), 'registration.endpoint must be the Apps Script Web app URL ending in /exec (see sheets-registration/SETUP.md)');
+    if (isLocal(ep)) warn('registration.endpoint points at localhost: fine for testing, not for publishing');
+    regState = 'sheets';
+  }
+  need(reg.privacyUrl, 'registration.privacyUrl is required for the built-in form: the consent checkbox must link to your privacy policy');
+}
+const fields = reg.fields || config.registrationFields.default;
 for (const f of fields) need(config.registrationFields.allowed.includes(f), `registration.fields: "${f}" not available (allowed: ${config.registrationFields.allowed.join(', ')})`);
 for (const f of config.registrationFields.alwaysRequired) need(fields.includes(f), `registration.fields must include ${f}`);
-for (const s of ev.premium || []) errors.push(`"${s}" needs a Crowdella account (premium feature). Connect the Crowdella MCP at mcp.crowdella.com`);
-for (const a of ev.agenda || []) need(!isNaN(new Date(a.start)) && !isNaN(new Date(a.end)), `agenda item "${a.title}": start and end must be ISO 8601 with offset`);
+need(reg.thankYouMessage === undefined || (typeof reg.thankYouMessage === 'string' && reg.thankYouMessage.length <= 600), 'registration.thankYouMessage must be plain text, up to 600 characters');
 if (errors.length) die(`event.json has problems:\n  - ${errors.join('\n  - ')}`);
-if (!ev.registration.endpoint) warn('registration.endpoint is empty: the form will show an error until you connect Google Sheets (sheets-registration/SETUP.md)');
 
-// ---------- soft limit: one event per free kit project ----------
-const marker = join(OUT, '.crowdella-event.json');
-if (existsSync(marker)) {
-  const prev = JSON.parse(readFileSync(marker, 'utf8'));
-  if (prev.id !== ev.id && !argv.includes('--force'))
-    die(`This folder holds the site for "${prev.id}". The free kit covers one event: use a new folder, or run several events at once with a Crowdella account (mcp.crowdella.com).`);
+const preview = argv.includes('--preview') || regState === 'inactive';
+if (regState === 'inactive') warn(mode === 'sheets'
+  ? 'Google Sheets chosen but registration.endpoint is empty: building a PREVIEW with registration inactive (sheets-registration/SETUP.md)'
+  : 'No registration route chosen: building a PREVIEW with registration inactive. Set registration.mode to "sheets" or "external".');
+
+// ---------- output folder ownership ----------
+let prevMarker = null;
+if (existsSync(OUT)) {
+  if (!statSync(OUT).isDirectory()) die(`${OUT} exists and is not a folder`);
+  const entries = readdirSync(OUT);
+  if (existsSync(join(OUT, MARKER))) {
+    try { prevMarker = JSON.parse(readFileSync(join(OUT, MARKER), 'utf8')); } catch { die(`${OUT}/${MARKER} is unreadable; move the folder aside or delete it`); }
+    if (prevMarker.id !== ev.id) die(`${OUT} holds the site for "${prevMarker.id}". Use a separate output folder for each event (e.g. --out sites/${ev.id}).`);
+  } else if (entries.length) {
+    die(`${OUT} is not empty and wasn't created by this builder (${entries.slice(0, 3).join(', ')}${entries.length > 3 ? ', …' : ''}). Choose an empty or new folder; nothing was changed.`);
+  }
 }
+STAGE = `${OUT}.building-${process.pid}`;
+rmSync(STAGE, { recursive: true, force: true });
 
 // ---------- strings, dates ----------
 const T = JSON.parse(readFileSync(stringsFile, 'utf8'));
 const t = (k, vars = {}) => { let s = T[k]; if (s === undefined) die(`missing string ${k}`); for (const [a, b] of Object.entries(vars)) s = s.replace(`{${a}}`, b); return s; };
 const htmlLang = T._meta.htmlLang;
-const tz = ev.timezone;
 const fmt = (o) => new Intl.DateTimeFormat(htmlLang, { timeZone: tz, ...o });
 const dayKey = (d) => fmt({ year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 const sameDay = dayKey(start) === dayKey(end);
@@ -84,9 +145,12 @@ const dateText = sameDay ? fmt({ weekday: 'short', year: 'numeric', month: 'long
 const timeOnly = fmt(['ja', 'zh'].some((l) => htmlLang.startsWith(l)) ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } : { hour: 'numeric', minute: '2-digit' });
 // Japanese ranges from Intl.formatRange switch to 10時00分～; build them from single times instead.
 const timeRange = (a, b) => (htmlLang.startsWith('ja') ? `${timeOnly.format(a)}～${timeOnly.format(b)}` : timeOnly.formatRange(a, b));
-const tzShort = fmt({ timeZoneName: 'short' }).formatToParts(start).find((p) => p.type === 'timeZoneName')?.value || tz;
-const tzLong = fmt({ timeZoneName: 'long' }).formatToParts(start).find((p) => p.type === 'timeZoneName')?.value || tz;
-const timeText = `${sameDay ? timeRange(start, end) : timeOnly.format(start)} ${tzShort}`;
+const tzName = (d, style) => fmt({ timeZoneName: style }).formatToParts(d).find((p) => p.type === 'timeZoneName')?.value || tz;
+const tzStart = tzName(start, 'short'), tzEnd = tzName(end, 'short');
+// Across a daylight-saving change the zone name differs (EST → EDT): show each end with its own name.
+const timeText = !sameDay ? `${timeOnly.format(start)} ${tzStart}`
+  : tzStart === tzEnd ? `${timeRange(start, end)} ${tzStart}` : `${timeOnly.format(start)} ${tzStart} – ${timeOnly.format(end)} ${tzEnd}`;
+const tzLong = tzName(start, 'long');
 const isOnline = ev.type === 'webinar';
 const placeText = isOnline ? `${t('event.online')} · ${ev.online.platform}`
   : [ev.venue.name, ev.venue.city].filter(Boolean).join(', ') + (ev.type === 'hybrid' ? ` + ${t('event.online')}` : '');
@@ -111,13 +175,10 @@ days.forEach((d, i) => { d.label = `${t('agenda.day', { n: i + 1 })} · ${fmt({ 
 const registry = JSON.parse(readFileSync(join(ENGINE, 'registry', 'registry.json'), 'utf8'));
 const pairings = JSON.parse(readFileSync(join(ENGINE, 'fonts', 'pairings.json'), 'utf8'));
 const pair = Object.values(pairings.styles).flat().find((p) => p.id === (ev.brand?.pairing || config.defaultPairing));
-const fontDirFor = (family) => {
-  const a = registry.assets.find((x) => x.type === 'font-css' && x.family.toLowerCase() === family.toLowerCase());
-  return a ? dirname(a.path) : null;
-};
-const headingFamily = ev.brand?.headingFont || (pair && fontDirFamily(pair.heading)) || 'Space Grotesk';
-const bodyFamily = ev.brand?.bodyFont || (pair && fontDirFamily(pair.body)) || 'Inter';
-function fontDirFamily(id) { const a = registry.assets.find((x) => x.type === 'font-css' && x.path.includes(`/fonts/${id}/`)); return a?.family; }
+const familyOfDir = (id) => registry.assets.find((x) => x.type === 'font-css' && x.path.includes(`/fonts/${id}/`))?.family;
+const fontDirFor = (family) => { const a = registry.assets.find((x) => x.type === 'font-css' && x.family.toLowerCase() === family.toLowerCase()); return a ? dirname(a.path) : null; };
+const headingFamily = ev.brand?.headingFont || (pair && familyOfDir(pair.heading)) || 'Space Grotesk';
+const bodyFamily = ev.brand?.bodyFont || (pair && familyOfDir(pair.body)) || 'Inter';
 const fontDirs = [];
 for (const fam of new Set([headingFamily, bodyFamily])) {
   const d = fontDirFor(fam);
@@ -130,7 +191,7 @@ if (T._meta.font) fontDirs.push(`assets/fonts/${T._meta.font}`);
 const hex = (c) => /^#[0-9a-f]{6}$/i.test(c || '');
 const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-const B = { primary: '#4338CA', accent: '#E8573A', ink: '#15161A', surface: '#FAFAF7', radius: 'var(--radius-2)', ...ev.brand };
+const B = { primary: '#4338CA', accent: '#E8573A', ink: '#15161A', surface: '#FAFAF7', radius: 'soft', ...ev.brand };
 for (const k of ['primary', 'accent', 'ink', 'surface']) if (!hex(B[k])) die(`brand.${k} must be a 6-digit hex colour like #4338CA`);
 const onColour = (bg) => (contrast(bg, '#FFFFFF') >= contrast(bg, B.ink) ? '#FFFFFF' : B.ink);
 const primaryInk = onColour(B.primary);
@@ -138,13 +199,11 @@ if (contrast(B.primary, primaryInk) < 4.5) warn(`brand.primary ${B.primary} give
 if (contrast(B.ink, B.surface) < 7) warn(`text ${B.ink} on background ${B.surface} is ${contrast(B.ink, B.surface).toFixed(2)}:1; aim for 7:1 for body text.`);
 const RADIUS = { sharp: 'var(--radius-1)', soft: 'var(--radius-2)', round: 'var(--radius-3)', pill: 'var(--radius-round)' };
 
-// ---------- output ----------
-if (existsSync(OUT)) for (const f of readdirSync(OUT)) if (f !== '.crowdella-event.json') rmSync(join(OUT, f), { recursive: true, force: true });
+// ---------- write everything into the staging folder ----------
 const mk = (p) => mkdirSync(p, { recursive: true });
-['assets/css', 'assets/js', 'assets/icons', 'assets/img', 'assets/fonts'].forEach((d) => mk(join(OUT, d)));
+['assets/css', 'assets/js', 'assets/icons', 'assets/img', 'assets/fonts'].forEach((d) => mk(join(STAGE, d)));
 const copyDir = (src, dst) => { mk(dst); for (const f of readdirSync(src)) { const s = join(src, f); statSync(s).isDirectory() ? copyDir(s, join(dst, f)) : copyFileSync(s, join(dst, f)); } };
-
-const fontCss = fontDirs.map((d) => { copyDir(join(ENGINE, d), join(OUT, 'assets', 'fonts', basename(d))); return `assets/fonts/${basename(d)}/${basename(d)}.css`; });
+const fontCss = fontDirs.map((d) => { copyDir(join(ENGINE, d), join(STAGE, 'assets', 'fonts', basename(d))); return `assets/fonts/${basename(d)}/${basename(d)}.css`; });
 
 let tokens = readFileSync(join(ENGINE, 'tokens', 'site.tokens.template.css'), 'utf8');
 const setVar = (name, value) => { tokens = tokens.replace(new RegExp(`(--${name}:\\s*)[^;]+;`), `$1${value};`); };
@@ -152,17 +211,16 @@ setVar('brand-primary', B.primary); setVar('brand-primary-ink', primaryInk); set
 setVar('brand-accent-ink', onColour(B.accent)); setVar('brand-ink', B.ink); setVar('brand-surface', B.surface);
 setVar('font-heading', `'${headingFamily}'`); setVar('font-body', `'${bodyFamily}'`);
 setVar('brand-radius', RADIUS[B.radius] || B.radius);
-const css = [
+writeFileSync(join(STAGE, 'assets/css/site.css'), [
   `/* Built by Crowdella free event kit ${config.version}. Open Props (MIT) © Adam Argyle; see THIRD_PARTY_NOTICES.md */`,
   ...config.openProps.map((f) => readFileSync(join(ENGINE, 'tokens', 'open-props', f), 'utf8')),
   tokens, readFileSync(join(ENGINE, 'tokens', 'base.css'), 'utf8'), readFileSync(join(SKILL, 'styles', 'site.css'), 'utf8'),
-].join('\n');
-writeFileSync(join(OUT, 'assets/css/site.css'), css);
-copyFileSync(join(ENGINE, 'tokens', 'locale.js'), join(OUT, 'assets/js/locale.js'));
-copyFileSync(join(SHEETS, 'client', 'register.js'), join(OUT, 'assets/js/register.js'));
+].join('\n'));
+copyFileSync(join(ENGINE, 'tokens', 'locale.js'), join(STAGE, 'assets/js/locale.js'));
+if (regState === 'sheets') copyFileSync(join(SHEETS, 'client', 'register.js'), join(STAGE, 'assets/js/register.js'));
 
 // Images supplied by the organiser (paths relative to event.json)
-const copyImg = (p) => { if (!p) return ''; const src = resolve(BASE, p); if (!existsSync(src)) die(`image not found: ${p}`); const name = basename(src); copyFileSync(src, join(OUT, 'assets/img', name)); return `assets/img/${name}`; };
+const copyImg = (p) => { if (!p) return ''; const src = resolve(BASE, p); if (!existsSync(src)) die(`image not found: ${p} (looked in ${src}). The previous build was left untouched.`); const name = basename(src); copyFileSync(src, join(STAGE, 'assets/img', name)); return `assets/img/${name}`; };
 const logo = copyImg(ev.organiser.logo);
 const heroImage = copyImg(ev.hero?.image);
 if (heroImage && !ev.hero.alt) die('hero.alt is required when hero.image is set (describe the image)');
@@ -170,23 +228,31 @@ if (heroImage && !ev.hero.alt) die('hero.alt is required when hero.image is set 
 // ---------- view model ----------
 const HONORIFIC = /^(dr|prof|professor|mr|mrs|ms|mx|sir|dame|rev|hon)\.?$/i;
 // CJK names: first character of the family name (佐藤 美咲 → 佐). Others: first letters of first and last name, skipping titles.
-const initials = (n) => { const w = n.split(/\s+/).filter((x) => x && !HONORIFIC.test(x)); if (/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(n)) return [...w[0]][0]; return (w.length > 1 ? [w[0], w[w.length - 1]] : w).map((x) => [...x][0]).join('').toUpperCase(); };
+const initials = (n) => { const w = n.split(/\s+/).filter((x) => x && !HONORIFIC.test(x)); if (/[぀-ヿ㐀-鿿가-힯]/.test(n)) return [...w[0]][0]; return (w.length > 1 ? [w[0], w[w.length - 1]] : w).map((x) => [...x][0]).join('').toUpperCase(); };
 const speakers = (ev.speakers || []).map((s) => ({ ...s, role: [s.title, s.company].filter(Boolean).join(', '), initials: initials(s.name), photo: copyImg(s.photo), photoAlt: s.photo ? (s.photoAlt || s.name) : '' }));
 const FIELD = { first_name: ['form.first_name', 'text', 'given-name'], last_name: ['form.last_name', 'text', 'family-name'], email: ['form.email', 'email', 'email'],
   company: ['form.company', 'text', 'organization'], job_title: ['form.job_title', 'text', 'organization-title'], phone: ['form.phone', 'tel', 'tel'], country: ['form.country', 'text', 'country-name'] };
-const required = new Set([...config.registrationFields.alwaysRequired, ...(ev.registration.required || [])]);
+const required = new Set([...config.registrationFields.alwaysRequired, ...(reg.required || [])]);
 const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const consentHtml = h(t('form.consent')).replace('{privacy_policy}', `<a href="${h(ev.registration.privacyUrl)}" target="_blank" rel="noopener">${h(t('form.privacy_policy'))}</a>`);
+const consentHtml = reg.privacyUrl ? h(t('form.consent')).replace('{privacy_policy}', `<a href="${h(reg.privacyUrl)}" target="_blank" rel="noopener">${h(t('form.privacy_policy'))}</a>`) : '';
+const provider = reg.externalProvider || (regState === 'external' ? new URL(reg.externalUrl).hostname.replace(/^www\./, '') : '');
 const heroSvg = `<svg viewBox="0 0 600 450" role="img" aria-label="${h(ev.name)}" preserveAspectRatio="xMidYMid slice"><rect width="600" height="450" style="fill:color-mix(in oklab, var(--brand-primary) 12%, var(--color-bg-raised))"/>${
   [0, 1, 2, 3, 4].map((i) => `<circle cx="${430 - i * 4}" cy="${170 + i * 6}" r="${70 + i * 52}" fill="none" stroke-width="${18 - i * 3}" style="stroke:color-mix(in oklab, var(--brand-primary) ${70 - i * 13}%, transparent)"/>`).join('')
 }<circle cx="170" cy="330" r="46" style="fill:var(--brand-accent)"/><circle cx="250" cy="300" r="22" style="fill:color-mix(in oklab, var(--brand-accent) 55%, transparent)"/></svg>`;
 
+// Thank-you text: the organiser's own words, or a placeholder in previews, or a neutral fallback.
+// Never claims an email or join link was sent unless the organiser wrote that.
+const thankYou = (reg.thankYouMessage || '').trim();
+const thanks = thankYou ? { paragraphs: thankYou.split(/\n\s*\n|\n/).map((p) => p.trim()).filter(Boolean), placeholder: '' }
+  : preview ? { paragraphs: [], placeholder: t('thanks.placeholder') } : { paragraphs: [t('thanks.fallback')], placeholder: '' };
+
 const pagesAll = { home: ['index.html', t('nav.home')], about: ['about.html', t('nav.about')], agenda: ['agenda.html', t('nav.agenda')], speakers: ['speakers.html', t('nav.speakers')], venue: ['venue.html', t('nav.venue')], contact: ['contact.html', t('nav.contact')] };
 const pageIds = config.formats[ev.format].filter((p) => !(p === 'speakers' && !speakers.length) && !(p === 'agenda' && !days.length));
-const eventForIcs = { ...ev, summary: ev.summary, url: ev.url };
+const eventForIcs = { ...ev, url: ev.url };
+const registerHref = (pageId) => (regState === 'external' ? reg.externalUrl : pageId === 'home' ? '#register' : 'index.html#register');
 const view = (pageId) => ({
-  lang: htmlLang, dir: T._meta.dir, year: new Date().getFullYear(),
-  page: { id: pageId, title: pageId === 'home' ? `${ev.name} | ${typeLabel}` : `${pageId === 'thanks' ? t('thanks.title') : pagesAll[pageId][1]} · ${ev.name}`, description: (ev.summary || ev.tagline || ev.name).slice(0, 155), hasForm: pageId === 'home' },
+  lang: htmlLang, dir: T._meta.dir, year: new Date().getFullYear(), preview,
+  page: { id: pageId, title: pageId === 'home' ? `${ev.name} | ${typeLabel}` : `${pageId === 'thanks' ? t('thanks.title') : pagesAll[pageId][1]} · ${ev.name}`, description: (ev.summary || ev.tagline || ev.name).slice(0, 155), hasForm: pageId === 'home' && regState === 'sheets' },
   site: { multiPage: ev.format === 'site', pages: pageIds.map((p) => ({ href: pagesAll[p][0], label: pagesAll[p][1], current: p === pageId })) },
   brand: { logo, name: ev.organiser.name },
   event: { ...ev, start: ev.start, timezone: tz, dateText, timeText, placeText, typeLabel, isOnline, free: ev.free !== false, localTemplate: t('agenda.your_time') },
@@ -199,10 +265,11 @@ const view = (pageId) => ({
     onlineText: ev.online ? t('venue.online_only', { platform: ev.online.platform }) : '' },
   faq: ev.faq || [],
   organiser: { ...ev.organiser, websiteLabel: (ev.organiser.website || '').replace(/^https?:\/\//, '').replace(/\/$/, '') },
-  registration: { endpoint: ev.registration.endpoint || '', consentHtml, fields: fields.map((f) => ({ name: f, label: t(FIELD[f][0]), type: FIELD[f][1], autocomplete: FIELD[f][2], required: required.has(f), wide: f === 'email', optionalLabel: t('form.optional') })) },
+  registration: { endpoint: reg.endpoint || '', consentHtml, externalUrl: reg.externalUrl || '', externalNote: provider ? t('reg.external_note', { provider }) : '', externalCta: provider ? t('reg.external_cta', { provider }) : '',
+    fields: fields.map((f) => ({ name: f, label: t(FIELD[f][0]), type: FIELD[f][1], autocomplete: FIELD[f][2], required: required.has(f), wide: f === 'email', optionalLabel: t('form.optional') })) },
   hero: { image: heroImage, alt: ev.hero?.alt || '', svg: heroSvg },
-  thanks: { body: isOnline ? t('thanks.body') : t('thanks.body_in_person'), widgetHtml: widgetHtml(eventForIcs, { t: T, icsHref: 'event.ics', iconSprite: 'assets/icons/sprite.svg' }) },
-  links: { register: pageId === 'home' ? '#register' : 'index.html#register', calendar: 'event.ics', privacy: ev.registration.privacyUrl, terms: ev.registration.termsUrl || '',
+  thanks: { ...thanks, widgetHtml: widgetHtml(eventForIcs, { t: T, icsHref: 'event.ics', iconSprite: 'assets/icons/sprite.svg' }) },
+  links: { register: registerHref(pageId), calendar: 'event.ics', privacy: reg.privacyUrl || '', terms: reg.termsUrl || '',
     badge: `${config.crowdellaUrl}/?utm_source=free-kit&utm_medium=badge&utm_campaign=${encodeURIComponent(ev.id)}` },
   assets: { css: 'assets/css/site.css', locale: 'assets/js/locale.js', register: 'assets/js/register.js' },
   fontCss,
@@ -210,12 +277,13 @@ const view = (pageId) => ({
 
 const partials = Object.fromEntries(readdirSync(join(SKILL, 'components')).filter((f) => f.endsWith('.html')).map((f) => [basename(f, '.html'), readFileSync(join(SKILL, 'components', f), 'utf8')]));
 const render = createRenderer({ partials, strings: T, iconHref: 'assets/icons/sprite.svg' });
-const d = { header: `header-${ev.design?.header || 'bar'}`, hero: `hero-${ev.design?.hero || 'split'}`, agenda: `agenda-${ev.design?.agenda || 'timeline'}`, speakers: `speakers-${ev.design?.speakers || 'grid'}` };
+const d = { header: `header-${ev.design?.header || 'bar'}`, hero: `hero-${ev.design?.hero || 'split'}`, agenda: `agenda-${ev.design?.agenda || 'timeline'}`, speakers: `speakers-${ev.design?.speakers || 'grid'}`,
+  register: { sheets: 'register', external: 'register-external', inactive: 'register-inactive' }[regState] };
 const SECTIONS = ev.format === 'landing'
-  ? { home: [d.hero, 'about', ...(days.length ? [d.agenda] : []), ...(speakers.length ? [d.speakers] : []), 'venue', 'faq', 'register'] }
-  : { home: [d.hero, 'about', ...(speakers.length ? [d.speakers] : []), 'register'], about: ['about', 'cta-band'], agenda: [d.agenda, 'cta-band'],
+  ? { home: [d.hero, 'about', ...(days.length ? [d.agenda] : []), ...(speakers.length ? [d.speakers] : []), 'venue', 'faq', d.register] }
+  : { home: [d.hero, 'about', ...(speakers.length ? [d.speakers] : []), d.register], about: ['about', 'cta-band'], agenda: [d.agenda, 'cta-band'],
       speakers: [d.speakers, 'cta-band'], venue: ['venue', 'cta-band'], contact: ['contact', 'faq', 'cta-band'] };
-SECTIONS.thanks = ['thanks'];
+if (regState !== 'external') SECTIONS.thanks = ['thanks']; // external providers show their own confirmation
 
 const written = [];
 for (const [pageId, sections] of Object.entries(SECTIONS)) {
@@ -223,12 +291,12 @@ for (const [pageId, sections] of Object.entries(SECTIONS)) {
   const v = view(pageId);
   const html = render('layout', { ...v, headerHtml: render(d.header, v), mainHtml: sections.map((s) => render(s, v)).join('\n') });
   const name = pageId === 'thanks' ? 'thank-you.html' : pagesAll[pageId][0];
-  writeFileSync(join(OUT, name), html); written.push(name);
+  writeFileSync(join(STAGE, name), html); written.push(name);
 }
 
 // Icons: one sprite with only the icons the pages use
 const used = new Set();
-for (const f of written) for (const m of readFileSync(join(OUT, f), 'utf8').matchAll(/sprite\.svg#([a-z0-9-]+)/g)) used.add(m[1]);
+for (const f of written) for (const m of readFileSync(join(STAGE, f), 'utf8').matchAll(/sprite\.svg#([a-z0-9-]+)/g)) used.add(m[1]);
 const symbols = [...used].sort().map((n) => {
   const p = join(ENGINE, 'assets', 'icons', 'lucide', `${n}.svg`);
   if (!existsSync(p)) die(`icon "${n}" is not registered in design-engine (npm run add-icon -- lucide ${n})`);
@@ -237,23 +305,29 @@ const symbols = [...used].sort().map((n) => {
   const keep = ['viewBox', 'fill', 'stroke', 'stroke-linecap', 'stroke-linejoin'].map((k) => (root.match(new RegExp(`\\s${k}="[^"]*"`)) || [''])[0]).join('');
   return `<symbol id="${n}"${keep}>${svg.replace(/^[\s\S]*?<svg\b[^>]*>/, '').replace(/<\/svg>\s*$/, '').trim()}</symbol>`;
 });
-const lucideVer = registry.sources['lucide-static']?.version;
-writeFileSync(join(OUT, 'assets/icons/sprite.svg'), `<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><!-- Lucide ${lucideVer} (ISC; some icons MIT). See THIRD_PARTY_NOTICES.md -->${symbols.join('')}</svg>\n`);
+writeFileSync(join(STAGE, 'assets/icons/sprite.svg'), `<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><!-- Lucide ${registry.sources['lucide-static']?.version} (ISC; some icons MIT). See THIRD_PARTY_NOTICES.md -->${symbols.join('')}</svg>\n`);
+writeFileSync(join(STAGE, 'event.ics'), buildIcs(eventForIcs, { url: ev.url }));
+copyFileSync(join(ENGINE, 'THIRD_PARTY_NOTICES.md'), join(STAGE, 'THIRD_PARTY_NOTICES.md'));
+writeFileSync(join(STAGE, MARKER), JSON.stringify({ id: ev.id, kit: 'free', version: config.version, status: preview ? 'preview' : 'publish', registration: regState, builtAt: new Date().toISOString() }, null, 2));
 
-writeFileSync(join(OUT, 'event.ics'), buildIcs(eventForIcs, { url: ev.url }));
-copyFileSync(join(ENGINE, 'THIRD_PARTY_NOTICES.md'), join(OUT, 'THIRD_PARTY_NOTICES.md'));
-writeFileSync(marker, JSON.stringify({ id: ev.id, kit: 'free', version: config.version, builtAt: new Date().toISOString() }, null, 2));
+// ---------- checks run on the staged site; the live folder is only replaced if they pass ----------
+let failed = false;
+const results = [];
+for (const [script, args] of [['check-icons.mjs', [STAGE]], ['check-fonts.mjs', [STAGE]], ['check-licences.mjs', ['--site', STAGE]]]) {
+  const r = spawnSync('node', [join(ENGINE, 'scripts', script), ...args], { encoding: 'utf8' });
+  if (r.status !== 0) { failed = true; console.error((r.stdout + r.stderr).replaceAll(STAGE, OUT)); } else results.push((r.stdout + r.stderr).trim().split('\n').pop().replace(/^✓\s*/, ''));
+}
+if (failed) die('Site checks failed (see above). The previous build was left untouched.');
+
+// Swap: staged → live, then remove the old build.
+const OLD = `${OUT}.previous-${process.pid}`;
+if (existsSync(OUT)) renameSync(OUT, OLD);
+renameSync(STAGE, OUT); STAGE = null;
+rmSync(OLD, { recursive: true, force: true });
 
 ok(`${ev.format === 'site' ? 'Event website' : 'Landing page'} "${ev.name}" (${htmlLang}) → ${OUT}`);
 ok(`Pages: ${written.join(', ')} · event.ics · ${used.size} icons · fonts: ${[headingFamily, bodyFamily, T._meta.font].filter(Boolean).join(', ')}`);
-
-// Checks from design-engine on the finished site
-let failed = false;
-for (const [script, args] of [['check-icons.mjs', [OUT]], ['check-fonts.mjs', [OUT]], ['check-licences.mjs', ['--site', OUT]]]) {
-  const r = spawnSync('node', [join(ENGINE, 'scripts', script), ...args], { encoding: 'utf8' });
-  const last = (r.stdout + r.stderr).trim().split('\n').pop();
-  if (r.status !== 0) { failed = true; console.error(r.stdout + r.stderr); } else ok(last.replace(/^✓\s*/, ''));
-}
-if (failed) die('Site checks failed (see above).');
-console.log(`\nNext: upload the "${basename(OUT)}" folder to any static host (Netlify, GitHub Pages, your web server).`);
-console.log('Want it live on your own domain with registrations going to Zoom or your CRM, stats in chat, and no upload after each edit? Connect Crowdella: mcp.crowdella.com');
+ok(`Registration: ${{ sheets: 'built-in form → Google Sheet', external: `link to ${provider} (they handle registration and confirmation; no thank-you page)`, inactive: 'INACTIVE (preview)' }[regState]}${regState === 'external' ? '' : ` · thank-you text: ${thankYou ? "organiser's" : preview ? 'placeholder (preview only)' : 'neutral fallback'}`}`);
+results.forEach((r) => ok(r));
+if (preview) console.log('\nPREVIEW build: not ready to publish. ' + (regState !== 'inactive' ? 'Rebuild without --preview to publish.' : mode === 'sheets' ? 'Add your Apps Script /exec URL as registration.endpoint (sheets-registration/SETUP.md) and rebuild.' : 'Choose a registration route (Google Sheets or an external page) and rebuild.') + (thankYou || regState === 'external' ? '' : ' Add registration.thankYouMessage to replace the thank-you placeholder.'));
+else console.log(`\nReady to publish: upload the "${basename(OUT)}" folder to any static host (Netlify, GitHub Pages, your own web server).`);

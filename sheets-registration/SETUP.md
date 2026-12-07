@@ -1,28 +1,56 @@
-# Connect your registration form to Google Sheets (about 5 minutes)
+# Connect your registration form to Google Sheets (about 10 minutes)
 
-Registrations go straight into a Google Sheet in **your** Google account. Crowdella never receives them.
+Registrations go straight into a Google Sheet in **your** Google account. Crowdella never receives them. Steps 1–5 happen in your Google account; your AI assistant can't do them for you, but it can guide you through each one.
 
-1. **Create a sheet.** Go to sheets.new and name it after your event (for example "Summit 2027 registrations").
-2. **Open Apps Script.** In the sheet: **Extensions → Apps Script**. Delete any code in the editor.
-3. **Paste the script.** Copy all of `apps-script/Code.gs` into the editor. At the top, set:
-   - `EVENT_ID`: the `id` from your `event.json` (the skill tells you).
-   - `NOTIFY_EMAIL` (optional): your email, to get a message for each registration.
-   Click **Save**.
-4. **Deploy.** Click **Deploy → New deployment**. Under *Select type* choose **Web app**. Set:
-   - *Execute as*: **Me**
-   - *Who has access*: **Anyone**
-   Click **Deploy**, then **Authorize access** and allow it with your Google account. (Google shows "Google hasn't verified this app" because the script is yours: choose *Advanced → Go to … (unsafe)*. It only touches this sheet.)
-5. **Copy the Web app URL** (ends in `/exec`) and give it to the skill. It goes in `event.json` → `registration.endpoint`.
-6. **Test.** Open the URL in your browser: you should see `{"ok":true,…}`. Then submit the form on your site once; a row appears in the *Registrations* tab.
+## 1. Create the sheet and copy its ID
+1. Go to **sheets.new** and name the sheet after your event (e.g. "Summit 2027 registrations").
+2. Look at the address bar: `https://docs.google.com/spreadsheets/d/`**`1AbCdEf…xyz`**`/edit#gid=0`
+3. The part between `/d/` and `/edit` is the **spreadsheet ID**. Copy it.
+
+## 2. Add the script
+1. In the sheet: **Extensions → Apps Script**. Delete any code in the editor.
+2. Paste all of `apps-script/Code.gs`.
+3. At the top, fill in:
+   - `SPREADSHEET_ID`: the ID from step 1.
+   - `EVENT_ID`: the `id` from your `event.json` (your assistant tells you).
+   - `NOTIFY_EMAIL` (optional): your email, for a message on each registration.
+4. Click **Save** (disk icon).
+
+## 3. Deploy it as a web app
+1. **Deploy → New deployment**. Next to *Select type* click the gear and choose **Web app**.
+2. *Execute as*: **Me**. *Who has access*: **Anyone**. (Anyone means attendees don't need a Google account; the script only ever writes to your sheet.)
+3. Click **Deploy**, then **Authorize access** and choose your account. Google warns that it "hasn't verified this app" because the script is yours: click **Advanced → Go to … (unsafe)** and **Allow**.
+4. Copy the **Web app URL**. It looks like `https://script.google.com/macros/s/AKfy…/exec`. Make sure it ends in **`/exec`** (not `/dev`).
+
+## 4. Run the setup check
+Open the `/exec` URL in your browser.
+- `{"ok":true, "spreadsheet":"Summit 2027 registrations", …}`: all good.
+- `{"ok":false, "error":"setup_spreadsheet_id", "fix":"…"}`: the ID isn't filled in. Do step 2.3, then deploy a new version (see *Changing the script*).
+- `{"ok":false, "error":"setup_no_access", …}`: wrong ID, or the account in *Execute as* can't edit that sheet.
+- `{"ok":false, "error":"setup_event_id", …}`: set `EVENT_ID`.
+
+## 5. Connect your site and test, signed out
+1. Give the `/exec` URL to your assistant. It goes in `event.json` → `registration.endpoint` with `registration.mode: "sheets"`, then the site is rebuilt.
+2. Open your site in a **private/incognito window** (so you're signed out of Google, like your attendees) and register once.
+3. Check the sheet: a **Registrations** tab now has a header row and **exactly one** new row.
+4. Submit again with the same email: the form says this email is already registered, and no second row appears.
 
 ## Changing the script later
-**Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy.** The URL stays the same. (A *New deployment* creates a new URL, which your site wouldn't know.)
+**Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy.** The URL stays the same. (*New deployment* creates a new URL, which your site wouldn't know about.)
+
+## What attendees see when something goes wrong
+| Situation | Message on the form |
+|---|---|
+| Same email already registered | "This email is already registered for this event." |
+| Many people registering at once (over 30 a minute) | "Lots of people are registering right now. Please wait a minute and try again." |
+| Script busy, Google hiccup, network problem | "We couldn't save your registration. Please try again in a moment." |
+| Setup problem (wrong ID, event id mismatch) | "Registration isn't available right now. Please contact the organiser." Run the setup check in step 4. |
 
 ## What's stored
-Submitted time, event id, name, email, company, job title, phone, country (only the fields your form has), page language, consent and its exact wording, UTM tags and the page address. Duplicate emails for the same event are refused.
+Submitted time, event id, the form's fields (name, email, and any of company, job title, phone, country), page language, consent and its exact wording, UTM tags, page address and referrer. Values that start with `=`, `+`, `-` or `@` are stored as text so they can't run as formulas.
 
-## Bot protection
-Built in: a hidden honeypot field, a minimum fill time and a per-minute limit. For stronger protection, create a free Cloudflare Turnstile widget, put its secret key in `TURNSTILE_SECRET` and its site key in `event.json` → `registration.turnstileSiteKey`.
+## Bot protection in this release
+A hidden honeypot field, a minimum fill time (very fast submissions are asked to try again) and a per-minute limit. There's no CAPTCHA in this release.
 
-## Limits of a self-hosted sheet
-Google limits scripts on free accounts (roughly 20,000 web requests and 100 notification emails a day), there are no retries if Google is down, and nothing is sent to Zoom, Teams or your CRM. Crowdella's paid plans handle that: registrations are stored in your chosen region and sent on to your webinar platform, CRM and sheets automatically.
+## Google's limits
+Apps Script has daily quotas set by Google (see "Quotas for Google Services" in Google's Apps Script documentation); notification emails, for example, are limited to about 100 a day on free Google accounts. Ordinary event registration volumes fit comfortably, but very large launches may not. If Google is unavailable, the attendee sees the "try again" message; nothing is retried automatically.

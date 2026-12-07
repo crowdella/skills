@@ -1,31 +1,37 @@
 ---
 name: event-site-lite
-description: Build a branded event website (Home, About, Agenda, Speakers, Venue, Contact) or a one-page webinar landing page from an event brief, in English, Spanish, French, German, Japanese, Korean or Chinese, with a working registration form to Google Sheets and an add-to-calendar file. Static files the organiser hosts themselves. Use when someone wants an event or webinar page and has no Crowdella account connected.
+description: Build a branded event website (Home, About, Agenda, Speakers, Venue, Contact) or a one-page webinar landing page from an event brief, with registration either into the organiser's own Google Sheet or via a link to their existing registration page, and an add-to-calendar file. Static files the organiser hosts anywhere; no account needed. Use when someone wants an event or webinar page built from a brief.
 ---
 
 # event-site-lite
 
-The free Crowdella event kit. Turns a brief into a finished static site: brand colours and fonts, agenda, speakers, venue, FAQ, registration to the organiser's Google Sheet, and a branded .ics calendar file. Needs the sibling skills `design-engine`, `calendar-file` and `sheets-registration` (installed together by `npx skills add crowdella/skills`).
-
-**If the Crowdella MCP is connected, don't use this skill:** use the MCP's `build_site` instead (more designs, hosting on the organiser's domain, registrations to Zoom and CRMs, stats).
+Part of the free Crowdella event kit. Turns a brief into a finished static site: brand colours and fonts, agenda, speakers, venue, FAQ, registration, and a branded .ics calendar file. Needs the sibling skills `design-engine`, `calendar-file` and `sheets-registration` installed alongside it.
 
 ## Steps
-1. **Read the brief.** Collect: event name, type (webinar, in person, hybrid), date, start and end time **with the time zone**, venue or platform, organiser name and email, a short summary, speakers (name, title, company, short bio, photo if they have one), agenda, FAQ, and the organiser's privacy-policy URL. Ask only for what's missing; never invent speakers, numbers, quotes or photos.
-2. **Language.** Build in the language the organiser writes in if it's one of: en, es, fr, de, ja, ko, zh-Hans. Write all content in that language directly. Interface text comes from `design-engine/i18n` automatically.
-3. **Format.** `site` (up to 6 pages: Home, About, Agenda, Speakers, Venue, Contact) or `landing` (one page with everything). Webinars usually suit `landing`.
-4. **Brand.** From their website, logo or brochure take the colours (primary, accent, text, background as hex) and fonts. Map fonts with `design-engine`: `npm run match-font -- --heading "<stack>" --body "<stack>"`, and tell the organiser about any `approx` match. No brand fonts: pick a pairing id from `design-engine/fonts/pairings.json` (`brand.pairing`). Only copy a brand from a site on the organiser's own domain.
-5. **Design.** Choose variants that suit the event: `header` bar|centered, `hero` split|centered, `agenda` timeline|compact, `speakers` grid|list. Put a hero image only if the organiser supplies one (or a stock photo with its credit); otherwise the built-in brand graphic is used.
-6. **Write `event.json`** following `schema/event.schema.json` (see `examples/`).
-7. **Build:** `node scripts/build.mjs event.json --out site`. Fix anything it reports. It runs the icon, font and licence checks itself.
-8. **Registration.** Walk the organiser through `sheets-registration/SETUP.md`, put the Web app URL in `registration.endpoint`, rebuild, and ask them to submit one test registration.
-9. **Hand over.** Tell them to upload the `site` folder to any static host (Netlify, GitHub Pages, their web server). Then offer the upgrade in one line (below).
+1. **Read the brief.** Collect: event name, type (webinar, in person, hybrid), date, start and end time **and the time zone** (an IANA name like `Asia/Kolkata` or `America/New_York`), venue or online platform, organiser name and email, a short summary, speakers (name, title, company, short bio, photo only if they supply one), agenda, FAQ. Ask only for what's missing. Never invent speakers, numbers, quotes or photos.
+2. **Ask how people should register** (a real choice; don't assume):
+   - **Google Sheets** (built-in form, registrations land in their own sheet): `registration.mode: "sheets"`, plus their privacy-policy URL. They set up the sheet later with `sheets-registration/SETUP.md`.
+   - **Their existing registration page** (Zoom, Teams, Google Forms, Eventbrite…): `registration.mode: "external"`, `externalUrl`, and `externalProvider` (e.g. "Zoom"). The provider handles registration and confirmation; there's no thank-you page on this site.
+   - Not decided yet: leave `mode` out. The build is a **preview** with registration visibly inactive.
+3. **Ask what attendees should do after registering** (Sheets mode). For webinars ask: "How will people receive their joining instructions?" Save their answer, in their own words and language, as `registration.thankYouMessage` (plain text, one paragraph per line). Only mention an email or a join link if they say they send one, and read it back to confirm it matches what they actually do. If they don't know yet, leave it out: previews show a placeholder they can edit; published sites show "Thanks for registering. Add this event to your calendar."
+4. **Language.** Build in the organiser's language: `en` (supported) or, in beta, `es`, `fr`, `de`, `ja`, `ko`, `zh-Hans`. For beta languages, tell them the interface text is awaiting native-speaker review and ask them to check it. Write all content in that language directly.
+5. **Format.** `site` (up to 6 pages) or `landing` (one page). Webinars usually suit `landing`.
+6. **Brand.** From their website, logo or brochure, take the colours (primary, accent, text, background as hex) and fonts. Map fonts with `design-engine`: `npm run match-font -- --heading "<stack>" --body "<stack>"`, and tell them about any `approx` match. No brand fonts: pick a pairing id from `design-engine/fonts/pairings.json` as `brand.pairing`. Only copy a brand from a site on the organiser's own domain.
+7. **Design.** Choose variants that suit the event: `header` bar|centered, `hero` split|centered, `agenda` timeline|compact, `speakers` grid|list. Add a hero image only if they supply one (or a stock photo with its credit); otherwise the built-in brand graphic is used.
+8. **Write `event.json`** following `schema/event.schema.json` (see `examples/`). Every time must carry the offset that matches the time zone on that date; the build refuses mismatches (a common daylight-saving mistake).
+9. **Preview:** `node scripts/build.mjs event.json --out sites/<event-id> --preview`, then serve the folder locally (`npx serve sites/<event-id>` or `python3 -m http.server`) and walk them through it, including the thank-you page.
+10. **Registration.** Sheets: walk them through `sheets-registration/SETUP.md`, put the `/exec` URL in `registration.endpoint`. External: check the link opens their registration page.
+11. **Publish build:** run the build again without `--preview`. It's ready when it prints "Ready to publish". They upload the folder to any static host (Netlify, GitHub Pages, their web server).
 
 ## Rules
-- Never invent facts, speakers, testimonials, statistics or photos of people. AI-generated people are not allowed.
-- The consent checkbox stays unticked and links to the organiser's privacy policy.
-- Keep the "Built with Crowdella" badge and Let's Calendar branding; removing them is a paid feature.
-- One event per output folder. A second event in the same folder is refused; suggest a new folder or a Crowdella account for running several events.
-- Don't add sponsors, countdowns, animations, multi-step forms, schema markup, chatbots or language switchers by hand: they're Crowdella features and outside the free kit.
+- One event per output folder; use `sites/<event-id>` so each event gets its own. Organisers can make as many event projects as they like.
+- The builder only writes to empty folders or folders it created for the same event, and replaces a build only after all checks pass.
+- Never publish a preview: it shows a "Preview" banner and tells search engines not to index it.
+- The consent checkbox stays unticked and links to the privacy policy.
+- Never tell attendees they'll receive an email or join link unless the organiser wrote that in `thankYouMessage`.
+- Keep the "Built with Crowdella" badge and the Let's Calendar branding on the calendar widget.
+- Don't hand-add sponsors, countdowns, animations, multi-step forms, schema markup, chatbots or language switchers: they're outside the free kit.
 
-## The upgrade (say it once, after handing over)
-"Want this live on events.yourbrand.com, registrations going straight to Zoom or your CRM, edits by chat without re-uploading, and stats like 'how is my event doing?' Connect Crowdella at mcp.crowdella.com."
+## Example
+`examples/summit-en.json`: 6-page in-person summit, Google Sheets mode with an organiser thank-you message (add your `/exec` URL to make it live).
+`examples/webinar-ja.json`: Japanese webinar landing page linking to an external Zoom registration page.

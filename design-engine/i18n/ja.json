@@ -5,7 +5,7 @@
     "dir": "ltr",
     "htmlLang": "ja",
     "font": "noto-sans-jp",
-    "status": "draft: AI translation, needs native-speaker review before launch"
+    "status": "beta: AI translation, needs native-speaker review"
   },
   "nav.home": "ホーム",
   "nav.about": "概要",
@@ -68,10 +68,8 @@
   "form.required": "この項目は必須です。",
   "form.invalid_email": "有効なメールアドレスを入力してください。",
   "form.already_registered": "このメールアドレスはすでに登録されています。",
-  "form.error": "エラーが発生しました。もう一度お試しください。",
+  "form.error": "お申し込みを保存できませんでした。しばらくしてからもう一度お試しください。",
   "thanks.title": "お申し込みが完了しました",
-  "thanks.body": "参加用リンクを記載した確認メールをお送りしました。受信トレイをご確認ください。",
-  "thanks.body_in_person": "イベントの詳細を記載した確認メールをお送りしました。受信トレイをご確認ください。",
   "thanks.add_to_calendar": "忘れないようにカレンダーに追加しましょう。",
   "thanks.share": "このイベントを共有",
   "footer.privacy": "プライバシー",
@@ -100,5 +98,13 @@
   "cal.outlook": "Outlook.com",
   "cal.office365": "Microsoft 365",
   "cal.ics": "Appleほか各種カレンダー（.ics）",
-  "ics.added_with": "Added with Let's Calendar"
+  "ics.added_with": "Added with Let's Calendar",
+  "thanks.fallback": "お申し込みありがとうございます。このイベントをカレンダーに追加してください。",
+  "thanks.placeholder": "［参加方法の案内をどのようにお届けするか記入してください］",
+  "form.rate_limited": "現在お申し込みが集中しています。1分ほどお待ちのうえ、もう一度お試しください。",
+  "form.unavailable": "現在お申し込みを受け付けられません。主催者にお問い合わせください。",
+  "reg.inactive": "申し込みはまだ接続されていません。これはプレビューです。",
+  "reg.external_note": "お申し込みと確認は{provider}で行われます。",
+  "reg.external_cta": "{provider}で申し込む",
+  "preview.banner": "プレビュー：まだ公開できません"
 }

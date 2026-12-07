@@ -5,7 +5,7 @@
     "dir": "ltr",
     "htmlLang": "zh-Hans",
     "font": "noto-sans-sc",
-    "status": "draft: AI translation, needs native-speaker review before launch"
+    "status": "beta: AI translation, needs native-speaker review"
   },
   "nav.home": "首页",
   "nav.about": "简介",
@@ -68,10 +68,8 @@
   "form.required": "此项为必填项。",
   "form.invalid_email": "请输入有效的邮箱地址。",
   "form.already_registered": "该邮箱已报名本次活动。",
-  "form.error": "出现问题，请重试。",
+  "form.error": "报名未能保存，请稍后重试。",
   "thanks.title": "报名成功",
-  "thanks.body": "我们已向您发送确认邮件，其中包含参会链接，请查收。",
-  "thanks.body_in_person": "我们已向您发送确认邮件，其中包含活动详情，请查收。",
   "thanks.add_to_calendar": "添加到日历，以免错过。",
   "thanks.share": "分享本次活动",
   "footer.privacy": "隐私",
@@ -100,5 +98,13 @@
   "cal.outlook": "Outlook.com",
   "cal.office365": "Microsoft 365",
   "cal.ics": "Apple 及其他日历（.ics）",
-  "ics.added_with": "Added with Let's Calendar"
+  "ics.added_with": "Added with Let's Calendar",
+  "thanks.fallback": "感谢您的报名。请将本次活动添加到日历。",
+  "thanks.placeholder": "［请填写参会者将如何收到参会说明］",
+  "form.rate_limited": "当前报名人数较多，请稍等一分钟后重试。",
+  "form.unavailable": "报名暂时无法使用，请联系主办方。",
+  "reg.inactive": "报名功能尚未连接，当前为预览。",
+  "reg.external_note": "报名和确认由{provider}处理。",
+  "reg.external_cta": "前往{provider}报名",
+  "preview.banner": "预览：尚不可发布"
 }

@@ -6,6 +6,8 @@
   <title>{{page.title}}</title>
   <meta name="description" content="{{page.description}}">
   <meta name="generator" content="Crowdella free event kit">
+{{#if preview}}  <meta name="robots" content="noindex, nofollow">
+{{/if}}
 {{#if iconMixReason}}  <meta name="icon-mix-reason" content="{{iconMixReason}}">
 {{/if}}{{#each fontCss}}  <link rel="stylesheet" href="{{this}}">
 {{/each}}  <link rel="stylesheet" href="{{assets.css}}">
@@ -14,6 +16,7 @@
 {{/if}}</head>
 <body>
   <a class="skip-link" href="#main">{{t "a11y.skip"}}</a>
+  {{#if preview}}<p class="preview-banner" role="note">{{t "preview.banner"}}</p>{{/if}}
   {{{headerHtml}}}
   <main id="main">
 {{{mainHtml}}}

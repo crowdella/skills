@@ -5,7 +5,7 @@
     "dir": "ltr",
     "htmlLang": "ko",
     "font": "noto-sans-kr",
-    "status": "draft: AI translation, needs native-speaker review before launch"
+    "status": "beta: AI translation, needs native-speaker review"
   },
   "nav.home": "홈",
   "nav.about": "소개",
@@ -68,10 +68,8 @@
   "form.required": "필수 입력 항목입니다.",
   "form.invalid_email": "올바른 이메일 주소를 입력하세요.",
   "form.already_registered": "이미 이 행사에 신청된 이메일입니다.",
-  "form.error": "문제가 발생했습니다. 다시 시도해 주세요.",
+  "form.error": "신청을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.",
   "thanks.title": "신청이 완료되었습니다",
-  "thanks.body": "참가 링크가 포함된 확인 이메일을 보내드렸습니다. 받은편지함을 확인해 주세요.",
-  "thanks.body_in_person": "행사 세부 정보가 포함된 확인 이메일을 보내드렸습니다. 받은편지함을 확인해 주세요.",
   "thanks.add_to_calendar": "잊지 않도록 캘린더에 추가하세요.",
   "thanks.share": "이 행사 공유하기",
   "footer.privacy": "개인정보",
@@ -100,5 +98,13 @@
   "cal.outlook": "Outlook.com",
   "cal.office365": "Microsoft 365",
   "cal.ics": "Apple 및 기타 캘린더(.ics)",
-  "ics.added_with": "Added with Let's Calendar"
+  "ics.added_with": "Added with Let's Calendar",
+  "thanks.fallback": "신청해 주셔서 감사합니다. 이 행사를 캘린더에 추가하세요.",
+  "thanks.placeholder": "[참가자가 참여 안내를 받는 방법을 입력하세요]",
+  "form.rate_limited": "지금 신청이 몰리고 있습니다. 1분 정도 기다린 후 다시 시도해 주세요.",
+  "form.unavailable": "지금은 신청할 수 없습니다. 주최자에게 문의해 주세요.",
+  "reg.inactive": "신청 기능이 아직 연결되지 않았습니다. 미리보기 화면입니다.",
+  "reg.external_note": "신청 및 확인은 {provider}에서 진행됩니다.",
+  "reg.external_cta": "{provider}에서 신청하기",
+  "preview.banner": "미리보기: 아직 게시할 수 없습니다"
 }

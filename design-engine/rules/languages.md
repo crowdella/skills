@@ -1,6 +1,6 @@
 # Languages
 
-## Supported at launch (7)
+## Languages (English supported, six in beta)
 
 | Code (`<html lang>`) | Language | Font (CJK fallback) | Strings |
 |---|---|---|---|
@@ -12,7 +12,7 @@
 | `ko` | Korean | Noto Sans KR | `i18n/ko.json` |
 | `zh-Hans` | Chinese (Simplified) | Noto Sans SC | `i18n/zh-Hans.json` |
 
-Next candidates: Traditional Chinese (`zh-Hant`, Taiwan and Hong Kong) and Portuguese (`pt-BR`). Right-to-left languages (Arabic, Hebrew) need logical CSS properties throughout and are not supported yet. Non-English catalogues are AI drafts marked `"status": "draft"` in `_meta`: they need a native speaker's review before launch.
+Next candidates: Traditional Chinese (`zh-Hant`, Taiwan and Hong Kong) and Portuguese (`pt-BR`). Right-to-left languages (Arabic, Hebrew) need logical CSS properties throughout and are not supported yet. **English is the supported launch language.** The other six are **beta**: their catalogues are AI translations marked `"status": "beta…"` in `_meta`, pending native-speaker review. Tell organisers building in a beta language to check the interface text.
 
 ## Tiers
 - **Native-language site** (one language, not English): every tier, free skills included.

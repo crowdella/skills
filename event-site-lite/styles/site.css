@@ -155,3 +155,13 @@
 /* Narrow sections keep the page's left edge but limit their width */
 .measure-narrow > * { max-width: var(--container-narrow); }
 .register-form { max-width: var(--container-narrow); }
+
+/* Preview, inactive registration, external registration, organiser thank-you text */
+.preview-banner { margin: 0; padding: var(--space-2xs) var(--gutter); text-align: center; font-size: var(--text-sm); font-weight: 500; background: repeating-linear-gradient(-45deg, color-mix(in oklab, var(--brand-accent) 22%, var(--color-bg)) 0 12px, color-mix(in oklab, var(--brand-accent) 14%, var(--color-bg)) 12px 24px); color: var(--color-text); max-width: none; }
+.register-inactive { border-style: dashed; }
+.register-inactive__note { padding: var(--space-xs); border-radius: var(--radius); background: color-mix(in oklab, var(--brand-accent) 14%, transparent); font-weight: 500; }
+.register-inactive input { min-height: 44px; border: var(--border); border-radius: var(--radius); background: var(--color-bg-sunken); }
+.register-inactive .btn[disabled] { cursor: not-allowed; }
+.register-external { padding: clamp(var(--space-sm), 4vw, var(--space-lg)); }
+.thanks__placeholder { padding: var(--space-xs) var(--space-sm); border: 2px dashed var(--brand-accent); border-radius: var(--radius); background: color-mix(in oklab, var(--brand-accent) 10%, transparent); }
+.thanks__message p { margin-inline: auto; }

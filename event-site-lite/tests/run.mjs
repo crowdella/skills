@@ -1,70 +1,198 @@
 #!/usr/bin/env node
-// event-site-lite self-test: builds both examples, checks output, and checks the validator refuses bad input.
+// event-site-lite self-test: examples, registration states, thank-you text, safe builds, date handling.
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, existsSync, mkdtempSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdtempSync, mkdirSync, readdirSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SKILL = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ENGINE = join(SKILL, '..', 'design-engine');
 const tmp = mkdtempSync(join(tmpdir(), 'esl-'));
 const build = (eventPath, out, extra = []) => spawnSync('node', [join(SKILL, 'scripts', 'build.mjs'), eventPath, '--out', out, ...extra], { encoding: 'utf8' });
-const variant = (patch, name) => {
-  const e = JSON.parse(readFileSync(join(SKILL, 'examples', 'summit-en.json'), 'utf8'));
-  const p = join(tmp, `${name}.json`); writeFileSync(p, JSON.stringify(patch(e))); return p;
-};
+const example = (n) => JSON.parse(readFileSync(join(SKILL, 'examples', n), 'utf8'));
+let n = 0;
+const write = (ev) => { const p = join(tmp, `ev${++n}.json`); writeFileSync(p, JSON.stringify(ev)); return p; };
+const summit = (patch = (e) => e) => write(patch(example('summit-en.json')));
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbTEST123/exec';
+const withSheets = (e) => ({ ...e, registration: { ...e.registration, mode: 'sheets', endpoint: SHEETS_URL } });
+const read = (dir, f) => readFileSync(join(dir, f), 'utf8');
 let failed = 0;
-const t = (name, fn) => { try { fn(); console.log(`PASS  ${name}`); } catch (e) { failed++; console.log(`FAIL  ${name}\n      ${e.message.split('\n').slice(0, 6).join('\n      ')}`); } };
+const t = (name, fn) => { try { fn(); console.log(`PASS  ${name}`); } catch (e) { failed++; console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 8).join('\n      ')}`); } };
 const expect = (c, m) => { if (!c) throw new Error(m); };
+const okBuild = (r) => expect(r.status === 0, r.stdout + r.stderr);
+const unfold = (ics) => ics.replace(/\r\n /g, '');
+const utc = (iso) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
-t('English 6-page site builds and passes checks', () => {
-  const r = build(join(SKILL, 'examples', 'summit-en.json'), join(tmp, 'en'));
-  expect(r.status === 0, r.stdout + r.stderr);
+// ---------- shipped examples ----------
+t('English example builds (Sheets chosen, no endpoint yet → preview with registration inactive)', () => {
+  const out = join(tmp, 'ex-en'); const r = build(join(SKILL, 'examples', 'summit-en.json'), out); okBuild(r);
   for (const f of ['index.html', 'about.html', 'agenda.html', 'speakers.html', 'venue.html', 'contact.html', 'thank-you.html', 'event.ics', 'assets/css/site.css', 'assets/icons/sprite.svg', 'THIRD_PARTY_NOTICES.md'])
-    expect(existsSync(join(tmp, 'en', f)), `missing ${f}`);
-  const home = readFileSync(join(tmp, 'en', 'index.html'), 'utf8');
+    expect(existsSync(join(out, f)), `missing ${f}`);
+  const home = read(out, 'index.html');
+  expect(home.includes('data-registration-inactive') && home.includes('noindex') && home.includes('preview-banner'), 'inactive preview markers missing');
+  expect(!home.includes('data-register ') && !existsSync(join(out, 'assets/js/register.js')), 'inactive preview must not ship a live form');
   expect(home.includes('Built with Crowdella') && home.includes('utm_source=free-kit'), 'badge with UTM missing');
+});
+t('Japanese example builds (external Zoom registration link)', () => {
+  const out = join(tmp, 'ex-ja'); okBuild(build(join(SKILL, 'examples', 'webinar-ja.json'), out));
+  const html = read(out, 'index.html');
+  expect(html.includes('<html lang="ja"') && html.includes('10:00～10:45 JST') && html.includes('noto-sans-jp'), 'Japanese text, time or font missing');
+  expect(html.includes('href="https://events.mednova.example/zoom-register"') && html.includes('Zoomで申し込む') && html.includes('お申し込みと確認はZoomで行われます'), 'external link or provider note missing');
+});
+
+// ---------- three registration states ----------
+t('state 1, Sheets configured: live form, consent unticked + privacy link, new error messages, no preview markers', () => {
+  const out = join(tmp, 'st-sheets'); okBuild(build(summit(withSheets), out));
+  const home = read(out, 'index.html');
+  expect(home.includes(`data-endpoint="${SHEETS_URL}"`) && existsSync(join(out, 'assets/js/register.js')), 'form or script missing');
   expect(/<input id="f-consent" name="consent" type="checkbox" required/.test(home) && !/f-consent[^>]*checked/.test(home), 'consent must be unticked and required');
-  expect(home.includes('href="https://example.org/privacy"'), 'privacy link missing from consent');
+  expect(home.includes('href="https://example.org/privacy"'), 'privacy link missing');
+  expect(home.includes('data-msg-ratelimited="Lots of people') && home.includes('data-msg-unavailable="Registration isn'), 'actionable error messages missing');
+  expect(!home.includes('noindex') && !home.includes('preview-banner') && !home.includes('data-registration-inactive'), 'publish build must not carry preview markers');
 });
-t('Japanese landing page builds with Japanese UI text and times', () => {
-  const r = build(join(SKILL, 'examples', 'webinar-ja.json'), join(tmp, 'ja'));
-  expect(r.status === 0, r.stdout + r.stderr);
-  const html = readFileSync(join(tmp, 'ja', 'index.html'), 'utf8');
-  expect(html.includes('<html lang="ja"') && html.includes('今すぐ申し込む') && html.includes('10:00～10:45 JST'), 'Japanese text or time missing');
-  expect(html.includes('noto-sans-jp'), 'Japanese font not linked');
-  expect(!existsSync(join(tmp, 'ja', 'agenda.html')), 'landing page must be one page');
+t('state 2, external link: Register goes to the provider, no form, no thank-you page, no form script', () => {
+  const out = join(tmp, 'st-ext');
+  okBuild(build(summit((e) => ({ ...e, registration: { mode: 'external', externalUrl: 'https://forms.example.com/r/abc' } })), out));
+  const home = read(out, 'index.html'), agenda = read(out, 'agenda.html');
+  expect(home.includes('Registration and confirmation are handled by forms.example.com.'), 'provider note missing (provider from host name)');
+  expect((home.match(/href="https:\/\/forms\.example\.com\/r\/abc"/g) || []).length >= 3 && agenda.includes('href="https://forms.example.com/r/abc"'), 'Register links must go to the external page on every page');
+  expect(!home.includes('data-register') && !existsSync(join(out, 'thank-you.html')) && !existsSync(join(out, 'assets/js/register.js')), 'no built-in form expected');
 });
-t('.ics carries Let\'s Calendar branding', () => {
-  const ics = readFileSync(join(tmp, 'en', 'event.ics'), 'utf8').replace(/\r\n /g, ''); // unfold RFC 5545 continuation lines
-  expect(ics.includes("PRODID:-//Let's Calendar//") && ics.includes("Added with Let's Calendar") && ics.includes('DTSTART:20270304T010000Z'), ics.slice(0, 400));
+t('state 3, nothing chosen: preview, registration visibly inactive, disabled inputs', () => {
+  const out = join(tmp, 'st-none');
+  const r = build(summit((e) => ({ ...e, registration: { privacyUrl: 'https://example.org/privacy' } })), out); okBuild(r);
+  const home = read(out, 'index.html');
+  expect(/No registration route chosen/.test(r.stderr), 'should warn');
+  expect(home.includes('Registration isn&#39;t connected yet') && /<input type="email" disabled/.test(home) && /type="button" disabled/.test(home), 'inactive block not visible/disabled');
 });
-t('premium design variant is refused with upgrade hint', () => {
-  const r = build(variant((e) => ({ ...e, design: { hero: 'video' } }), 'v1'), join(tmp, 'x1'));
-  expect(r.status === 1 && /not in the free kit/.test(r.stderr) && /with Crowdella: video/.test(r.stderr), r.stderr);
-});
-t('missing privacy policy is refused', () => {
-  const r = build(variant((e) => ({ ...e, registration: { ...e.registration, privacyUrl: '' } }), 'v2'), join(tmp, 'x2'));
+t('bad registration settings are refused with the fix', () => {
+  let r = build(summit((e) => ({ ...e, registration: { mode: 'external', externalUrl: 'http://insecure.example/r' } })), join(tmp, 'x-r1'));
+  expect(r.status === 1 && /externalUrl must be the https/.test(r.stderr), r.stderr);
+  r = build(summit((e) => ({ ...e, registration: { ...e.registration, mode: 'sheets', endpoint: 'https://docs.google.com/spreadsheets/d/abc/edit' } })), join(tmp, 'x-r2'));
+  expect(r.status === 1 && /ending in \/exec/.test(r.stderr), r.stderr);
+  r = build(summit((e) => ({ ...withSheets(e), registration: { ...withSheets(e).registration, privacyUrl: '' } })), join(tmp, 'x-r3'));
   expect(r.status === 1 && /privacyUrl/.test(r.stderr), r.stderr);
+  r = build(summit((e) => ({ ...e, registration: { mode: 'eventbrite' } })), join(tmp, 'x-r4'));
+  expect(r.status === 1 && /registration.mode must be/.test(r.stderr), r.stderr);
 });
-t('invalid time zone and offset-less dates are refused', () => {
-  const r = build(variant((e) => ({ ...e, timezone: 'Singapore Time', start: '2027-03-04T09:00:00' }), 'v3'), join(tmp, 'x3'));
-  expect(r.status === 1 && /IANA/.test(r.stderr) && /UTC offset/.test(r.stderr), r.stderr);
+
+// ---------- thank-you text ----------
+const EMAIL_WORDS = /e-?mail|inbox|join link|correo|E-Mail|メール|이메일|邮件|参会链接|参加用リンク|참가 링크/i;
+t('publish build without a message: neutral fallback, no placeholder, no email/join-link claim', () => {
+  const out = join(tmp, 'ty-fallback');
+  okBuild(build(summit((e) => { const x = withSheets(e); delete x.registration.thankYouMessage; return x; }), out));
+  const ty = read(out, 'thank-you.html');
+  expect(ty.includes('Thanks for registering. Add this event to your calendar.'), 'fallback missing');
+  expect(!ty.includes('[Add how attendees') && !ty.includes('data-organiser-placeholder'), 'placeholder leaked into publish build');
+  const body = ty.replace(/<a [^>]*>[^<]*<\/a>/g, '').replace(/<[^>]+>/g, ' ');
+  expect(!EMAIL_WORDS.test(body), `implies an email: ${body.match(EMAIL_WORDS)}`);
+  expect(ty.includes('class="addcal"'), 'Add to Calendar widget must stay');
+});
+t('fallback text in all 7 languages never mentions email or join links', () => {
+  for (const f of readdirSync(join(ENGINE, 'i18n'))) {
+    const s = JSON.parse(readFileSync(join(ENGINE, 'i18n', f), 'utf8'));
+    expect(!EMAIL_WORDS.test(s['thanks.fallback']), `${f}: ${s['thanks.fallback']}`);
+    expect(!('thanks.body' in s) && !('thanks.body_in_person' in s), `${f}: old email-implying strings still present`);
+  }
+});
+t('Japanese publish build without a message uses the Japanese fallback', () => {
+  const out = join(tmp, 'ty-ja');
+  okBuild(build(write({ ...example('webinar-ja.json'), registration: { mode: 'sheets', endpoint: SHEETS_URL, privacyUrl: 'https://mednova.example/privacy', fields: ['last_name', 'first_name', 'email'] } }), out));
+  const ty = read(out, 'thank-you.html');
+  expect(ty.includes('お申し込みありがとうございます。このイベントをカレンダーに追加してください。') && !ty.includes('［参加方法'), 'Japanese fallback missing or placeholder leaked');
+});
+t('preview without a message shows the editable placeholder (organiser only)', () => {
+  const out = join(tmp, 'ty-preview');
+  okBuild(build(summit((e) => { const x = withSheets(e); delete x.registration.thankYouMessage; return x; }), out, ['--preview']));
+  const ty = read(out, 'thank-you.html');
+  expect(ty.includes('[Add how attendees will receive joining instructions]') && ty.includes('noindex') && ty.includes('preview-banner'), 'placeholder or preview markers missing');
+});
+t("organiser's message is rendered as escaped plain text, one paragraph per line", () => {
+  const out = join(tmp, 'ty-custom');
+  okBuild(build(summit((e) => ({ ...withSheets(e), registration: { ...withSheets(e).registration, thankYouMessage: 'Zoom will email your link.\n<script>alert(1)</script> See you there & bring questions.' } })), out));
+  const ty = read(out, 'thank-you.html');
+  expect(ty.includes('<p class="lead">Zoom will email your link.</p>') && ty.includes('&lt;script&gt;alert(1)&lt;/script&gt; See you there &amp; bring questions.') && !ty.includes('<script>alert'), ty.match(/thanks__message[\s\S]{0,300}/)?.[0]);
+});
+
+// ---------- safe builds ----------
+t('refuses a non-empty folder it does not own, and leaves it untouched', () => {
+  const out = join(tmp, 'foreign'); mkdirSync(out); writeFileSync(join(out, 'notes.txt'), 'keep me');
+  const r = build(summit(withSheets), out);
+  expect(r.status === 1 && /not empty and wasn't created by this builder/.test(r.stderr), r.stderr);
+  expect(readdirSync(out).join() === 'notes.txt' && read(out, 'notes.txt') === 'keep me', 'folder was modified');
+  expect(!readdirSync(tmp).some((f) => f.startsWith('foreign.building')), 'staging folder left behind');
+});
+t('failed rebuild (missing image) keeps the previous working build byte-for-byte', () => {
+  const out = join(tmp, 'rebuild'); okBuild(build(summit(withSheets), out));
+  const before = read(out, 'index.html'); const files = readdirSync(out).sort().join();
+  const r = build(summit((e) => ({ ...withSheets(e), name: 'Changed name', hero: { image: 'missing.jpg', alt: 'x' } })), out);
+  expect(r.status === 1 && /image not found/.test(r.stderr) && /previous build was left untouched/.test(r.stderr), r.stderr);
+  expect(read(out, 'index.html') === before && readdirSync(out).sort().join() === files, 'previous build changed');
+  expect(!readdirSync(tmp).some((f) => f.startsWith('rebuild.building') || f.startsWith('rebuild.previous')), 'staging/previous folder left behind');
+});
+t('failed rebuild (validation error) keeps the previous build', () => {
+  const out = join(tmp, 'rebuild'); const before = read(out, 'index.html');
+  const r = build(summit((e) => ({ ...withSheets(e), end: '2027-03-03T09:00:00+08:00' })), out);
+  expect(r.status === 1 && read(out, 'index.html') === before, r.stderr);
+});
+t('successful rebuild replaces the previous build', () => {
+  const out = join(tmp, 'rebuild'); okBuild(build(summit((e) => ({ ...withSheets(e), name: 'Health AI Summit 2027 (updated)' })), out));
+  expect(read(out, 'index.html').includes('Health AI Summit 2027 (updated)'), 'not replaced');
+});
+t('a different event cannot overwrite another event\'s folder (one event per folder; unlimited folders)', () => {
+  const r = build(summit((e) => ({ ...withSheets(e), id: 'another-event-2027' })), join(tmp, 'rebuild'));
+  expect(r.status === 1 && /Use a separate output folder for each event/.test(r.stderr) && !/upgrade|Crowdella account/i.test(r.stderr), r.stderr);
+  okBuild(build(summit((e) => ({ ...withSheets(e), id: 'another-event-2027' })), join(tmp, 'another')));
+});
+
+// ---------- dates ----------
+const kolkata = (e) => ({ ...withSheets(e), timezone: 'Asia/Kolkata', start: '2027-03-04T18:30:00+05:30', end: '2027-03-04T20:00:00+05:30',
+  agenda: [{ start: '2027-03-04T18:30:00+05:30', end: '2027-03-04T19:15:00+05:30', type: 'keynote', title: 'Opening' }] });
+t('Asia/Kolkata (+05:30): page, visitor-local and calendar all describe the same instant', () => {
+  const out = join(tmp, 'kolkata'); okBuild(build(summit(kolkata), out));
+  const home = read(out, 'index.html'), ics = unfold(read(out, 'event.ics'));
+  const dt = home.match(/<time datetime="([^"]+)">/)[1], local = home.match(/data-local-time="([^"]+)"/)[1];
+  expect(utc(dt) === '20270304T130000Z' && utc(local) === '20270304T130000Z' && ics.includes('DTSTART:20270304T130000Z') && ics.includes('DTEND:20270304T143000Z'), `${dt} ${local}`);
+  expect(/6:30\s?[–-]\s?8:00\s?PM GMT\+5:30/.test(home), `page time text: ${home.match(/clock[\s\S]{0,200}?<span>([^<]*)/)?.[1]}`);
+  const g = home.match(/calendar\.google\.com[^"]*dates=([^&"]+)/); // widget only on thank-you; check links there
+  const ty = read(out, 'thank-you.html'); expect(decodeURIComponent(ty.match(/dates=([^&"]+)/)[1]) === '20270304T130000Z/20270304T143000Z', 'Google link dates');
+});
+t('wrong offset for the zone is refused with the correct local time', () => {
+  const r = build(summit((e) => ({ ...kolkata(e), start: '2027-03-04T18:30:00+05:00' })), join(tmp, 'x-d1'));
+  expect(r.status === 1 && /has offset \+05:00, but Asia\/Kolkata is \+05:30/.test(r.stderr) && /2027-03-04T19:00:00\+05:30/.test(r.stderr), r.stderr);
+});
+const nyDst = (e) => ({ ...withSheets(e), timezone: 'America/New_York', start: '2027-03-14T01:30:00-05:00', end: '2027-03-14T03:30:00-04:00', agenda: [] });
+t('daylight-saving change (New York, 14 Mar 2027): one real hour, zone names shown on each side, calendar matches', () => {
+  const out = join(tmp, 'dst'); okBuild(build(summit(nyDst), out));
+  const home = read(out, 'index.html'), ics = unfold(read(out, 'event.ics'));
+  expect(ics.includes('DTSTART:20270314T063000Z') && ics.includes('DTEND:20270314T073000Z'), 'calendar instants');
+  expect(/1:30\s?AM EST – 3:30\s?AM EDT/.test(home), `page shows: ${home.match(/clock[\s\S]{0,200}?<span>([^<]*)/)?.[1]}`);
+});
+t('after the change, the old winter offset is refused', () => {
+  const r = build(summit((e) => ({ ...nyDst(e), start: '2027-03-14T04:00:00-05:00', end: '2027-03-14T05:00:00-05:00' })), join(tmp, 'x-d2'));
+  expect(r.status === 1 && /America\/New_York is -04:00/.test(r.stderr) && /daylight saving/.test(r.stderr), r.stderr);
+});
+t('missing zone, abbreviations and offset-less times are refused (event and agenda)', () => {
+  const r = build(summit((e) => ({ ...withSheets(e), timezone: 'IST', start: '2027-03-04T09:00:00', agenda: [{ start: '2027-03-04T09:00', end: '2027-03-04T10:00:00+08:00', title: 'A' }] })), join(tmp, 'x-d3'));
+  expect(r.status === 1 && /IANA time zone/.test(r.stderr) && /start "2027-03-04T09:00:00" must be ISO 8601 with a UTC offset/.test(r.stderr) && /agenda\[0\] "A" start/.test(r.stderr), r.stderr);
+});
+t('reversed event and agenda ranges are refused', () => {
+  const r = build(summit((e) => ({ ...withSheets(e), end: '2027-03-04T08:00:00+08:00', agenda: [{ start: '2027-03-04T11:00:00+08:00', end: '2027-03-04T10:00:00+08:00', title: 'Backwards' }] })), join(tmp, 'x-d4'));
+  expect(r.status === 1 && /end \(2027-03-04T08:00:00\+08:00\) must be after start/.test(r.stderr) && /"Backwards": end must be after start/.test(r.stderr), r.stderr);
+});
+
+// ---------- other guards ----------
+t('premium design variant is refused', () => {
+  const r = build(summit((e) => ({ ...withSheets(e), design: { hero: 'video' } })), join(tmp, 'x-v1'));
+  expect(r.status === 1 && /not in the free kit/.test(r.stderr), r.stderr);
 });
 t('unsupported language is refused', () => {
-  const r = build(variant((e) => ({ ...e, lang: 'it' }), 'v4'), join(tmp, 'x4'));
+  const r = build(summit((e) => ({ ...withSheets(e), lang: 'it' })), join(tmp, 'x-v2'));
   expect(r.status === 1 && /not supported/.test(r.stderr), r.stderr);
 });
 t('font that is not self-hosted is refused with match-font hint', () => {
-  const r = build(variant((e) => ({ ...e, brand: { ...e.brand, headingFont: 'Proxima Nova' } }), 'v5'), join(tmp, 'x5'));
+  const r = build(summit((e) => ({ ...withSheets(e), brand: { ...e.brand, headingFont: 'Proxima Nova' } })), join(tmp, 'x-v3'));
   expect(r.status === 1 && /match-font/.test(r.stderr), r.stderr);
-});
-t('second event in the same folder is refused (one event per free project)', () => {
-  const r = build(variant((e) => ({ ...e, id: 'another-event-2027' }), 'v6'), join(tmp, 'en'));
-  expect(r.status === 1 && /free kit covers one event/.test(r.stderr), r.stderr);
-});
-t('rebuilding the same event in its folder is allowed', () => {
-  const r = build(join(SKILL, 'examples', 'summit-en.json'), join(tmp, 'en'));
-  expect(r.status === 0, r.stderr);
 });
 process.exit(failed ? 1 : 0);

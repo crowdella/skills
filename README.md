@@ -1,41 +1,75 @@
-# Crowdella skills: the free event kit
+# Crowdella free event kit
 
-Skills for AI assistants (Claude, Codex, Cursor and others that load agent skills) that turn an event brief into a branded event website or webinar landing page, with a working registration form and an add-to-calendar file. Free and open source (Apache 2.0).
+Turn an event brief into a branded event site or webinar landing page. Collect registrations in your own Google Sheet or link to your existing registration page. Add an event to attendees' calendars. Free and open source. No Crowdella account required.
 
+The kit is four skills for AI assistants that load agent skills (such as Claude Code, Codex and Cursor). Your assistant asks a few questions, builds a static site in your brand, and hands you a folder to upload to any web host.
+
+## Quick start: your first event
+
+### 1. Install all four skills together
+The skills work as a set and must sit side by side in the same folder.
+
+- **From GitHub** (available once the repository is public): `npx skills add crowdella/skills`
+- **From the ZIP** (works today): unzip, then copy the four folders `calendar-file`, `design-engine`, `event-site-lite` and `sheets-registration` into your assistant's skills folder, next to each other. For Claude Code that's `~/.claude/skills/` (all projects) or `.claude/skills/` inside one project; for other assistants, see their documentation on skills. Nothing else is needed: no npm install, no account. Requires Node.js 18 or later.
+
+### 2. Give your assistant a brief
+Copy, edit and paste:
+
+> Build a landing page for our webinar "Scaling Clinical Trials with AI" on 21 January 2027, 10:00–10:45, time zone Asia/Tokyo, on Zoom. Hosted by MedNova (events@mednova.example). Speakers: Misaki Sato, Head of Clinical Development, and Ken Takahashi, Data Scientist. Agenda: why AI now (10 min), faster recruitment (15 min), audit-ready AI records (10 min), Q&A (10 min). Use our brand from mednova.example. Our privacy policy is at mednova.example/privacy.
+
+The assistant will ask anything it still needs, including the two choices below.
+
+### 3. Preview it on your computer
+The assistant builds a preview into `sites/<event-id>` and serves it locally (`npx serve sites/<event-id>`, or `python3 -m http.server` inside that folder). Previews show a "Preview" banner and aren't meant for publishing.
+
+### 4. Choose how people register
+| Option | What happens | You need |
+|---|---|---|
+| **Google Sheets** (built in) | A form on your site adds each registration as a row in your own Google Sheet. Duplicate emails are refused. | A Google account and about 10 minutes for the [Google Sheets setup guide](sheets-registration/SETUP.md) |
+| **Your existing registration page** | Register buttons link to your Zoom, Teams, Google Forms or other page. That provider handles registration and confirmation. | The link to that page |
+
+Until you choose, the preview shows registration as inactive. The Google Sheets steps (creating the sheet, pasting the script, deploying and authorising it) happen in **your** Google account; the assistant guides you but can't do them for you.
+
+### 5. Write your thank-you message
+With Google Sheets, attendees see a thank-you page after registering. Tell the assistant what they should do next, for example *"Zoom will email your joining link within a few minutes. Can't find it? Check your spam folder."* It's saved as `registration.thankYouMessage`. The kit never tells attendees an email is coming unless you write that. If you leave it out, published sites say "Thanks for registering. Add this event to your calendar." Every thank-you page has Add to Calendar buttons.
+
+### 6. Publish
+The final build prints "Ready to publish". Upload the output folder to any static host: Netlify, Cloudflare Pages, GitHub Pages or your own web server.
+
+### Build without an assistant
 ```bash
-npx skills add crowdella/skills
+cd event-site-lite
+node scripts/build.mjs examples/summit-en.json --out ../sites/summit --preview   # English, 6 pages, Google Sheets mode
+node scripts/build.mjs examples/webinar-ja.json --out ../sites/webinar-ja        # Japanese landing page, external Zoom link
 ```
+Every event goes in its own output folder; make as many event projects as you like. The builder only writes to an empty folder, or to a folder it created for the same event, and replaces a build only after every check passes.
 
-Then ask your assistant something like: *"Make a landing page for our webinar on 21 January, 10:00 Tokyo time, using our brand from mednova.example."*
-
-## Skills
-
+## Skills in the kit
 | Skill | What it does |
 |---|---|
-| `event-site-lite` | Brief → static event site (Home, About, Agenda, Speakers, Venue, Contact) or a one-page landing page, in your brand |
-| `sheets-registration` | Registration form → your own Google Sheet (free Apps Script, no server); duplicate, consent and bot checks |
-| `calendar-file` | Correct, time-zone-safe .ics file and Google / Outlook / Microsoft 365 / Apple calendar links |
-| `design-engine` | Design system behind the sites: brand tokens, self-hosted fonts and font matching, licensed icons, 7 languages, quality checks |
+| `event-site-lite` | Brief → static event site (Home, About, Agenda, Speakers, Venue, Contact) or one-page landing page, in your brand |
+| `sheets-registration` | Registration form → your own Google Sheet, through a free Apps Script you deploy; duplicate, consent and spam checks |
+| `calendar-file` | A time-zone-safe .ics file and Google, Outlook.com, Microsoft 365 and Apple calendar links |
+| `design-engine` | The design system behind the sites: brand colours, self-hosted fonts and font matching, licensed icons, language support, quality checks |
 
-Languages: English, Spanish, French, German, Japanese, Korean, Chinese (Simplified).
+**Languages:** English is supported. Spanish, French, German, Japanese, Korean and Chinese (Simplified) are in beta while their interface text awaits native-speaker review.
 
-## Free kit vs Crowdella
+## Free kit, free Crowdella account and paid Crowdella
+| | Free GitHub kit (this repo) | Free Crowdella account, through MCP (planned) | Paid Crowdella (planned) |
+|---|---|---|---|
+| Account | None | Crowdella sign-in | Crowdella sign-in |
+| Events | Unlimited local projects, one folder each | 1 live event site + 1 landing page at a time | By plan |
+| Designs | 1–2 per section | More components | Full library, premium designs and motion |
+| Hosting | You upload to any host; that host's terms and limits apply | Hosted by Crowdella | Hosted on your own domain, edits go live from chat |
+| Registration | Your Google Sheet (Google's Apps Script quotas apply) or a link to your own registration page | Crowdella registration into Google Sheets | Stored in your chosen region and sent to Zoom, GoTo, Teams, Webex, Zoho and CRMs, with retries |
+| Calendar | .ics file and calendar links | Served .ics, calendar adds counted | Same, with stats in chat |
+| Search | Page title and description | Schema markup and share cards | Plus Search Console |
+| Extras | | | AI images, site chatbot, language switcher |
 
-| | Free kit (this repo) | Crowdella account (MCP: mcp.crowdella.com) |
-|---|---|---|
-| Pages | 6-page site or 1 landing page, 1–2 designs per section | Full component library, premium designs and motion |
-| Hosting | You upload the files | Hosted on your domain, edits go live from chat |
-| Registrations | Your Google Sheet | Your region's database, sent to Zoom, GoTo, Teams, Webex, Zoho and your CRM, retries and alerts |
-| Calendar | .ics file | Served .ics with calendar-add stats |
-| Events | One per project | Several at once |
-| SEO | Page title and description | Schema markup, share cards, Search Console |
-| Extras | | AI images, site chatbot, language switcher |
-
-## Requirements
-Node.js 18 or later. No npm install is needed to build sites. `design-engine` dev dependencies (`npm ci --ignore-scripts` inside it) are only needed to add new fonts or icons.
+The MCP columns describe planned capabilities; they're not live yet.
 
 ## Tests
-`npm test` runs every skill's self-test.
+`npm test` runs every skill's self-test plus a clean-install build of both examples.
 
-## Licence
-Apache License 2.0, see `LICENSE` and `NOTICE`. Third-party fonts (OFL-1.1), icons (ISC/MIT) and tokens (MIT) are listed in `design-engine/THIRD_PARTY_NOTICES.md`; every asset is recorded with its licence and checksum in `design-engine/registry/registry.json`. "Crowdella" and "Let's Calendar" are names of Manomay Informatics LLC and aren't licensed for reuse.
+## Licence and attribution
+Apache License 2.0; see `LICENSE` and `NOTICE`. "Crowdella" and "Let's Calendar" are names of Manomay Informatics LLC and aren't licensed for reuse; please keep the "Built with Crowdella" badge and the Let's Calendar branding on the calendar widget. Third-party fonts (SIL Open Font License 1.1), icons (ISC and MIT) and design tokens (MIT) are listed in `design-engine/THIRD_PARTY_NOTICES.md`, and every vendored file is recorded with its licence and checksum in `design-engine/registry/registry.json`.

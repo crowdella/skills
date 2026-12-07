@@ -5,7 +5,7 @@
     "dir": "ltr",
     "htmlLang": "fr",
     "font": null,
-    "status": "draft: AI translation, needs native-speaker review before launch"
+    "status": "beta: AI translation, needs native-speaker review"
   },
   "nav.home": "Accueil",
   "nav.about": "À propos",
@@ -68,10 +68,8 @@
   "form.required": "Ce champ est obligatoire.",
   "form.invalid_email": "Saisissez une adresse e-mail valide.",
   "form.already_registered": "Cette adresse e-mail est déjà inscrite à cet événement.",
-  "form.error": "Une erreur s'est produite. Veuillez réessayer.",
+  "form.error": "Nous n'avons pas pu enregistrer votre inscription. Réessayez dans un instant.",
   "thanks.title": "Vous êtes inscrit",
-  "thanks.body": "Consultez votre boîte de réception : un e-mail de confirmation contient votre lien de connexion.",
-  "thanks.body_in_person": "Consultez votre boîte de réception : un e-mail de confirmation contient les détails de l'événement.",
   "thanks.add_to_calendar": "Ajoutez-le à votre calendrier pour ne pas le manquer.",
   "thanks.share": "Partager cet événement",
   "footer.privacy": "Confidentialité",
@@ -100,5 +98,13 @@
   "cal.outlook": "Outlook.com",
   "cal.office365": "Microsoft 365",
   "cal.ics": "Apple et autres agendas (.ics)",
-  "ics.added_with": "Added with Let's Calendar"
+  "ics.added_with": "Added with Let's Calendar",
+  "thanks.fallback": "Merci pour votre inscription. Ajoutez cet événement à votre agenda.",
+  "thanks.placeholder": "[Indiquez comment les participants recevront les instructions de connexion]",
+  "form.rate_limited": "De nombreuses personnes s'inscrivent en ce moment. Patientez une minute, puis réessayez.",
+  "form.unavailable": "L'inscription n'est pas disponible pour le moment. Veuillez contacter l'organisateur.",
+  "reg.inactive": "L'inscription n'est pas encore connectée. Ceci est un aperçu.",
+  "reg.external_note": "L'inscription et la confirmation sont gérées par {provider}.",
+  "reg.external_cta": "S'inscrire sur {provider}",
+  "preview.banner": "Aperçu : pas encore prêt à publier"
 }

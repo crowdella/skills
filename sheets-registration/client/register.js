@@ -1,7 +1,9 @@
 // Crowdella free event kit: registration form → Google Sheet (Apps Script web app). ~2 KB, no dependencies.
 // Markup: <form data-register data-endpoint="https://script.google.com/macros/s/…/exec" data-event="<event id>"
 //   data-thanks="thank-you.html" data-msg-required="…" data-msg-email="…" data-msg-consent="…"
-//   data-msg-duplicate="…" data-msg-error="…" data-msg-sending="…"> … <div role="alert" data-form-status></div></form>
+//   data-msg-duplicate="…" data-msg-error="…" data-msg-ratelimited="…" data-msg-unavailable="…" data-msg-sending="…">
+// Error codes from the Apps Script map to: already_registered → Duplicate; rate_limited → RateLimited (wait a minute);
+// unavailable / unknown_event / bad_request → Unavailable (contact organiser); busy, server, too_fast, network → Error (try again). … <div role="alert" data-form-status></div></form>
 // Field names: first_name, last_name, email, company, job_title, phone, country, consent (checkbox), website (honeypot).
 (() => {
   const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
@@ -57,8 +59,10 @@
         const out = await res.json();
         if (out.ok) { location.href = form.dataset.thanks || 'thank-you.html'; return; }
         if (out.error === 'already_registered') setStatus(msg('Duplicate'), 'warning');
-        else if (out.field) { const input = form.querySelector(`[name="${out.field}"]`); if (input) { fieldError(input, out.error === 'invalid_email' ? msg('Email') : msg('Required')); input.focus(); } setStatus(msg('Error'), 'error'); }
-        else setStatus(msg('Error'), 'error');
+        else if (out.field) { const input = form.querySelector(`[name="${out.field}"]`); if (input) { fieldError(input, out.error === 'invalid_email' ? msg('Email') : msg('Required')); input.focus(); } }
+        else if (out.error === 'rate_limited') setStatus(msg('Ratelimited') || msg('Error'), 'warning');
+        else if (['unavailable', 'unknown_event', 'bad_request'].includes(out.error)) { setStatus(msg('Unavailable') || msg('Error'), 'error'); console.warn('Registration setup problem:', out.reason || out.error, '(open the /exec URL to run the setup check)'); }
+        else setStatus(msg('Error'), 'error'); // busy, server, too_fast: temporary, the attendee can retry
       } catch (e) {
         setStatus(msg('Error'), 'error');
       } finally {

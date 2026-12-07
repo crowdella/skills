@@ -5,7 +5,7 @@
     "dir": "ltr",
     "htmlLang": "de",
     "font": null,
-    "status": "draft: AI translation, needs native-speaker review before launch"
+    "status": "beta: AI translation, needs native-speaker review"
   },
   "nav.home": "Start",
   "nav.about": "Über",
@@ -68,10 +68,8 @@
   "form.required": "Dieses Feld ist erforderlich.",
   "form.invalid_email": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
   "form.already_registered": "Diese E-Mail-Adresse ist bereits für diese Veranstaltung angemeldet.",
-  "form.error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+  "form.error": "Ihre Anmeldung konnte nicht gespeichert werden. Bitte versuchen Sie es gleich noch einmal.",
   "thanks.title": "Sie sind angemeldet",
-  "thanks.body": "Sie erhalten in Kürze eine Bestätigungs-E-Mail mit Ihrem Teilnahmelink.",
-  "thanks.body_in_person": "Sie erhalten in Kürze eine Bestätigungs-E-Mail mit allen Details zur Veranstaltung.",
   "thanks.add_to_calendar": "Tragen Sie den Termin in Ihren Kalender ein, damit Sie ihn nicht verpassen.",
   "thanks.share": "Veranstaltung teilen",
   "footer.privacy": "Datenschutz",
@@ -100,5 +98,13 @@
   "cal.outlook": "Outlook.com",
   "cal.office365": "Microsoft 365",
   "cal.ics": "Apple und andere Kalender (.ics)",
-  "ics.added_with": "Added with Let's Calendar"
+  "ics.added_with": "Added with Let's Calendar",
+  "thanks.fallback": "Danke für Ihre Anmeldung. Tragen Sie die Veranstaltung in Ihren Kalender ein.",
+  "thanks.placeholder": "[Ergänzen Sie, wie Teilnehmende ihre Zugangsinformationen erhalten]",
+  "form.rate_limited": "Gerade melden sich sehr viele Personen an. Bitte warten Sie eine Minute und versuchen Sie es erneut.",
+  "form.unavailable": "Die Anmeldung ist derzeit nicht verfügbar. Bitte wenden Sie sich an den Veranstalter.",
+  "reg.inactive": "Die Anmeldung ist noch nicht verbunden. Dies ist eine Vorschau.",
+  "reg.external_note": "Anmeldung und Bestätigung erfolgen über {provider}.",
+  "reg.external_cta": "Auf {provider} anmelden",
+  "preview.banner": "Vorschau: noch nicht zur Veröffentlichung bereit"
 }

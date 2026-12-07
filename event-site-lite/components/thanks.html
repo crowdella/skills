@@ -2,7 +2,7 @@
   <div class="container--narrow stack" style="--stack-space:var(--space-sm)">
     <p class="thanks__icon" aria-hidden="true">{{icon "check"}}</p>
     <h1>{{t "thanks.title"}}</h1>
-    <p class="lead">{{thanks.body}}</p>
+    {{#if thanks.placeholder}}<p class="lead thanks__placeholder" data-organiser-placeholder>{{thanks.placeholder}}</p>{{else}}<div class="thanks__message">{{#each thanks.paragraphs}}<p class="lead">{{this}}</p>{{/each}}</div>{{/if}}
     {{> event-meta}}
     <p>{{t "thanks.add_to_calendar"}}</p>
     {{{thanks.widgetHtml}}}
