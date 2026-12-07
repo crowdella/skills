@@ -1,0 +1,9 @@
+<div class="ticket">
+  <p class="ticket__date"><time datetime="{{event.start}}"><span class="ticket__day" aria-hidden="true">{{ticket.day}}</span><span class="ticket__month" aria-hidden="true">{{ticket.month}}</span><span class="sr-only">{{event.dateText}}</span></time></p>
+  <dl class="ticket__fields">
+    <div><dt>{{t "ticket.time"}}</dt><dd>{{event.timeText}}</dd></div>
+    <div><dt>{{t "ticket.place"}}</dt><dd>{{event.placeText}}</dd></div>
+  </dl>
+  <p class="ticket__type">{{event.typeLabel}}{{#if event.free}} · {{t "event.free"}}{{/if}}</p>
+</div>
+<p class="event-meta__local" data-local-time="{{event.start}}" data-event-tz="{{event.timezone}}" data-template="{{event.localTemplate}}" data-format="datetime"></p>

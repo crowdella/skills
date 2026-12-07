@@ -1,0 +1,4 @@
+{{#if heroSpeakers.list}}<div class="hero-speakers">
+  <ul class="hero-speakers__faces" role="list">{{#each heroSpeakers.list}}<li>{{#if photo}}<img src="{{photo}}" alt="" width="88" height="88">{{else}}<span class="avatar" aria-hidden="true">{{initials}}</span>{{/if}}</li>{{/each}}</ul>
+  <p class="hero-speakers__names">{{heroSpeakers.names}}</p>
+</div>{{/if}}

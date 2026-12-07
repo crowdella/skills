@@ -1,11 +1,15 @@
 <section class="section thanks">
-  <div class="container--narrow stack" style="--stack-space:var(--space-sm)">
-    <p class="thanks__icon" aria-hidden="true">{{icon "check"}}</p>
-    <h1>{{t "thanks.title"}}</h1>
-    {{#if thanks.placeholder}}<p class="lead thanks__placeholder" data-organiser-placeholder>{{thanks.placeholder}}</p>{{else}}<div class="thanks__message">{{#each thanks.paragraphs}}<p class="lead">{{this}}</p>{{/each}}</div>{{/if}}
-    {{> event-meta}}
-    <p>{{t "thanks.add_to_calendar"}}</p>
-    {{{thanks.widgetHtml}}}
-    <p><a class="thanks__back" href="index.html">{{event.name}} {{icon "arrow-right"}}</a></p>
+  <div class="container thanks__grid">
+    <div class="thanks__copy">
+      <p class="thanks__icon" aria-hidden="true">{{icon "check"}}</p>
+      <h1>{{t "thanks.title"}}</h1>
+      {{#if thanks.placeholder}}<p class="hero__lead thanks__placeholder" data-organiser-placeholder>{{thanks.placeholder}}</p>{{else}}<div class="thanks__message">{{#each thanks.paragraphs}}<p class="hero__lead">{{this}}</p>{{/each}}</div>{{/if}}
+      <p><a class="thanks__back" href="index.html">{{event.name}} {{icon "arrow-right"}}</a></p>
+    </div>
+    <div class="thanks__side">
+      {{> ticket}}
+      <p>{{t "thanks.add_to_calendar"}}</p>
+      {{{thanks.widgetHtml}}}
+    </div>
   </div>
 </section>

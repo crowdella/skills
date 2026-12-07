@@ -1,12 +1,12 @@
-<section class="section" id="speakers" aria-labelledby="speakers-title">
-  <div class="container stack" style="--stack-space:var(--space-md)">
-    <h2 id="speakers-title">{{t "speakers.title"}}</h2>
-    <ul class="auto-grid speakers-grid" role="list" style="--auto-grid-min:14rem">{{#each speakers}}
+<section class="section section--sunken speakers" id="speakers" aria-labelledby="speakers-title">
+  <div class="container">
+    <div class="section-head"><h2 id="speakers-title">{{t "speakers.title"}}</h2></div>
+    <ul class="speakers-grid" role="list">{{#each speakers}}
       <li class="speaker">
-        <div class="speaker__photo media ratio-1x1">{{#if photo}}<img src="{{photo}}" alt="{{photoAlt}}" width="480" height="480" loading="lazy">{{else}}<span class="avatar" aria-hidden="true">{{initials}}</span>{{/if}}</div>
+        <div class="speaker__photo">{{#if photo}}<img src="{{photo}}" alt="{{photoAlt}}" width="480" height="600" loading="lazy">{{else}}<span class="avatar avatar--tile" aria-hidden="true">{{initials}}</span>{{/if}}</div>
         <h3 class="speaker__name">{{name}}</h3>
         <p class="speaker__role">{{role}}</p>
-        {{#if showBio}}{{#if bio}}<p class="speaker__bio muted">{{bio}}</p>{{/if}}{{/if}}
+        {{#if showBio}}{{#if bio}}<p class="speaker__bio">{{bio}}</p>{{/if}}{{/if}}
       </li>{{/each}}
     </ul>
   </div>

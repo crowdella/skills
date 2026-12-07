@@ -106,5 +106,8 @@
   "reg.inactive": "申し込みはまだ接続されていません。これはプレビューです。",
   "reg.external_note": "お申し込みと確認は{provider}で行われます。",
   "reg.external_cta": "{provider}で申し込む",
-  "preview.banner": "プレビュー：まだ公開できません"
+  "preview.banner": "プレビュー：まだ公開できません",
+  "ticket.date": "日程",
+  "ticket.time": "時間",
+  "ticket.place": "会場"
 }

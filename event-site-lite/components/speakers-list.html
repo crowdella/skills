@@ -1,10 +1,10 @@
-<section class="section" id="speakers" aria-labelledby="speakers-title">
-  <div class="container stack measure-narrow" style="--stack-space:var(--space-md)">
-    <h2 id="speakers-title">{{t "speakers.title"}}</h2>
+<section class="section section--sunken speakers" id="speakers" aria-labelledby="speakers-title">
+  <div class="container">
+    <div class="section-head"><h2 id="speakers-title">{{t "speakers.title"}}</h2></div>
     <ul class="speakers-list" role="list">{{#each speakers}}
       <li class="speaker-row">
-        <div class="speaker-row__photo media ratio-1x1">{{#if photo}}<img src="{{photo}}" alt="{{photoAlt}}" width="240" height="240" loading="lazy">{{else}}<span class="avatar" aria-hidden="true">{{initials}}</span>{{/if}}</div>
-        <div class="stack" style="--stack-space:var(--space-3xs)"><h3 class="speaker__name">{{name}}</h3><p class="speaker__role">{{role}}</p>{{#if bio}}<p class="muted">{{bio}}</p>{{/if}}</div>
+        <div class="speaker-row__photo">{{#if photo}}<img src="{{photo}}" alt="{{photoAlt}}" width="240" height="240" loading="lazy">{{else}}<span class="avatar avatar--tile" aria-hidden="true">{{initials}}</span>{{/if}}</div>
+        <div><h3 class="speaker__name">{{name}}</h3><p class="speaker__role">{{role}}</p>{{#if bio}}<p class="speaker__bio">{{bio}}</p>{{/if}}</div>
       </li>{{/each}}
     </ul>
   </div>

@@ -106,5 +106,8 @@
   "reg.inactive": "L'inscription n'est pas encore connectée. Ceci est un aperçu.",
   "reg.external_note": "L'inscription et la confirmation sont gérées par {provider}.",
   "reg.external_cta": "S'inscrire sur {provider}",
-  "preview.banner": "Aperçu : pas encore prêt à publier"
+  "preview.banner": "Aperçu : pas encore prêt à publier",
+  "ticket.date": "Date",
+  "ticket.time": "Heure",
+  "ticket.place": "Lieu"
 }

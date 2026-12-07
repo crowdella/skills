@@ -28,6 +28,8 @@ The assistant builds a preview into `sites/<event-id>` and serves it locally (`n
 | **Google Sheets** (built in) | A form on your site adds each registration as a row in your own Google Sheet. Duplicate emails are refused. | A Google account and about 10 minutes for the [Google Sheets setup guide](sheets-registration/SETUP.md) |
 | **Your existing registration page** | Register buttons link to your Zoom, Teams, Google Forms or other page. That provider handles registration and confirmation. | The link to that page |
 
+You also choose where registration sits: inside the hero, straight after it, near the bottom of the home page (default) or on its own register page. Supply your logo and a hero image if you have them; otherwise a crowd-under-stage-lights graphic is drawn in your brand colours.
+
 Until you choose, the preview shows registration as inactive. The Google Sheets steps (creating the sheet, pasting the script, deploying and authorising it) happen in **your** Google account; the assistant guides you but can't do them for you.
 
 ### 5. Write your thank-you message

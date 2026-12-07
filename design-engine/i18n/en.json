@@ -106,5 +106,8 @@
   "reg.inactive": "Registration isn't connected yet. This is a preview.",
   "reg.external_note": "Registration and confirmation are handled by {provider}.",
   "reg.external_cta": "Register on {provider}",
-  "preview.banner": "Preview: not ready to publish"
+  "preview.banner": "Preview: not ready to publish",
+  "ticket.date": "Date",
+  "ticket.time": "Time",
+  "ticket.place": "Where"
 }

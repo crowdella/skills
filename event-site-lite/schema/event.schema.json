@@ -379,6 +379,7 @@
           },
           "description": "Extra required fields."
         },
+        "placement": { "enum": ["hero", "after-hero", "bottom", "page"], "default": "bottom", "description": "Where the form or registration card appears: inside the hero, straight after it, near the bottom of the home page, or on its own register.html (site format only)." },
         "thankYouMessage": {
           "type": "string",
           "maxLength": 600,

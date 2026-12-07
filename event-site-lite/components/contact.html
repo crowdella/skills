@@ -1,10 +1,13 @@
-<section class="section" id="contact" aria-labelledby="contact-title">
-  <div class="container stack measure-narrow">
+<section class="section contact" id="contact" aria-labelledby="contact-title">
+  <div class="container contact__grid">
     <h2 id="contact-title">{{t "contact.title"}}</h2>
-    <p class="lead">{{t "event.hosted_by" name=organiser.name}}</p>
-    <div class="cluster" style="--cluster-gap:var(--space-xs)">
-      {{#if organiser.email}}<a class="btn btn--primary" href="mailto:{{organiser.email}}">{{icon "mail"}}{{t "contact.email_us"}}</a>{{/if}}
-      {{#if organiser.website}}<a class="btn btn--ghost" href="{{organiser.website}}" rel="noopener">{{icon "globe"}}{{organiser.websiteLabel}}</a>{{/if}}
+    <div class="contact__body">
+      <p class="venue__big">{{t "event.hosted_by" name=organiser.name}}</p>
+      <div class="cluster">
+        {{#if organiser.email}}<a class="btn btn--primary" href="mailto:{{organiser.email}}">{{icon "mail"}}{{t "contact.email_us"}}</a>{{/if}}
+        {{#if organiser.website}}<a class="btn btn--ghost" href="{{organiser.website}}" rel="noopener">{{icon "globe"}}{{organiser.websiteLabel}}</a>{{/if}}
+      </div>
+      {{#if organiser.email}}<p class="muted">{{organiser.email}}</p>{{/if}}
     </div>
   </div>
 </section>

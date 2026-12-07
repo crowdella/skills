@@ -17,11 +17,13 @@ Part of the free Crowdella event kit. Turns a brief into a finished static site:
 4. **Language.** Build in the organiser's language: `en` (supported) or, in beta, `es`, `fr`, `de`, `ja`, `ko`, `zh-Hans`. For beta languages, tell them the interface text is awaiting native-speaker review and ask them to check it. Write all content in that language directly.
 5. **Format.** `site` (up to 6 pages) or `landing` (one page). Webinars usually suit `landing`.
 6. **Brand.** From their website, logo or brochure, take the colours (primary, accent, text, background as hex) and fonts. Map fonts with `design-engine`: `npm run match-font -- --heading "<stack>" --body "<stack>"`, and tell them about any `approx` match. No brand fonts: pick a pairing id from `design-engine/fonts/pairings.json` as `brand.pairing`. Only copy a brand from a site on the organiser's own domain.
-7. **Design.** Choose variants that suit the event: `header` bar|centered, `hero` split|centered, `agenda` timeline|compact, `speakers` grid|list. Add a hero image only if they supply one (or a stock photo with its credit); otherwise the built-in brand graphic is used.
-8. **Write `event.json`** following `schema/event.schema.json` (see `examples/`). Every time must carry the offset that matches the time zone on that date; the build refuses mismatches (a common daylight-saving mistake).
-9. **Preview:** `node scripts/build.mjs event.json --out sites/<event-id> --preview`, then serve the folder locally (`npx serve sites/<event-id>` or `python3 -m http.server`) and walk them through it, including the thank-you page.
-10. **Registration.** Sheets: walk them through `sheets-registration/SETUP.md`, put the `/exec` URL in `registration.endpoint`. External: check the link opens their registration page.
-11. **Publish build:** run the build again without `--preview`. It's ready when it prints "Ready to publish". They upload the folder to any static host (Netlify, GitHub Pages, their web server).
+7. **Registration placement.** Ask where people should register: in the hero (`hero`), straight after it (`after-hero`), near the bottom of the home page (`bottom`, default) or on its own page (`page`, builds register.html; site format only). Save it as `registration.placement`. Every Register button follows it.
+8. **Logo and hero image.** Ask for their logo (`organiser.logo`, shown in the header) and a hero image (`hero.image` with `hero.alt`; 4:5 portrait for the split hero, wide for the centred one). Only use images they supply or a stock photo with its credit. No image: the built-in crowd-under-stage-lights graphic is drawn in their brand colours.
+9. **Design.** Choose variants that suit the event: `header` bar|centered, `hero` split|centered, `agenda` timeline|compact, `speakers` grid|list.
+10. **Write `event.json`** following `schema/event.schema.json` (see `examples/`). Every time must carry the offset that matches the time zone on that date; the build refuses mismatches (a common daylight-saving mistake).
+11. **Preview:** `node scripts/build.mjs event.json --out sites/<event-id> --preview`, then serve the folder locally (`npx serve sites/<event-id>` or `python3 -m http.server`) and walk them through it, including the thank-you page.
+12. **Registration.** Sheets: walk them through `sheets-registration/SETUP.md`, put the `/exec` URL in `registration.endpoint`. External: check the link opens their registration page.
+13. **Publish build:** run the build again without `--preview`. It's ready when it prints "Ready to publish". They upload the folder to any static host (Netlify, GitHub Pages, their web server).
 
 ## Rules
 - One event per output folder; use `sites/<event-id>` so each event gets its own. Organisers can make as many event projects as they like.

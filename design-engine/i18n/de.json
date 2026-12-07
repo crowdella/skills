@@ -106,5 +106,8 @@
   "reg.inactive": "Die Anmeldung ist noch nicht verbunden. Dies ist eine Vorschau.",
   "reg.external_note": "Anmeldung und Bestätigung erfolgen über {provider}.",
   "reg.external_cta": "Auf {provider} anmelden",
-  "preview.banner": "Vorschau: noch nicht zur Veröffentlichung bereit"
+  "preview.banner": "Vorschau: noch nicht zur Veröffentlichung bereit",
+  "ticket.date": "Datum",
+  "ticket.time": "Uhrzeit",
+  "ticket.place": "Ort"
 }

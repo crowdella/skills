@@ -1,0 +1,10 @@
+<section class="section register-band register-band--page">
+  <div class="container register-band__grid">
+    <div class="register-band__intro">
+      <h1 class="register-band__name">{{event.name}}</h1>
+      {{#if event.tagline}}<p class="hero__lead">{{event.tagline}}</p>{{/if}}
+      {{> ticket}}
+    </div>
+    {{{registration.cardHtml}}}
+  </div>
+</section>

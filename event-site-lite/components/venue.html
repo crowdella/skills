@@ -1,9 +1,9 @@
-<section class="section section--sunken" id="venue" aria-labelledby="venue-title">
-  <div class="container grid">
-    <div class="lg:span-6 stack">
-      <h2 id="venue-title">{{t "venue.title"}}</h2>
-      {{#if event.isOnline}}<p class="lead">{{venue.onlineText}}</p>{{else}}
-      <address class="venue__address"><strong>{{venue.name}}</strong><br>{{venue.addressLine}}</address>
+<section class="section venue" id="venue" aria-labelledby="venue-title">
+  <div class="container venue__grid">
+    <h2 id="venue-title">{{t "venue.title"}}</h2>
+    <div class="venue__body">
+      {{#if event.isOnline}}<p class="venue__big">{{venue.onlineText}}</p>{{else}}
+      <address class="venue__big"><strong>{{venue.name}}</strong><span>{{venue.addressLine}}</span></address>
       {{#if venue.directions}}<p>{{venue.directions}}</p>{{/if}}
       {{#if venue.accessibility}}<p class="muted">{{venue.accessibility}}</p>{{/if}}
       <p><a class="btn btn--ghost" href="{{venue.mapUrl}}" target="_blank" rel="noopener">{{icon "map-pin"}}{{t "venue.directions"}} {{icon "external-link"}}</a></p>{{/if}}

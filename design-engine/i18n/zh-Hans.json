@@ -106,5 +106,8 @@
   "reg.inactive": "报名功能尚未连接，当前为预览。",
   "reg.external_note": "报名和确认由{provider}处理。",
   "reg.external_cta": "前往{provider}报名",
-  "preview.banner": "预览：尚不可发布"
+  "preview.banner": "预览：尚不可发布",
+  "ticket.date": "日期",
+  "ticket.time": "时间",
+  "ticket.place": "地点"
 }

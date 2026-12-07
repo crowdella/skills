@@ -106,5 +106,8 @@
   "reg.inactive": "La inscripción aún no está conectada. Esto es una vista previa.",
   "reg.external_note": "{provider} gestiona la inscripción y la confirmación.",
   "reg.external_cta": "Inscríbete en {provider}",
-  "preview.banner": "Vista previa: aún no lista para publicar"
+  "preview.banner": "Vista previa: aún no lista para publicar",
+  "ticket.date": "Fecha",
+  "ticket.time": "Hora",
+  "ticket.place": "Dónde"
 }

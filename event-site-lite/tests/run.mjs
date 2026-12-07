@@ -112,7 +112,7 @@ t("organiser's message is rendered as escaped plain text, one paragraph per line
   const out = join(tmp, 'ty-custom');
   okBuild(build(summit((e) => ({ ...withSheets(e), registration: { ...withSheets(e).registration, thankYouMessage: 'Zoom will email your link.\n<script>alert(1)</script> See you there & bring questions.' } })), out));
   const ty = read(out, 'thank-you.html');
-  expect(ty.includes('<p class="lead">Zoom will email your link.</p>') && ty.includes('&lt;script&gt;alert(1)&lt;/script&gt; See you there &amp; bring questions.') && !ty.includes('<script>alert'), ty.match(/thanks__message[\s\S]{0,300}/)?.[0]);
+  expect(ty.includes('<p class="hero__lead">Zoom will email your link.</p>') && ty.includes('&lt;script&gt;alert(1)&lt;/script&gt; See you there &amp; bring questions.') && !ty.includes('<script>alert'), ty.match(/thanks__message[\s\S]{0,300}/)?.[0]);
 });
 
 // ---------- safe builds ----------
@@ -180,6 +180,39 @@ t('missing zone, abbreviations and offset-less times are refused (event and agen
 t('reversed event and agenda ranges are refused', () => {
   const r = build(summit((e) => ({ ...withSheets(e), end: '2027-03-04T08:00:00+08:00', agenda: [{ start: '2027-03-04T11:00:00+08:00', end: '2027-03-04T10:00:00+08:00', title: 'Backwards' }] })), join(tmp, 'x-d4'));
   expect(r.status === 1 && /end \(2027-03-04T08:00:00\+08:00\) must be after start/.test(r.stderr) && /"Backwards": end must be after start/.test(r.stderr), r.stderr);
+});
+
+// ---------- registration placement and organiser images ----------
+const place = (p, extra = {}) => summit((e) => ({ ...withSheets(e), registration: { ...withSheets(e).registration, placement: p }, ...extra }));
+const order = (html, a, b) => html.indexOf(a) > -1 && html.indexOf(b) > -1 && html.indexOf(a) < html.indexOf(b);
+t('placement "bottom" (default) puts the form after the speakers', () => {
+  const out = join(tmp, 'pl-b'); okBuild(build(summit(withSheets), out)); const h = read(out, 'index.html');
+  expect(order(h, 'class="speakers', 'class="section register-band') && h.includes('id="register"') && !existsSync(join(out, 'register.html')), 'order wrong');
+});
+t('placement "after-hero" puts the form straight after the hero', () => {
+  const out = join(tmp, 'pl-a'); okBuild(build(place('after-hero'), out)); const h = read(out, 'index.html');
+  expect(order(h, 'register-band', 'class="about') && h.includes('href="#register"'), 'form not after hero');
+});
+t('placement "hero" puts the form inside the hero and hides the hero Register button', () => {
+  const out = join(tmp, 'pl-h'); okBuild(build(place('hero'), out)); const h = read(out, 'index.html');
+  const hero = h.slice(h.indexOf('class="hero'), h.indexOf('</section>', h.indexOf('class="hero')));
+  expect(hero.includes('register-form') && hero.includes('id="register"') && !h.includes('register-band') && (h.match(/id="register"/g) || []).length === 1, 'form not in hero');
+});
+t('placement "page" builds register.html and every Register link points there', () => {
+  const out = join(tmp, 'pl-p'); okBuild(build(place('page'), out)); const h = read(out, 'index.html'), r = read(out, 'register.html');
+  expect(r.includes('register-form') && r.includes('register.js') && !h.includes('register-form') && !h.includes('register.js') && h.includes('href="register.html"') && !h.includes('#register'), 'page placement wrong');
+});
+t('placement "page" is refused for a landing page', () => {
+  const r = build(write({ ...withSheets(example('summit-en.json')), format: 'landing', registration: { ...withSheets(example('summit-en.json')).registration, placement: 'page' } }), join(tmp, 'pl-x'));
+  expect(r.status === 1 && /needs format "site"/.test(r.stderr), r.stderr);
+});
+t('unknown placement is refused', () => {
+  const r = build(place('sidebar'), join(tmp, 'pl-y')); expect(r.status === 1 && /registration.placement/.test(r.stderr), r.stderr);
+});
+t('no hero image: crowd art in the brand colours is generated; ticket shows day numerals', () => {
+  const out = join(tmp, 'pl-art'); okBuild(build(summit(withSheets), out)); const h = read(out, 'index.html'), svg = read(out, 'assets/img/crowd.svg');
+  const ev = example('summit-en.json');
+  expect(svg.toLowerCase().includes(ev.brand.primary.toLowerCase()) && h.includes('assets/img/crowd.svg') && /ticket__day[^>]*>4–5</.test(h), 'art or ticket missing');
 });
 
 // ---------- other guards ----------

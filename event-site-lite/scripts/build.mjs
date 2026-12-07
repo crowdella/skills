@@ -109,6 +109,9 @@ if (mode === 'external') {
 const fields = reg.fields || config.registrationFields.default;
 for (const f of fields) need(config.registrationFields.allowed.includes(f), `registration.fields: "${f}" not available (allowed: ${config.registrationFields.allowed.join(', ')})`);
 for (const f of config.registrationFields.alwaysRequired) need(fields.includes(f), `registration.fields must include ${f}`);
+const placement = reg.placement || 'bottom';
+need(['hero', 'after-hero', 'bottom', 'page'].includes(placement), 'registration.placement must be "hero" (form inside the hero), "after-hero", "bottom" (default) or "page" (its own register.html)');
+need(!(placement === 'page' && ev.format === 'landing'), 'registration.placement "page" needs format "site"; a landing page keeps registration on the page (use "hero", "after-hero" or "bottom")');
 need(reg.thankYouMessage === undefined || (typeof reg.thankYouMessage === 'string' && reg.thankYouMessage.length <= 600), 'registration.thankYouMessage must be plain text, up to 600 characters');
 if (errors.length) die(`event.json has problems:\n  - ${errors.join('\n  - ')}`);
 
@@ -155,6 +158,13 @@ const isOnline = ev.type === 'webinar';
 const placeText = isOnline ? `${t('event.online')} · ${ev.online.platform}`
   : [ev.venue.name, ev.venue.city].filter(Boolean).join(', ') + (ev.type === 'hybrid' ? ` + ${t('event.online')}` : '');
 const typeLabel = { webinar: t('event.live_webinar'), in_person: t('event.in_person'), hybrid: t('event.hybrid') }[ev.type];
+// Ticket stub: big day numerals and month, in the event's zone and language.
+const part = (d, o, type) => fmt(o).formatToParts(d).find((p) => p.type === type)?.value || '';
+const sameMonth = part(start, { month: 'numeric' }, 'month') === part(end, { month: 'numeric' }, 'month');
+const ticket = {
+  day: sameDay ? part(start, { day: 'numeric' }, 'day') : `${part(start, { day: 'numeric' }, 'day')}–${part(end, { day: 'numeric' }, 'day')}`,
+  month: sameMonth ? fmt({ month: 'short', year: 'numeric' }).format(start) : fmt({ month: 'short', year: 'numeric' }).formatRange(start, end),
+};
 
 // ---------- agenda ----------
 const TYPE_KEYS = { keynote: 'agenda.keynote', panel: 'agenda.panel', workshop: 'agenda.workshop', break: 'agenda.break', lunch: 'agenda.lunch' };
@@ -230,15 +240,39 @@ const HONORIFIC = /^(dr|prof|professor|mr|mrs|ms|mx|sir|dame|rev|hon)\.?$/i;
 // CJK names: first character of the family name (佐藤 美咲 → 佐). Others: first letters of first and last name, skipping titles.
 const initials = (n) => { const w = n.split(/\s+/).filter((x) => x && !HONORIFIC.test(x)); if (/[぀-ヿ㐀-鿿가-힯]/.test(n)) return [...w[0]][0]; return (w.length > 1 ? [w[0], w[w.length - 1]] : w).map((x) => [...x][0]).join('').toUpperCase(); };
 const speakers = (ev.speakers || []).map((s) => ({ ...s, role: [s.title, s.company].filter(Boolean).join(', '), initials: initials(s.name), photo: copyImg(s.photo), photoAlt: s.photo ? (s.photoAlt || s.name) : '' }));
+const heroSpeakers = { list: speakers.slice(0, 4), names: speakers.length ? speakers.slice(0, 2).map((x) => x.name).join(', ') + (speakers.length > 2 ? ` +${speakers.length - 2}` : '') : '' };
 const FIELD = { first_name: ['form.first_name', 'text', 'given-name'], last_name: ['form.last_name', 'text', 'family-name'], email: ['form.email', 'email', 'email'],
   company: ['form.company', 'text', 'organization'], job_title: ['form.job_title', 'text', 'organization-title'], phone: ['form.phone', 'tel', 'tel'], country: ['form.country', 'text', 'country-name'] };
 const required = new Set([...config.registrationFields.alwaysRequired, ...(reg.required || [])]);
 const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const consentHtml = reg.privacyUrl ? h(t('form.consent')).replace('{privacy_policy}', `<a href="${h(reg.privacyUrl)}" target="_blank" rel="noopener">${h(t('form.privacy_policy'))}</a>`) : '';
 const provider = reg.externalProvider || (regState === 'external' ? new URL(reg.externalUrl).hostname.replace(/^www\./, '') : '');
-const heroSvg = `<svg viewBox="0 0 600 450" role="img" aria-label="${h(ev.name)}" preserveAspectRatio="xMidYMid slice"><rect width="600" height="450" style="fill:color-mix(in oklab, var(--brand-primary) 12%, var(--color-bg-raised))"/>${
-  [0, 1, 2, 3, 4].map((i) => `<circle cx="${430 - i * 4}" cy="${170 + i * 6}" r="${70 + i * 52}" fill="none" stroke-width="${18 - i * 3}" style="stroke:color-mix(in oklab, var(--brand-primary) ${70 - i * 13}%, transparent)"/>`).join('')
-}<circle cx="170" cy="330" r="46" style="fill:var(--brand-accent)"/><circle cx="250" cy="300" r="22" style="fill:color-mix(in oklab, var(--brand-accent) 55%, transparent)"/></svg>`;
+// Built-in hero art: a crowd under stage lights, drawn in the brand's colours (deterministic per event).
+const mixHex = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+let seed = [...ev.id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+function crowdSvg(W, H) {
+  const night = mixHex(B.primary, '#07080a', 0.62), deep = mixHex(B.primary, '#050608', 0.82), glow = mixHex(B.accent, '#ffffff', 0.15);
+  const beams = [0.22, 0.5, 0.8].map((x, i) => { const cx = W * x + (rnd() - 0.5) * W * 0.06, top = 10, spread = W * (0.16 + rnd() * 0.08);
+    return `<polygon points="${(cx - top).toFixed(1)},0 ${(cx + top).toFixed(1)},0 ${(cx + spread).toFixed(1)},${(H * 0.74).toFixed(1)} ${(cx - spread).toFixed(1)},${(H * 0.74).toFixed(1)}" fill="url(#${i === 1 ? 'ba' : 'bw'})"/>`; }).join('');
+  let crowd = ''; let y = H * 0.64;
+  for (let row = 0; row < 11 && y < H * 1.08; row++) {
+    const r = 3 + row * 1.25, gap = r * 3.1, shade = mixHex(night, deep, Math.min(1, row / 8));
+    for (let x = -r + rnd() * gap; x < W + r; x += gap * (0.85 + rnd() * 0.3)) {
+      const yy = y + (rnd() - 0.5) * r * 0.8, lit = row < 4 && rnd() < 0.035;
+      crowd += `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="${(lit ? r * 0.8 : r).toFixed(1)}" fill="${lit ? glow : shade}"${lit ? ' opacity=".85"' : ''}/><ellipse cx="${x.toFixed(1)}" cy="${(yy + r * 1.75).toFixed(1)}" rx="${(r * 1.75).toFixed(1)}" ry="${(r * 1.05).toFixed(1)}" fill="${shade}"/>`;
+    }
+    y += r * 2.1;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs>`
+    + `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mixHex(B.primary, '#07080a', 0.35)}"/><stop offset="1" stop-color="${night}"/></linearGradient>`
+    + `<linearGradient id="bw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".34"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>`
+    + `<linearGradient id="ba" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${glow}" stop-opacity=".55"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></linearGradient>`
+    + `<radialGradient id="stage" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${glow}" stop-opacity=".55"/><stop offset=".6" stop-color="${B.primary}" stop-opacity=".25"/><stop offset="1" stop-color="${B.primary}" stop-opacity="0"/></radialGradient>`
+    + `</defs><rect width="${W}" height="${H}" fill="url(#sky)"/>${beams}<ellipse cx="${W / 2}" cy="${H * 0.63}" rx="${W * 0.62}" ry="${H * 0.13}" fill="url(#stage)"/>${crowd}</svg>\n`;
+}
+writeFileSync(join(STAGE, 'assets/img/crowd.svg'), crowdSvg(600, 750));
+writeFileSync(join(STAGE, 'assets/img/crowd-wide.svg'), crowdSvg(1600, 900));
 
 // Thank-you text: the organiser's own words, or a placeholder in previews, or a neutral fallback.
 // Never claims an email or join link was sent unless the organiser wrote that.
@@ -249,15 +283,15 @@ const thanks = thankYou ? { paragraphs: thankYou.split(/\n\s*\n|\n/).map((p) => 
 const pagesAll = { home: ['index.html', t('nav.home')], about: ['about.html', t('nav.about')], agenda: ['agenda.html', t('nav.agenda')], speakers: ['speakers.html', t('nav.speakers')], venue: ['venue.html', t('nav.venue')], contact: ['contact.html', t('nav.contact')] };
 const pageIds = config.formats[ev.format].filter((p) => !(p === 'speakers' && !speakers.length) && !(p === 'agenda' && !days.length));
 const eventForIcs = { ...ev, url: ev.url };
-const registerHref = (pageId) => (regState === 'external' ? reg.externalUrl : pageId === 'home' ? '#register' : 'index.html#register');
+const registerHref = (pageId) => (regState === 'external' && placement !== 'page' ? reg.externalUrl : placement === 'page' ? 'register.html' : pageId === 'home' ? '#register' : 'index.html#register');
 const view = (pageId) => ({
   lang: htmlLang, dir: T._meta.dir, year: new Date().getFullYear(), preview,
-  page: { id: pageId, title: pageId === 'home' ? `${ev.name} | ${typeLabel}` : `${pageId === 'thanks' ? t('thanks.title') : pagesAll[pageId][1]} · ${ev.name}`, description: (ev.summary || ev.tagline || ev.name).slice(0, 155), hasForm: pageId === 'home' && regState === 'sheets' },
+  page: { id: pageId, title: pageId === 'home' ? `${ev.name} | ${typeLabel}` : `${pageId === 'thanks' ? t('thanks.title') : pageId === 'register' ? t('form.title') : pagesAll[pageId][1]} · ${ev.name}`, description: (ev.summary || ev.tagline || ev.name).slice(0, 155), hasForm: regState === 'sheets' && (placement === 'page' ? pageId === 'register' : pageId === 'home') },
   site: { multiPage: ev.format === 'site', pages: pageIds.map((p) => ({ href: pagesAll[p][0], label: pagesAll[p][1], current: p === pageId })) },
   brand: { logo, name: ev.organiser.name },
   event: { ...ev, start: ev.start, timezone: tz, dateText, timeText, placeText, typeLabel, isOnline, free: ev.free !== false, localTemplate: t('agenda.your_time') },
-  about: { paragraphs: ev.about?.length ? ev.about : [ev.summary].filter(Boolean), facts: [
-    { label: t('nav.agenda'), value: `${dateText} · ${timeText}` }, { label: t('venue.title'), value: placeText }, ...(ev.about_facts || [])] },
+  about: (() => { const ps = ev.about?.length ? ev.about : [ev.summary].filter(Boolean); return { lead: ps[0] || '', rest: ps.slice(1), facts: ev.about_facts || [] }; })(),
+  ticket, heroSpeakers,
   agenda: { days, multiDay: days.length > 1, timesIn: t('agenda.times_in', { timezone: tzLong }) },
   speakers, showBio: pageId !== 'home' || ev.format === 'landing',
   venue: { ...(ev.venue || {}), addressLine: [ev.venue?.address, ev.venue?.city, ev.venue?.country].filter(Boolean).join(', '),
@@ -265,9 +299,9 @@ const view = (pageId) => ({
     onlineText: ev.online ? t('venue.online_only', { platform: ev.online.platform }) : '' },
   faq: ev.faq || [],
   organiser: { ...ev.organiser, websiteLabel: (ev.organiser.website || '').replace(/^https?:\/\//, '').replace(/\/$/, '') },
-  registration: { endpoint: reg.endpoint || '', consentHtml, externalUrl: reg.externalUrl || '', externalNote: provider ? t('reg.external_note', { provider }) : '', externalCta: provider ? t('reg.external_cta', { provider }) : '',
+  registration: { anchorId: 'register', cardHtml: '', endpoint: reg.endpoint || '', consentHtml, externalUrl: reg.externalUrl || '', externalNote: provider ? t('reg.external_note', { provider }) : '', externalCta: provider ? t('reg.external_cta', { provider }) : '',
     fields: fields.map((f) => ({ name: f, label: t(FIELD[f][0]), type: FIELD[f][1], autocomplete: FIELD[f][2], required: required.has(f), wide: f === 'email', optionalLabel: t('form.optional') })) },
-  hero: { image: heroImage, alt: ev.hero?.alt || '', svg: heroSvg },
+  hero: { image: heroImage, alt: ev.hero?.alt || '', art: 'assets/img/crowd.svg', svgWide: `<img src="assets/img/crowd-wide.svg" alt="" width="1920" height="1080">`, svg: `<img src="assets/img/crowd.svg" alt="" width="1200" height="1500">`, formInHero: pageId === 'home' && placement === 'hero', formHtml: '' },
   thanks: { ...thanks, widgetHtml: widgetHtml(eventForIcs, { t: T, icsHref: 'event.ics', iconSprite: 'assets/icons/sprite.svg' }) },
   links: { register: registerHref(pageId), calendar: 'event.ics', privacy: reg.privacyUrl || '', terms: reg.termsUrl || '',
     badge: `${config.crowdellaUrl}/?utm_source=free-kit&utm_medium=badge&utm_campaign=${encodeURIComponent(ev.id)}` },
@@ -278,19 +312,25 @@ const view = (pageId) => ({
 const partials = Object.fromEntries(readdirSync(join(SKILL, 'components')).filter((f) => f.endsWith('.html')).map((f) => [basename(f, '.html'), readFileSync(join(SKILL, 'components', f), 'utf8')]));
 const render = createRenderer({ partials, strings: T, iconHref: 'assets/icons/sprite.svg' });
 const d = { header: `header-${ev.design?.header || 'bar'}`, hero: `hero-${ev.design?.hero || 'split'}`, agenda: `agenda-${ev.design?.agenda || 'timeline'}`, speakers: `speakers-${ev.design?.speakers || 'grid'}`,
-  register: { sheets: 'register', external: 'register-external', inactive: 'register-inactive' }[regState] };
+  card: `reg-card-${regState}` };
+const regSection = 'register-section';
+const after = placement === 'after-hero' ? [regSection] : [];
+const bottom = placement === 'bottom' ? [regSection] : [];
 const SECTIONS = ev.format === 'landing'
-  ? { home: [d.hero, 'about', ...(days.length ? [d.agenda] : []), ...(speakers.length ? [d.speakers] : []), 'venue', 'faq', d.register] }
-  : { home: [d.hero, 'about', ...(speakers.length ? [d.speakers] : []), d.register], about: ['about', 'cta-band'], agenda: [d.agenda, 'cta-band'],
+  ? { home: [d.hero, ...after, 'about', ...(days.length ? [d.agenda] : []), ...(speakers.length ? [d.speakers] : []), 'venue', 'faq', ...bottom] }
+  : { home: [d.hero, ...after, 'about', ...(speakers.length ? [d.speakers] : []), ...(bottom.length ? bottom : ['cta-band'])], about: ['about', 'cta-band'], agenda: [d.agenda, 'cta-band'],
       speakers: [d.speakers, 'cta-band'], venue: ['venue', 'cta-band'], contact: ['contact', 'faq', 'cta-band'] };
+if (placement === 'page') SECTIONS.register = ['register-page'];
 if (regState !== 'external') SECTIONS.thanks = ['thanks']; // external providers show their own confirmation
 
 const written = [];
 for (const [pageId, sections] of Object.entries(SECTIONS)) {
-  if (pageId !== 'thanks' && !pageIds.includes(pageId)) continue;
+  if (!['thanks', 'register'].includes(pageId) && !pageIds.includes(pageId)) continue;
   const v = view(pageId);
+  v.registration.cardHtml = render(d.card, v);
+  if (v.hero.formInHero) v.hero.formHtml = v.registration.cardHtml;
   const html = render('layout', { ...v, headerHtml: render(d.header, v), mainHtml: sections.map((s) => render(s, v)).join('\n') });
-  const name = pageId === 'thanks' ? 'thank-you.html' : pagesAll[pageId][0];
+  const name = pageId === 'thanks' ? 'thank-you.html' : pageId === 'register' ? 'register.html' : pagesAll[pageId][0];
   writeFileSync(join(STAGE, name), html); written.push(name);
 }
 

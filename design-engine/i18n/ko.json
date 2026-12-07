@@ -106,5 +106,8 @@
   "reg.inactive": "신청 기능이 아직 연결되지 않았습니다. 미리보기 화면입니다.",
   "reg.external_note": "신청 및 확인은 {provider}에서 진행됩니다.",
   "reg.external_cta": "{provider}에서 신청하기",
-  "preview.banner": "미리보기: 아직 게시할 수 없습니다"
+  "preview.banner": "미리보기: 아직 게시할 수 없습니다",
+  "ticket.date": "일시",
+  "ticket.time": "시간",
+  "ticket.place": "장소"
 }

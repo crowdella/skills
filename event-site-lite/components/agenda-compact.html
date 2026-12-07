@@ -1,10 +1,10 @@
-<section class="section" id="agenda" aria-labelledby="agenda-title">
-  <div class="container stack measure-narrow" style="--stack-space:var(--space-md)">
+<section class="section agenda agenda--compact" id="agenda" aria-labelledby="agenda-title">
+  <div class="container">
     <div class="section-head"><h2 id="agenda-title">{{t "agenda.title"}}</h2><p class="muted">{{agenda.timesIn}}</p></div>
     {{#each agenda.days}}<div class="agenda-day">
       {{#if agenda.multiDay}}<h3 class="agenda-day__title">{{label}}</h3>{{/if}}
       <ul class="agenda-list" role="list">{{#each items}}
-        <li class="agenda-list__row{{#if isBreak}} agenda-list__row--break{{/if}}"><time datetime="{{start}}">{{time}}</time><span><strong>{{title}}</strong>{{#if speakerNames}}<span class="muted"> · {{speakerNames}}</span>{{/if}}</span></li>{{/each}}
+        <li class="agenda-list__row{{#if isBreak}} is-break{{/if}}"><time datetime="{{start}}">{{time}}</time><span><strong>{{title}}</strong>{{#if speakerNames}}<span class="muted"> · {{speakerNames}}</span>{{/if}}</span></li>{{/each}}
       </ul>
     </div>{{/each}}
   </div>
