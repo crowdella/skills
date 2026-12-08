@@ -312,12 +312,13 @@ a:hover { text-decoration-thickness: 2px; }
 /* ---------- countdown: second screen ---------- */
 .countdown { background: var(--brand-primary); color: var(--brand-primary-ink); padding-block: clamp(var(--space-lg), 6vw, var(--space-xl)); }
 .countdown__inner { display: grid; gap: var(--space-md) var(--space-xl); align-items: end; }
-@media (min-width: 960px) { .countdown__inner { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .countdown__side { justify-items: end; text-align: end; } }
+@media (min-width: 960px) { .countdown__inner { grid-template-columns: minmax(0, 1fr) auto; } .countdown__side { justify-items: end; text-align: end; } }
 .countdown__title { margin: 0 0 var(--space-xs); font-family: inherit; font-size: var(--text-lg); font-weight: 600; letter-spacing: 0; color: inherit; opacity: .85; }
-.countdown__clock { display: flex; flex-wrap: wrap; gap: var(--space-sm) clamp(1.25rem, 3.5vw, 3rem); margin: 0; }
+.countdown__main { container-type: inline-size; min-width: 0; }
+.countdown__clock { display: flex; flex-wrap: nowrap; gap: 0 clamp(.75rem, 4cqi, 3rem); margin: 0; }
 .countdown__clock[hidden], .countdown__fallback[hidden] { display: none; }
 .countdown__unit { display: grid; gap: var(--space-3xs); }
-.countdown__unit b { font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-size: clamp(3rem, 1.2rem + 5.6vw, 7.5rem); line-height: .9; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums lining-nums; }
+.countdown__unit b { font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-size: clamp(2rem, 13cqi, 7rem); line-height: .9; min-width: 2ch; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums lining-nums; }
 .countdown__unit small { font-size: var(--text-sm); font-weight: 600; opacity: .8; }
 .countdown__fallback { margin: 0; font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem); line-height: 1.05; font-weight: 700; }
 .countdown__side { display: grid; gap: var(--space-sm); justify-items: start; }
@@ -327,3 +328,4 @@ a:hover { text-decoration-thickness: 2px; }
 .countdown .hero-speakers__names { color: inherit; opacity: .9; }
 .hero__facts > div:not(:last-child) dd { white-space: nowrap; }
 .hero__facts { max-width: min(100%, 72rem); }
+@media (min-width: 960px) { .countdown__side { justify-items: end; } }
