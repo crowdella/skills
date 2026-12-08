@@ -13,6 +13,7 @@ Registrations go straight into a Google Sheet in **your** Google account. Crowde
 3. At the top, fill in:
    - `SPREADSHEET_ID`: the ID from step 1.
    - `EVENT_ID`: the `id` from your `event.json` (your assistant tells you).
+   - `REQUIRED`: the fields your form requires. The site build prints the exact line to paste, e.g. `["first_name","last_name","email","phone","company","job_title","city"]`.
    - `NOTIFY_EMAIL` (optional): your email, for a message on each registration.
 4. Click **Save** (disk icon).
 
@@ -47,7 +48,7 @@ Open the `/exec` URL in your browser.
 | Setup problem (wrong ID, event id mismatch) | "Registration isn't available right now. Please contact the organiser." Run the setup check in step 4. |
 
 ## What's stored
-Submitted time, event id, the form's fields (name, email, and any of company, job title, phone, country), page language, consent and its exact wording, UTM tags, page address and referrer. Values that start with `=`, `+`, `-` or `@` are stored as text so they can't run as formulas.
+Submitted time, event id, the form's fields (name, email, and any of mobile, company, designation/job title, department, city, country, address, pin code), page language, consent and its exact wording, the optional partner-sharing answer (yes/no) and its wording, UTM tags, page address and referrer. Values that start with `=`, `+`, `-` or `@` are stored as text so they can't run as formulas.
 
 ## Bot protection in this release
 A hidden honeypot field, a minimum fill time (very fast submissions are asked to try again) and a per-minute limit. There's no CAPTCHA in this release.

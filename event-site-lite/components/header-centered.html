@@ -1,8 +1,8 @@
 <header class="site-header site-header--centered">
   <div class="container stack" style="--stack-space:var(--space-xs)">
     <a class="brand" href="index.html">{{#if brand.logo}}<img src="{{brand.logo}}" alt="{{brand.name}}" height="40">{{else}}{{brand.name}}{{/if}}</a>
-    {{#if site.multiPage}}<nav class="site-nav site-nav--inline" aria-label="{{t "nav.menu"}}">
-      <ul role="list">{{#each site.pages}}<li><a href="{{href}}"{{#if current}} aria-current="page"{{/if}}>{{label}}</a></li>{{/each}}<li><a class="btn btn--primary btn--sm" href="{{links.register}}">{{t "nav.register"}}</a></li></ul>
+    {{#if site.hasNav}}<nav class="site-nav site-nav--inline" aria-label="{{t "nav.menu"}}">
+      <ul role="list">{{#each site.pages}}<li><a href="{{href}}"{{#if current}} aria-current="page"{{/if}}{{#if external}} rel="noopener"{{/if}}>{{label}}</a></li>{{/each}}<li><a class="btn btn--primary btn--sm" href="{{links.register}}">{{t "nav.register"}}</a></li></ul>
     </nav>{{/if}}
   </div>
 </header>

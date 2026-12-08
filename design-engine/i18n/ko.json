@@ -113,5 +113,15 @@
   "countdown.starts_in": "시작까지",
   "countdown.live": "진행 중",
   "countdown.ended": "이 행사는 종료되었습니다",
-  "footer.photo": "사진:"
+  "footer.photo": "사진:",
+  "form.department": "부서",
+  "form.city": "도시",
+  "form.address": "주소",
+  "form.pin_code": "우편번호",
+  "takeaways.title": "참석해야 하는 이유",
+  "audience.title": "참석 대상",
+  "themes.title": "주제",
+  "reg.closed": "이 행사의 등록이 마감되었습니다.",
+  "footer.follow": "팔로우하기",
+  "preview.upgrade": "무료 Crowdella 계정으로 추가되는 기능 보기"
 }

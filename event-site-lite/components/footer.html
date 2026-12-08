@@ -1,4 +1,5 @@
 <footer class="site-footer">
+  {{#if organiser.about}}<div class="container site-footer__about"><p>{{organiser.about}}</p>{{#if organiser.socialLinks}}<ul class="social" role="list" aria-label="{{t "footer.follow"}}">{{#each organiser.socialLinks}}<li><a href="{{url}}" rel="noopener" aria-label="{{label}}">{{icon icon}}</a></li>{{/each}}</ul>{{/if}}</div>{{/if}}
   <div class="container site-footer__inner">
     <p>© {{year}} {{organiser.name}}{{#if credit}} · {{t "footer.photo"}} {{#if credit.url}}<a href="{{credit.url}}" rel="noopener">{{credit.name}}</a>{{else}}{{credit.name}}{{/if}}{{/if}}</p>
     <ul class="cluster" role="list">

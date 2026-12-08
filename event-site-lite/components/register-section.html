@@ -1,7 +1,8 @@
 <section class="section register-band" aria-label="{{t "form.title"}}">
   <div class="container register-band__grid">
     <div class="register-band__intro">
-      <p class="register-band__name">{{event.name}}</p>
+      <p class="register-band__name">{{#if closing.title}}{{closing.title}}{{else}}{{event.name}}{{/if}}</p>
+      {{#if closing.text}}<p class="hero__lead">{{closing.text}}</p>{{/if}}
       {{> ticket}}
     </div>
     {{{registration.cardHtml}}}

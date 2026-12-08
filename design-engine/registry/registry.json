@@ -26,7 +26,7 @@
       "licenseFile": "licenses/tabler__icons.LICENSE.txt",
       "copyright": "Copyright (c) 2020-2026 Paweł Kuna",
       "homepage": "https://tabler.io/icons",
-      "checked": "2026-12-04"
+      "checked": "2026-12-08"
     },
     "@phosphor-icons/core": {
       "package": "@phosphor-icons/core",
@@ -11568,6 +11568,76 @@
       "sha256": "7ef3bb0f97c2b03e825a508ca7e9c9e6a95da0c5fd4c26ac6cc829f763641f45",
       "credit": null,
       "added": "2026-12-04"
+    },
+    {
+      "path": "assets/icons/tabler/outline/brand-facebook.svg",
+      "type": "icon",
+      "family": "tabler",
+      "weight": "outline",
+      "style": "line",
+      "name": "brand-facebook",
+      "source": "@tabler/icons",
+      "version": "3.55.0",
+      "license": "MIT",
+      "sha256": "5be9a444639e4aff56c932f50121d7b00e35aa1624f4933ff79c649f8eab861d",
+      "credit": null,
+      "added": "2026-12-08"
+    },
+    {
+      "path": "assets/icons/tabler/outline/brand-instagram.svg",
+      "type": "icon",
+      "family": "tabler",
+      "weight": "outline",
+      "style": "line",
+      "name": "brand-instagram",
+      "source": "@tabler/icons",
+      "version": "3.55.0",
+      "license": "MIT",
+      "sha256": "ffd33cb88a0bc417391df757d2d901d6da5bcc18a065290c3f93dcb1092bd192",
+      "credit": null,
+      "added": "2026-12-08"
+    },
+    {
+      "path": "assets/icons/tabler/outline/brand-linkedin.svg",
+      "type": "icon",
+      "family": "tabler",
+      "weight": "outline",
+      "style": "line",
+      "name": "brand-linkedin",
+      "source": "@tabler/icons",
+      "version": "3.55.0",
+      "license": "MIT",
+      "sha256": "7d86a5bb1403f724b19014594c0e92db3ba7edb829bd74332c03d48b7576d886",
+      "credit": null,
+      "added": "2026-12-08"
+    },
+    {
+      "path": "assets/icons/tabler/outline/brand-x.svg",
+      "type": "icon",
+      "family": "tabler",
+      "weight": "outline",
+      "style": "line",
+      "name": "brand-x",
+      "source": "@tabler/icons",
+      "version": "3.55.0",
+      "license": "MIT",
+      "sha256": "926252de159869da6bbb1c7b504e8652c58a7cea4e881ed1fdd1664e54d8e3b1",
+      "credit": null,
+      "added": "2026-12-08"
+    },
+    {
+      "path": "assets/icons/tabler/outline/brand-youtube.svg",
+      "type": "icon",
+      "family": "tabler",
+      "weight": "outline",
+      "style": "line",
+      "name": "brand-youtube",
+      "source": "@tabler/icons",
+      "version": "3.55.0",
+      "license": "MIT",
+      "sha256": "e898fa5b605a1f33d6bb6bdddf9f99bf381e1a348d3b23ae73a7b2287ac293fb",
+      "credit": null,
+      "added": "2026-12-08"
     },
     {
       "path": "assets/icons/tabler/outline/building-bank.svg",

@@ -154,6 +154,37 @@
         "logo": {
           "type": "string",
           "description": "Path relative to event.json (SVG or PNG)."
+        },
+        "about": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Short organiser description for the footer."
+        },
+        "social": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "linkedin": {
+              "type": "string",
+              "pattern": "^https://"
+            },
+            "x": {
+              "type": "string",
+              "pattern": "^https://"
+            },
+            "facebook": {
+              "type": "string",
+              "pattern": "^https://"
+            },
+            "instagram": {
+              "type": "string",
+              "pattern": "^https://"
+            },
+            "youtube": {
+              "type": "string",
+              "pattern": "^https://"
+            }
+          }
         }
       }
     },
@@ -409,10 +440,14 @@
               "first_name",
               "last_name",
               "email",
+              "phone",
               "company",
               "job_title",
-              "phone",
-              "country"
+              "department",
+              "city",
+              "country",
+              "address",
+              "pin_code"
             ]
           },
           "description": "sheets mode: order shown on the form. first_name, last_name and email are always required."
@@ -438,8 +473,209 @@
           "type": "string",
           "maxLength": 600,
           "description": "Plain text shown on the thank-you page after a Sheets registration; one paragraph per line. Say what happens next (e.g. how joining instructions arrive). Only mention an email or join link if you send one. Without it: an editable placeholder in previews, a neutral \"Thanks for registering. Add this event to your calendar.\" when published."
+        },
+        "status": {
+          "enum": [
+            "open",
+            "closed"
+          ],
+          "default": "open"
+        },
+        "closedMessage": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "labels": {
+          "type": "object",
+          "description": "Rename form fields in your words, e.g. {\"job_title\": \"Designation\", \"phone\": \"Mobile number\"}.",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "partnerConsent": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Optional second checkbox, e.g. agreeing to share details with co-hosts or partners. Recorded as partner_consent yes/no."
         }
       }
+    },
+    "logo": {
+      "type": "string",
+      "description": "Event logo (a light/white version works best on the poster hero), shown above the title."
+    },
+    "timeNote": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Short note under the time, e.g. \"followed by networking dinner\"."
+    },
+    "edition": {
+      "type": "string",
+      "maxLength": 30,
+      "description": "e.g. \"7th Edition\"."
+    },
+    "hashtag": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "aboutTitle": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "Heading of the intro section, e.g. \"You're invited\"."
+    },
+    "partners": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "role",
+          "name"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "e.g. Organised by, In association with, Platinum partner"
+          },
+          "name": {
+            "type": "string"
+          },
+          "logo": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://"
+          }
+        }
+      },
+      "description": "Partner strip under the header. Sponsor tiers are a Crowdella feature."
+    },
+    "navLinks": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "url"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://"
+          }
+        }
+      },
+      "description": "Extra header links, e.g. to your own sponsorship or speaker-application form."
+    },
+    "takeaways": {
+      "description": "\"Why you should attend\": an array of {title, text} (or strings), or {title, items}.",
+      "oneOf": [
+        {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "title"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 8
+            }
+          }
+        }
+      ]
+    },
+    "themes": {
+      "description": "Numbered themes or tracks without times: array of {title, text} (or strings), or {title, items}.",
+      "oneOf": [
+        {
+          "type": "array",
+          "maxItems": 6
+        },
+        {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 6
+            }
+          }
+        }
+      ]
+    },
+    "audience": {
+      "description": "\"Who should attend\": an array of roles, or {title, roles}.",
+      "oneOf": [
+        {
+          "type": "array",
+          "maxItems": 24,
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "roles": {
+              "type": "array",
+              "maxItems": 24,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "closing": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "cta": {
+          "type": "string"
+        }
+      },
+      "description": "Closing band, e.g. {\"title\": \"Join us in Mumbai\", \"cta\": \"Reserve your seat\"}."
     }
   }
 }

@@ -109,6 +109,21 @@ if (mode === 'external') {
 const fields = reg.fields || config.registrationFields.default;
 for (const f of fields) need(config.registrationFields.allowed.includes(f), `registration.fields: "${f}" not available (allowed: ${config.registrationFields.allowed.join(', ')})`);
 for (const f of config.registrationFields.alwaysRequired) need(fields.includes(f), `registration.fields must include ${f}`);
+const L = config.limits;
+const status = reg.status || 'open';
+need(['open', 'closed'].includes(status), 'registration.status must be "open" or "closed"');
+if (status === 'closed') regState = 'closed';
+const fieldLabels = reg.labels || {};
+for (const [k, v] of Object.entries(fieldLabels)) need(fields.includes(k) && typeof v === 'string' && v.length <= 40, `registration.labels.${k} must name a field in registration.fields and be up to 40 characters`);
+need(reg.partnerConsent === undefined || (typeof reg.partnerConsent === 'string' && reg.partnerConsent.length <= 600), 'registration.partnerConsent must be plain text up to 600 characters (an optional checkbox, e.g. sharing details with co-hosts)');
+const list = (v, max, name) => { if (v === undefined) return; need(Array.isArray(v) && v.length <= max, `${name}: up to ${max} items in the free kit`); };
+list(ev.partners, L.partners, 'partners'); list(ev.navLinks, L.navLinks, 'navLinks');
+list(ev.takeaways?.items ?? ev.takeaways, L.takeaways, 'takeaways'); list(ev.themes?.items ?? ev.themes, L.themes, 'themes'); list(ev.audience?.roles ?? ev.audience, L.audienceRoles, 'audience');
+for (const p of ev.partners || []) need(p.role && p.name && (!p.url || /^https:\/\//.test(p.url)), 'each partner needs "role" (e.g. "Organised by") and "name"; "url" must be https');
+for (const n of ev.navLinks || []) need(n.label && /^https:\/\//.test(n.url || ''), 'each navLinks item needs "label" and an https "url" (e.g. your sponsorship form)');
+const SOCIAL = { linkedin: 'LinkedIn', x: 'X', facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube' };
+for (const [k, v] of Object.entries(ev.organiser?.social || {})) need(SOCIAL[k] && /^https:\/\//.test(v), `organiser.social.${k}: use linkedin, x, facebook, instagram or youtube with an https URL`);
+const upgrades = Object.keys(config.upgradeKeys).filter((k) => ev[k] !== undefined);
 const placement = reg.placement || 'bottom';
 need(['hero', 'after-hero', 'bottom', 'page'].includes(placement), 'registration.placement must be "hero" (form inside the hero), "after-hero", "bottom" (default) or "page" (its own register.html)');
 need(!(placement === 'page' && ev.format === 'landing'), 'registration.placement "page" needs format "site"; a landing page keeps registration on the page (use "hero", "after-hero" or "bottom")');
@@ -253,7 +268,10 @@ const initials = (n) => { const w = n.split(/\s+/).filter((x) => x && !HONORIFIC
 const speakers = (ev.speakers || []).map((s) => ({ ...s, role: [s.title, s.company].filter(Boolean).join(', '), initials: initials(s.name), photo: copyImg(s.photo), photoAlt: s.photo ? (s.photoAlt || s.name) : '' }));
 const heroSpeakers = { list: speakers.slice(0, 4), names: speakers.length ? speakers.slice(0, 2).map((x) => x.name).join(', ') + (speakers.length > 2 ? ` +${speakers.length - 2}` : '') : '' };
 const FIELD = { first_name: ['form.first_name', 'text', 'given-name'], last_name: ['form.last_name', 'text', 'family-name'], email: ['form.email', 'email', 'email'],
-  company: ['form.company', 'text', 'organization'], job_title: ['form.job_title', 'text', 'organization-title'], phone: ['form.phone', 'tel', 'tel'], country: ['form.country', 'text', 'country-name'] };
+  company: ['form.company', 'text', 'organization'], job_title: ['form.job_title', 'text', 'organization-title'], phone: ['form.phone', 'tel', 'tel'], country: ['form.country', 'text', 'country-name'],
+  department: ['form.department', 'text', 'off'], city: ['form.city', 'text', 'address-level2'], address: ['form.address', 'text', 'street-address'], pin_code: ['form.pin_code', 'text', 'postal-code'] };
+const partners = (ev.partners || []).map((p) => ({ ...p, logo: copyImg(p.logo) }));
+const eventLogo = copyImg(ev.logo);
 const required = new Set([...config.registrationFields.alwaysRequired, ...(reg.required || [])]);
 const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const consentHtml = reg.privacyUrl ? h(t('form.consent')).replace('{privacy_policy}', `<a href="${h(reg.privacyUrl)}" target="_blank" rel="noopener">${h(t('form.privacy_policy'))}</a>`) : '';
@@ -298,10 +316,10 @@ const registerHref = (pageId) => (regState === 'external' && placement !== 'page
 const view = (pageId) => ({
   lang: htmlLang, dir: T._meta.dir, year: new Date().getFullYear(), preview,
   page: { id: pageId, title: pageId === 'home' ? `${ev.name} | ${typeLabel}` : `${pageId === 'thanks' ? t('thanks.title') : pageId === 'register' ? t('form.title') : pagesAll[pageId][1]} · ${ev.name}`, description: (ev.summary || ev.tagline || ev.name).slice(0, 155), hasForm: regState === 'sheets' && (placement === 'page' ? pageId === 'register' : pageId === 'home'), isHome: pageId === 'home' },
-  site: { multiPage: ev.format === 'site', pages: pageIds.map((p) => ({ href: pagesAll[p][0], label: pagesAll[p][1], current: p === pageId })) },
+  site: { multiPage: ev.format === 'site', hasNav: ev.format === 'site' || !!ev.navLinks?.length, pages: [...(ev.format === 'site' ? pageIds.map((p) => ({ href: pagesAll[p][0], label: pagesAll[p][1], current: p === pageId })) : []), ...(ev.navLinks || []).map((n) => ({ href: n.url, label: n.label, external: true }))] },
   brand: { logo, name: ev.organiser.name },
-  event: { ...ev, start: ev.start, timezone: tz, dateText, timeText, placeText, typeLabel, isOnline, free: ev.free !== false, localTemplate: t('agenda.your_time') },
-  about: (() => { const ps = ev.about?.length ? ev.about : [ev.summary].filter(Boolean); return { lead: ps[0] || '', rest: ps.slice(1), facts: ev.about_facts || [] }; })(),
+  event: { ...ev, logoSrc: eventLogo, tags: [ev.edition, ev.hashtag].filter(Boolean), start: ev.start, timezone: tz, dateText, timeText, placeText, typeLabel, isOnline, free: ev.free !== false, localTemplate: t('agenda.your_time') },
+  about: (() => { const ps = ev.about?.length ? ev.about : [ev.summary].filter(Boolean); return { title: ev.aboutTitle || t('about.title'), lead: ps[0] || '', rest: ps.slice(1), facts: ev.about_facts || [] }; })(),
   ticket, heroSpeakers,
   agenda: { days, multiDay: days.length > 1, timesIn: t('agenda.times_in', { timezone: tzLong }) },
   speakers, showBio: pageId !== 'home' || ev.format === 'landing',
@@ -309,12 +327,19 @@ const view = (pageId) => ({
     mapUrl: ev.venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([ev.venue.name, ev.venue.address, ev.venue.city, ev.venue.country].filter(Boolean).join(', '))}` : '',
     onlineText: ev.online ? t('venue.online_only', { platform: ev.online.platform }) : '' },
   faq: ev.faq || [],
-  organiser: { ...ev.organiser, websiteLabel: (ev.organiser.website || '').replace(/^https?:\/\//, '').replace(/\/$/, '') },
+  organiser: { ...ev.organiser, socialLinks: Object.entries(ev.organiser.social || {}).map(([k, url]) => ({ url, label: SOCIAL[k], icon: `brand-${k}` })), websiteLabel: (ev.organiser.website || '').replace(/^https?:\/\//, '').replace(/\/$/, '') },
   registration: { anchorId: 'register', cardHtml: '', endpoint: reg.endpoint || '', consentHtml, externalUrl: reg.externalUrl || '', externalNote: provider ? t('reg.external_note', { provider }) : '', externalCta: provider ? t('reg.external_cta', { provider }) : '',
-    fields: fields.map((f) => ({ name: f, label: t(FIELD[f][0]), type: FIELD[f][1], autocomplete: FIELD[f][2], required: required.has(f), wide: f === 'email', optionalLabel: t('form.optional') })) },
+    fields: fields.map((f) => ({ name: f, label: fieldLabels[f] || t(FIELD[f][0]), type: FIELD[f][1], autocomplete: FIELD[f][2], required: required.has(f), wide: f === 'email' || f === 'address', optionalLabel: t('form.optional') })),
+    partnerConsent: reg.partnerConsent || '', closedMessage: reg.closedMessage || t('reg.closed') },
+  partners: partners.length ? partners : null,
+  takeaways: (() => { const items = ev.takeaways?.items ?? ev.takeaways; return items?.length ? { title: ev.takeaways?.title || t('takeaways.title'), items: items.map((x) => (typeof x === 'string' ? { title: x } : x)) } : null; })(),
+  themes: (() => { const items = ev.themes?.items ?? ev.themes; return items?.length ? { title: ev.themes?.title || t('themes.title'), items: items.map((x, i) => ({ ...(typeof x === 'string' ? { title: x } : x), num: String(i + 1).padStart(2, '0') })) } : null; })(),
+  audience: (() => { const roles = ev.audience?.roles ?? ev.audience; return roles?.length ? { title: ev.audience?.title || t('audience.title'), roles } : null; })(),
+  closing: ev.closing || null,
   hero: { image: heroImage, alt: ev.hero?.alt || '', art: 'assets/img/crowd.svg', svgWide: `<img src="assets/img/crowd-wide.svg" alt="" width="1920" height="1080">`, svg: `<img src="assets/img/crowd.svg" alt="" width="1200" height="1500">`, formInHero: pageId === 'home' && placement === 'hero', formHtml: '', treatment, styleVars: heroStyle, focus: ev.hero?.focus || '' },
   credit: credit || null, countdownUnits: ['day', 'hour', 'minute', 'second'],
   thanks: { ...thanks, widgetHtml: widgetHtml(eventForIcs, { t: T, icsHref: 'event.ics', iconSprite: 'assets/icons/sprite.svg' }) },
+  upgradeUrl: `${config.crowdellaUrl}/?utm_source=free-kit&utm_medium=preview&utm_campaign=${encodeURIComponent(ev.id)}`,
   links: { register: registerHref(pageId), calendar: 'event.ics', privacy: reg.privacyUrl || '', terms: reg.termsUrl || '',
     badge: `${config.crowdellaUrl}/?utm_source=free-kit&utm_medium=badge&utm_campaign=${encodeURIComponent(ev.id)}` },
   assets: { css: 'assets/css/site.css', locale: 'assets/js/locale.js', register: 'assets/js/register.js', countdown: 'assets/js/countdown.js' },
@@ -328,12 +353,13 @@ const d = { header: `header-${ev.design?.header || 'bar'}`, hero: `hero-${heroVa
 const regSection = 'register-section';
 const after = placement === 'after-hero' ? [regSection] : [];
 const bottom = placement === 'bottom' ? [regSection] : [];
+const extra = [...((ev.takeaways?.items ?? ev.takeaways)?.length ? ['takeaways'] : []), ...((ev.themes?.items ?? ev.themes)?.length ? ['themes'] : []), ...((ev.audience?.roles ?? ev.audience)?.length ? ['audience'] : [])];
 const SECTIONS = ev.format === 'landing'
-  ? { home: [d.hero, 'countdown', ...after, 'about', ...(days.length ? [d.agenda] : []), ...(speakers.length ? [d.speakers] : []), 'venue', 'faq', ...bottom] }
-  : { home: [d.hero, 'countdown', ...after, 'about', ...(speakers.length ? [d.speakers] : []), ...(bottom.length ? bottom : ['cta-band'])], about: ['about', 'cta-band'], agenda: [d.agenda, 'cta-band'],
+  ? { home: [d.hero, 'countdown', ...after, 'about', ...extra, ...(speakers.length ? [d.speakers] : []), ...(days.length ? [d.agenda] : []), 'venue', 'faq', ...(bottom.length ? bottom : ev.closing ? ['cta-band'] : [])] }
+  : { home: [d.hero, 'countdown', ...after, 'about', ...extra, ...(speakers.length ? [d.speakers] : []), ...(bottom.length ? bottom : ['cta-band'])], about: ['about', 'cta-band'], agenda: [d.agenda, 'cta-band'],
       speakers: [d.speakers, 'cta-band'], venue: ['venue', 'cta-band'], contact: ['contact', 'faq', 'cta-band'] };
 if (placement === 'page') SECTIONS.register = ['register-page'];
-if (regState !== 'external') SECTIONS.thanks = ['thanks']; // external providers show their own confirmation
+if (!['external', 'closed'].includes(regState)) SECTIONS.thanks = ['thanks']; // external providers show their own confirmation
 
 const written = [];
 for (const [pageId, sections] of Object.entries(SECTIONS)) {
@@ -350,7 +376,7 @@ for (const [pageId, sections] of Object.entries(SECTIONS)) {
 const used = new Set();
 for (const f of written) for (const m of readFileSync(join(STAGE, f), 'utf8').matchAll(/sprite\.svg#([a-z0-9-]+)/g)) used.add(m[1]);
 const symbols = [...used].sort().map((n) => {
-  const p = join(ENGINE, 'assets', 'icons', 'lucide', `${n}.svg`);
+  const p = n.startsWith('brand-') ? join(ENGINE, 'assets', 'icons', 'tabler', 'outline', `${n}.svg`) : join(ENGINE, 'assets', 'icons', 'lucide', `${n}.svg`);
   if (!existsSync(p)) die(`icon "${n}" is not registered in design-engine (npm run add-icon -- lucide ${n})`);
   const svg = readFileSync(p, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
   const root = svg.match(/<svg\b([^>]*)>/)[1];
@@ -379,7 +405,9 @@ rmSync(OLD, { recursive: true, force: true });
 
 ok(`${ev.format === 'site' ? 'Event website' : 'Landing page'} "${ev.name}" (${htmlLang}) → ${OUT}`);
 ok(`Pages: ${written.join(', ')} · event.ics · ${used.size} icons · fonts: ${[headingFamily, bodyFamily, T._meta.font].filter(Boolean).join(', ')}`);
-ok(`Registration: ${{ sheets: 'built-in form → Google Sheet', external: `link to ${provider} (they handle registration and confirmation; no thank-you page)`, inactive: 'INACTIVE (preview)' }[regState]}${regState === 'external' ? '' : ` · thank-you text: ${thankYou ? "organiser's" : preview ? 'placeholder (preview only)' : 'neutral fallback'}`}`);
+ok(`Registration: ${{ sheets: 'built-in form → Google Sheet', external: `link to ${provider} (they handle registration and confirmation; no thank-you page)`, inactive: 'INACTIVE (preview)', closed: 'CLOSED (message shown, no form)' }[regState]}${['external', 'closed'].includes(regState) ? '' : ` · thank-you text: ${thankYou ? "organiser's" : preview ? 'placeholder (preview only)' : 'neutral fallback'}`}`);
 results.forEach((r) => ok(r));
+if (regState === 'sheets') { const req = fields.filter((f) => required.has(f)); console.log(`\nGoogle Sheets: set CONFIG.REQUIRED in Code.gs to ${JSON.stringify(req)} so the sheet refuses incomplete sign-ups too.`); }
+if (upgrades.length) console.log(`\n↑ Skipped, available with Crowdella (${config.crowdellaUrl}/pricing):\n${upgrades.map((k) => `  - ${k}: ${config.upgradeKeys[k]}`).join('\n')}`);
 if (preview) console.log('\nPREVIEW build: not ready to publish. ' + (regState !== 'inactive' ? 'Rebuild without --preview to publish.' : mode === 'sheets' ? 'Add your Apps Script /exec URL as registration.endpoint (sheets-registration/SETUP.md) and rebuild.' : 'Choose a registration route (Google Sheets or an external page) and rebuild.') + (thankYou || regState === 'external' ? '' : ' Add registration.thankYouMessage to replace the thank-you placeholder.'));
 else console.log(`\nReady to publish: upload the "${basename(OUT)}" folder to any static host (Netlify, GitHub Pages, your own web server).`);

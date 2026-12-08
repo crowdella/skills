@@ -12,9 +12,10 @@ var CONFIG = {
   MAX_PER_MINUTE: 30,                            // flood guard across all visitors
   MIN_FILL_MS: 2500                              // forms submitted faster than this are asked to try again
 };
-var VERSION = '1.1.0';
-var HEADERS = ['submitted_at', 'event_id', 'first_name', 'last_name', 'email', 'company', 'job_title', 'phone', 'country',
-  'language', 'consent', 'consent_text', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'page', 'referrer'];
+var VERSION = '1.2.0';
+var HEADERS = ['submitted_at', 'event_id', 'first_name', 'last_name', 'email', 'phone', 'company', 'job_title', 'department',
+  'city', 'country', 'address', 'pin_code', 'language', 'consent', 'consent_text', 'partner_consent', 'partner_consent_text',
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'page', 'referrer'];
 var FIELD_MAX = 300;
 
 // Setup problems, with what the organiser should do. Attendees only ever see "Registration isn't available".

@@ -1,0 +1,8 @@
+<section class="section takeaways" aria-labelledby="takeaways-title">
+  <div class="container takeaways__grid">
+    <h2 id="takeaways-title" class="takeaways__title">{{takeaways.title}}</h2>
+    <ul class="takeaways__list" role="list">{{#each takeaways.items}}
+      <li class="takeaway"><span class="takeaway__mark">{{icon "check"}}</span><div><h3 class="takeaway__title">{{title}}</h3>{{#if text}}<p>{{text}}</p>{{/if}}</div></li>{{/each}}
+    </ul>
+  </div>
+</section>

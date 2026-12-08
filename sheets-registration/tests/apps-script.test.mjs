@@ -51,6 +51,11 @@ t('valid registration (signed-out visitor, no Google session needed) creates exa
   eq(r[H.indexOf('email')], 'aiko@example.com', 'email lower-cased');
   eq(r[H.indexOf('consent')], 'yes'); eq(r[H.indexOf('utm_source')], 'linkedin'); eq(r[H.indexOf('language')], 'ja');
 });
+t('B2B fields and optional partner consent land in their own columns', () => {
+  const env = makeEnv(); eq(env.post({ ...good, phone: '9876543210', department: 'IT', city: 'Pune', pin_code: '411001', address: 'Baner Road', partner_consent: 'no', partner_consent_text: 'Share my details with partners' }).ok, true);
+  const H = env.rows[0], r = env.rows[1], v = (k) => r[H.indexOf(k)];
+  eq([v('phone'), v('department'), v('city'), v('pin_code'), v('address'), v('partner_consent'), v('partner_consent_text')], ['9876543210', 'IT', 'Pune', '411001', 'Baner Road', 'no', 'Share my details with partners']);
+});
 t('the sheet is opened by ID, never via getActiveSpreadsheet', () => { const env = makeEnv(); env.post(good); eq(env.opened.every((id) => id === SHEET_ID) && env.opened.length > 0, true); });
 t('registration with a broken spreadsheet setup: attendee gets "unavailable", nothing lost silently', () => { const env = makeEnv({ spreadsheetId: 'wrong-id' }); eq(env.post(good), { ok: false, error: 'unavailable', reason: 'setup_no_access' }); });
 t('formula injection is neutralised', () => { const env = makeEnv(); env.post(good); eq(env.rows[1][env.rows[0].indexOf('company')].startsWith("'="), true); });

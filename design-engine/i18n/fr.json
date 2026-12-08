@@ -113,5 +113,15 @@
   "countdown.starts_in": "Commence dans",
   "countdown.live": "En cours",
   "countdown.ended": "Cet événement est terminé",
-  "footer.photo": "Photo :"
+  "footer.photo": "Photo :",
+  "form.department": "Service",
+  "form.city": "Ville",
+  "form.address": "Adresse",
+  "form.pin_code": "Code postal",
+  "takeaways.title": "Pourquoi participer",
+  "audience.title": "Pour qui",
+  "themes.title": "Thèmes",
+  "reg.closed": "Les inscriptions à cet événement sont closes.",
+  "footer.follow": "Suivez-nous",
+  "preview.upgrade": "Découvrez ce qu'ajoute un compte Crowdella gratuit"
 }

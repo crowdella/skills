@@ -4,7 +4,8 @@
 //   data-msg-duplicate="…" data-msg-error="…" data-msg-ratelimited="…" data-msg-unavailable="…" data-msg-sending="…">
 // Error codes from the Apps Script map to: already_registered → Duplicate; rate_limited → RateLimited (wait a minute);
 // unavailable / unknown_event / bad_request → Unavailable (contact organiser); busy, server, too_fast, network → Error (try again). … <div role="alert" data-form-status></div></form>
-// Field names: first_name, last_name, email, company, job_title, phone, country, consent (checkbox), website (honeypot).
+// Field names: first_name, last_name, email, phone, company, job_title, department, city, country, address, pin_code,
+// consent (required checkbox), partner_consent (optional checkbox), website (honeypot).
 (() => {
   const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
   // Keep UTM tags for the visit even if the visitor browses to another page first.
@@ -48,6 +49,8 @@
       for (const [k, v] of fd.entries()) data[k] = typeof v === 'string' ? v.trim() : v;
       data.consent = !!form.querySelector('input[name="consent"]')?.checked;
       data.consent_text = form.querySelector('[data-consent-text]')?.textContent.trim() || '';
+      const pc = form.querySelector('input[name="partner_consent"]');
+      if (pc) { data.partner_consent = pc.checked ? 'yes' : 'no'; data.partner_consent_text = form.querySelector('[data-partner-consent-text]')?.textContent.trim() || ''; } else delete data.partner_consent;
       UTM.forEach((k) => { data[k] = utm(k); });
 
       const button = form.querySelector('[type="submit"]');

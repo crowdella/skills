@@ -233,6 +233,52 @@ t('theme hooks: custom duotone colours and treatment are applied; bad values ref
   const r2 = build(summit((e) => ({ ...withSheets(e), hero: { ...e.hero, duotone: { shadow: 'red' } } })), join(tmp, 'po-5')); expect(r2.status === 1 && /hero.duotone/.test(r2.stderr), r2.stderr);
 });
 
+// ---------- Indian B2B event patterns: partners, sections, form, closed state, upgrade hooks ----------
+const conclave = (patch = (e) => e) => write(patch(example('conclave-in.json')));
+t('conclave example: partner strip, form in hero with B2B fields and labels, optional partner consent, sections in order', () => {
+  const out = join(tmp, 'cv-1'); okBuild(build(conclave((e) => ({ ...e, registration: { ...e.registration, endpoint: SHEETS_URL } })), out)); const h = read(out, 'index.html');
+  expect(h.includes('class="partners-strip"') && h.includes('Platinum partner') && h.includes('Cloudline'), 'partners');
+  const hero = h.slice(h.indexOf('class="hero hero--poster'), h.indexOf('</section>', h.indexOf('hero--poster')));
+  for (const f of ['phone', 'company', 'job_title', 'department', 'city', 'pin_code']) expect(hero.includes(`name="${f}"`), 'field ' + f);
+  expect(hero.includes('>Mobile number') && hero.includes('>Designation') && /name="department"(?![^>]*required)/.test(hero) && /name="city"[^>]*required/.test(hero), 'labels/required');
+  expect(/name="partner_consent" type="checkbox">/.test(hero) && !/name="partner_consent"[^>]*required/.test(hero), 'partner consent optional');
+  expect(hero.includes('5th Edition') && hero.includes('#FinTechConclave') && hero.includes('followed by networking dinner'), 'hero extras');
+  expect(order(h, 'data-countdown', 'You&#39;re invited') && order(h, 'You&#39;re invited', 'class="section takeaways') && order(h, 'takeaways', 'class="section audience') && order(h, 'audience', 'class="speakers'), 'section order');
+  expect(h.includes('Be a sponsor') && h.includes('href="https://example.com/sponsor" rel="noopener"'), 'nav links');
+  expect(h.includes('Join us in Mumbai') && h.includes('Reserve your seat'), 'closing');
+  expect(h.includes('aria-label="LinkedIn"') && read(out, 'assets/icons/sprite.svg').includes('id="brand-linkedin"'), 'social');
+});
+t('themes render numbered', () => {
+  const out = join(tmp, 'cv-2'); okBuild(build(conclave((e) => ({ ...e, themes: [{ title: 'AI at scale' }, { title: 'Cyber resilience', text: 'From compliance to confidence.' }] })), out));
+  const h = read(out, 'index.html'); expect(/theme__num[^>]*>01</.test(h) && /theme__num[^>]*>02</.test(h) && h.includes('Cyber resilience'), 'themes');
+});
+t('registration closed: message instead of the form, no form script, no thank-you page', () => {
+  const out = join(tmp, 'cv-3'); okBuild(build(conclave((e) => ({ ...e, registration: { ...e.registration, endpoint: SHEETS_URL, status: 'closed', closedMessage: 'Registrations are closed. See you at the next edition.' } })), out));
+  const h = read(out, 'index.html');
+  expect(h.includes('data-registration-closed') && h.includes('See you at the next edition') && !h.includes('register-form') && !h.includes('register.js') && !existsSync(join(out, 'thank-you.html')), 'closed');
+});
+t('premium items are skipped with an "available with Crowdella" note, build still succeeds', () => {
+  const r = build(conclave((e) => ({ ...e, sponsors: [{ name: 'X' }], stats: [{ value: '80+' }] })), join(tmp, 'cv-4'));
+  expect(r.status === 0 && /available with Crowdella/.test(r.stdout) && /sponsors: Sponsor tiers/.test(r.stdout) && /stats:/.test(r.stdout), r.stdout + r.stderr);
+  expect(!read(join(tmp, 'cv-4'), 'index.html').includes('80+'), 'stats rendered');
+});
+t('free-kit limits and bad values are refused with the fix', () => {
+  const r1 = build(conclave((e) => ({ ...e, partners: Array(5).fill({ role: 'Partner', name: 'P' }) })), join(tmp, 'cv-5')); expect(r1.status === 1 && /partners: up to 4/.test(r1.stderr), r1.stderr);
+  const r2 = build(conclave((e) => ({ ...e, registration: { ...e.registration, labels: { fax: 'Fax' } } })), join(tmp, 'cv-6')); expect(r2.status === 1 && /registration.labels.fax/.test(r2.stderr), r2.stderr);
+  const r3 = build(conclave((e) => ({ ...e, organiser: { ...e.organiser, social: { myspace: 'https://myspace.com/x' } } })), join(tmp, 'cv-7')); expect(r3.status === 1 && /organiser.social.myspace/.test(r3.stderr), r3.stderr);
+  const r4 = build(conclave((e) => ({ ...e, registration: { ...e.registration, status: 'paused' } })), join(tmp, 'cv-8')); expect(r4.status === 1 && /registration.status/.test(r4.stderr), r4.stderr);
+});
+t('preview banner links to the Crowdella account (organiser only); published build has no upgrade link', () => {
+  const out = join(tmp, 'cv-9'); okBuild(build(conclave(), out)); const h = read(out, 'index.html');
+  expect(/preview-banner[\s\S]{0,300}utm_medium=preview/.test(h), 'preview link');
+  const out2 = join(tmp, 'cv-10'); okBuild(build(conclave((e) => ({ ...e, registration: { ...e.registration, endpoint: SHEETS_URL } })), out2));
+  expect(!read(out2, 'index.html').includes('utm_medium=preview'), 'leaked into publish');
+});
+t('Sheets build prints the CONFIG.REQUIRED line to paste into Code.gs', () => {
+  const r = build(conclave((e) => ({ ...e, registration: { ...e.registration, endpoint: SHEETS_URL } })), join(tmp, 'cv-11'));
+  expect(/CONFIG\.REQUIRED in Code\.gs to \["first_name","last_name","email","phone","company","job_title","city"\]/.test(r.stdout), r.stdout);
+});
+
 // ---------- other guards ----------
 t('premium design variant is refused', () => {
   const r = build(summit((e) => ({ ...withSheets(e), design: { hero: 'video' } })), join(tmp, 'x-v1'));

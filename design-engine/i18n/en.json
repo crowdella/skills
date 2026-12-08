@@ -113,5 +113,15 @@
   "countdown.starts_in": "Starts in",
   "countdown.live": "Happening now",
   "countdown.ended": "This event has ended",
-  "footer.photo": "Photo:"
+  "footer.photo": "Photo:",
+  "form.department": "Department",
+  "form.city": "City",
+  "form.address": "Address",
+  "form.pin_code": "Postal code",
+  "takeaways.title": "Why you should attend",
+  "audience.title": "Who should attend",
+  "themes.title": "Themes",
+  "reg.closed": "Registration for this event is closed.",
+  "footer.follow": "Follow us",
+  "preview.upgrade": "See what a free Crowdella account adds"
 }

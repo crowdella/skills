@@ -50,14 +50,18 @@
       "featured"
     ],
     "sections": [
+      "awards",
+      "chatbot",
+      "integrations",
+      "language-switcher",
+      "multi-step-form",
+      "on-demand-gating",
+      "past-editions",
+      "schema-markup",
+      "share-cards",
       "sponsors",
       "stats",
-      "testimonials",
-      "multi-step-form",
-      "chatbot",
-      "language-switcher",
-      "schema-markup",
-      "share-cards"
+      "testimonials"
     ]
   },
   "defaultPairing": "min-crowdella",
@@ -73,10 +77,14 @@
       "first_name",
       "last_name",
       "email",
+      "phone",
       "company",
       "job_title",
-      "phone",
-      "country"
+      "department",
+      "city",
+      "country",
+      "address",
+      "pin_code"
     ],
     "default": [
       "first_name",
@@ -89,5 +97,22 @@
       "last_name",
       "email"
     ]
+  },
+  "limits": {
+    "partners": 4,
+    "navLinks": 3,
+    "takeaways": 8,
+    "themes": 6,
+    "audienceRoles": 24
+  },
+  "upgradeKeys": {
+    "sponsors": "Sponsor tiers with logo grids",
+    "stats": "Big-number stats",
+    "awards": "Awards and nominations",
+    "testimonials": "Testimonials",
+    "pastEditions": "Past editions menu and archive",
+    "onDemand": "On-demand recording behind registration",
+    "integrations": "Zoom, Teams, HubSpot, Salesforce and other syncs",
+    "gallery": "Photo gallery"
   }
 }

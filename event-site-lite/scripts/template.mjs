@@ -52,7 +52,7 @@ export function createRenderer({ partials = {}, strings = {}, iconHref = '' }) {
   function helper(body, scopes) {
     const args = body.match(/"[^"]*"|\S+/g); const name = args.shift();
     const first = args.shift()?.replace(/^"|"$/g, '');
-    if (name === 'icon') return `<svg class="icon" aria-hidden="true"><use href="${esc(iconHref)}#${esc(first)}"/></svg>`;
+    if (name === 'icon') { const id = /^"/.test(body.split(/\s+/)[1]) ? first : (lookup(scopes, first) ?? first); return `<svg class="icon" aria-hidden="true"><use href="${esc(iconHref)}#${esc(id)}"/></svg>`; }
     let s = strings[first];
     if (s === undefined) throw new Error(`Missing UI string "${first}"`);
     for (const a of args) {

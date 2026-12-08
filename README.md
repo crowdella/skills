@@ -49,7 +49,7 @@ Every event goes in its own output folder; make as many event projects as you li
 ## Skills in the kit
 | Skill | What it does |
 |---|---|
-| `event-site-lite` | Brief → static event site (Home, About, Agenda, Speakers, Venue, Contact) or one-page landing page, in your brand |
+| `event-site-lite` | Brief → static event site (Home, About, Agenda, Speakers, Venue, Contact) or one-page landing page, in your brand: full-bleed poster hero, countdown, partner strip (up to 4), Why / Who should attend, themes, speakers, registration in the hero or its own page, closed state |
 | `sheets-registration` | Registration form → your own Google Sheet, through a free Apps Script you deploy; duplicate, consent and spam checks |
 | `calendar-file` | A time-zone-safe .ics file and Google, Outlook.com, Microsoft 365 and Apple calendar links |
 | `design-engine` | The design system behind the sites: brand colours, self-hosted fonts and font matching, licensed icons, language support, quality checks |
@@ -62,11 +62,12 @@ Every event goes in its own output folder; make as many event projects as you li
 | Account | None | Crowdella sign-in | Crowdella sign-in |
 | Events | Unlimited local projects, one folder each | 1 live event site + 1 landing page at a time | By plan |
 | Designs | 1–2 per section | More components | Full library, premium designs and motion |
+| Sections | Partner strip (4 logos), why / who should attend, themes, speakers, agenda, venue, FAQ | Plus sponsor tiers, stats | Plus awards, testimonials, galleries, past editions, multi-city series |
 | Hosting | You upload to any host; that host's terms and limits apply | Hosted by Crowdella | Hosted on your own domain, edits go live from chat |
-| Registration | Your Google Sheet (Google's Apps Script quotas apply) or a link to your own registration page | Crowdella registration into Google Sheets | Stored in your chosen region and sent to Zoom, GoTo, Teams, Webex, Zoho and CRMs, with retries |
+| Registration | Your Google Sheet (Google's Apps Script quotas apply) or a link to your own registration page; B2B fields, partner-consent checkbox, closed state | Crowdella registration into Google Sheets | Stored in your chosen region and sent to Zoom, GoTo, Teams, Webex, Zoho and CRMs, with retries |
 | Calendar | .ics file and calendar links | Served .ics, calendar adds counted | Same, with stats in chat |
 | Search | Page title and description | Schema markup and share cards | Plus Search Console |
-| Extras | | | AI images, site chatbot, language switcher |
+| Extras | | On-demand recording behind registration | AI images, site chatbot, language switcher |
 
 The MCP columns describe planned capabilities; they're not live yet.
 

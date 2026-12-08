@@ -16,6 +16,10 @@
     <label for="f-consent" data-consent-text>{{{registration.consentHtml}}}</label>
     <p class="field__error" id="e-consent" data-error-for="consent"></p>
   </div>
+  {{#if registration.partnerConsent}}<div class="field consent">
+    <input id="f-partner-consent" name="partner_consent" type="checkbox">
+    <label for="f-partner-consent" data-partner-consent-text>{{registration.partnerConsent}}</label>
+  </div>{{/if}}
   <button class="btn btn--primary btn--block btn--lg" type="submit">{{t "form.submit"}}</button>
   <div class="form-status" role="alert" data-form-status></div>
 </form>

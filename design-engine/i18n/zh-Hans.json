@@ -113,5 +113,15 @@
   "countdown.starts_in": "距离开始",
   "countdown.live": "正在进行",
   "countdown.ended": "本活动已结束",
-  "footer.photo": "照片："
+  "footer.photo": "照片：",
+  "form.department": "部门",
+  "form.city": "城市",
+  "form.address": "地址",
+  "form.pin_code": "邮政编码",
+  "takeaways.title": "参会理由",
+  "audience.title": "适合人群",
+  "themes.title": "主题",
+  "reg.closed": "本活动报名已截止。",
+  "footer.follow": "关注我们",
+  "preview.upgrade": "了解免费 Crowdella 账户的更多功能"
 }
