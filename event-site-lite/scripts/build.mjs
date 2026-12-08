@@ -124,7 +124,9 @@ const list = (v, max, name) => { if (v === undefined) return; need(Array.isArray
 list(ev.partners, L.partners, 'partners'); list(ev.navLinks, L.navLinks, 'navLinks');
 list(ev.takeaways?.items ?? ev.takeaways, L.takeaways, 'takeaways'); list(ev.themes?.items ?? ev.themes, L.themes, 'themes'); list(ev.audience?.roles ?? ev.audience, L.audienceRoles, 'audience');
 for (const p of ev.partners || []) need(p.role && p.name && (!p.url || /^https:\/\//.test(p.url)), 'each partner needs "role" (e.g. "Organised by") and "name"; "url" must be https');
-for (const n of ev.navLinks || []) need(n.label && /^https:\/\//.test(n.url || ''), 'each navLinks item needs "label" and an https "url" (e.g. your sponsorship form)');
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+for (const n of ev.navLinks || []) need(n.label && (/^https:\/\//.test(n.url || '') || EMAIL.test(n.email || '')), 'each navLinks item needs "label" and either an https "url" (e.g. your sponsorship form) or an "email" (e.g. sponsors@yourcompany.com)');
+const navHref = (n) => (n.url ? n.url : `mailto:${n.email}?subject=${encodeURIComponent(`${n.label}: ${ev.name}`)}`);
 const SOCIAL = { linkedin: 'LinkedIn', x: 'X', facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube' };
 for (const [k, v] of Object.entries(ev.organiser?.social || {})) need(SOCIAL[k] && /^https:\/\//.test(v), `organiser.social.${k}: use linkedin, x, facebook, instagram or youtube with an https URL`);
 const sponsorGroups = (() => {
@@ -348,8 +350,8 @@ const landingAnchors = [['about', 'about'], ['agenda', has.agenda && 'agenda'], 
 const primaryNav = (pageId) => ev.format === 'site'
   ? pageIds.map((p) => ({ href: pagesAll[p][0], label: pagesAll[p][1], current: p === pageId }))
   : landingAnchors.filter(([, id]) => id).map(([k, id]) => ({ href: `#${id}`, label: k === 'speakers' && isWebinarHero ? t('webinar.presenters') : (pagesAll[k] || [])[1] }));
-const secondaryNav = (ev.navLinks || []).map((n) => ({ href: n.url, label: n.label, kind: n.kind || '' }));
-const sponsorCta = (ev.navLinks || []).find((n) => n.kind === 'sponsor') || null;
+const secondaryNav = (ev.navLinks || []).map((n) => ({ href: navHref(n), label: n.label, kind: n.kind || '' }));
+const sponsorCta = (() => { const n = (ev.navLinks || []).find((x) => x.kind === 'sponsor'); return n ? { label: n.label, url: navHref(n) } : null; })();
 const eventForIcs = { ...ev, url: ev.url };
 const hasRegisterPage = (ev.format === 'site' && regState !== 'external') || placement === 'page';
 const registerHref = (pageId) => (regState === 'external' && placement !== 'page' ? reg.externalUrl

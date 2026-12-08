@@ -245,7 +245,7 @@ t('conclave example: partner strip, form in hero with B2B fields and labels, opt
   expect(/name="partner_consent" type="checkbox">/.test(hero) && !/name="partner_consent"[^>]*required/.test(hero), 'partner consent optional');
   expect(hero.includes('5th Edition') && hero.includes('#FinTechConclave') && hero.includes('followed by networking dinner'), 'hero extras');
   expect(order(h, 'data-countdown', 'You&#39;re invited') && order(h, 'You&#39;re invited', 'class="section takeaways') && order(h, 'takeaways', 'class="section audience') && order(h, 'audience', 'class="speakers'), 'section order');
-  expect(h.includes('Be a sponsor') && h.includes('href="https://example.com/sponsor" rel="noopener"'), 'nav links');
+  expect(h.includes('Be a sponsor') && h.includes('href="https://example.com/speak" rel="noopener"'), 'nav links');
   expect(h.includes('Join us in Mumbai') && h.includes('Reserve your seat'), 'closing');
   expect(h.includes('aria-label="LinkedIn"') && read(out, 'assets/icons/sprite.svg').includes('id="brand-linkedin"'), 'social');
 });
@@ -368,6 +368,19 @@ t('default form is the minimum set: names, work email, contact number, company, 
 t('multi-track agenda is a Crowdella feature: tracks ignored with a note', () => {
   const r = build(conclave((e) => ({ ...e, agenda: e.agenda.map((a, i) => ({ ...a, track: i % 2 ? 'B' : 'A' })) })), join(tmp, 'ab-7'));
   expect(r.status === 0 && /multiTrack: Multi-track agendas/.test(r.stdout), r.stdout + r.stderr);
+});
+
+t('Be a sponsor / Apply to speak can be an email address instead of a web page', () => {
+  const out = join(tmp, 'nl-1'); okBuild(build(conclave(), out)); const h = read(out, 'index.html'), sp = read(out, 'sponsors.html');
+  const mail = 'mailto:sponsors@example.com?subject=Be%20a%20sponsor%3A%20FinTech%20Leaders%20Conclave%202027';
+  expect(h.includes(`href="${mail}"`) && sp.includes(`href="${mail}"`) && h.includes('href="https://example.com/speak"'), 'mailto');
+  const r = build(conclave((e) => ({ ...e, navLinks: [{ label: 'Be a sponsor', email: 'not-an-email' }] })), join(tmp, 'nl-2')); expect(r.status === 1 && /navLinks/.test(r.stderr), r.stderr);
+});
+t('FAQ and a multi-day agenda work on the sponsored-event recipe', () => {
+  const out = join(tmp, 'nl-3'); okBuild(build(conclave((e) => ({ ...e, end: '2027-02-19T22:00:00+05:30', faq: [{ q: 'Is parking available?', a: 'Yes, valet parking at the hotel.' }],
+    agenda: [...e.agenda, { start: '2027-02-19T10:00:00+05:30', end: '2027-02-19T11:00:00+05:30', type: 'workshop', title: 'Hands-on: AI governance' }] })), out));
+  const a = read(out, 'agenda.html'); expect(a.includes('Day 1') && a.includes('Day 2') && a.includes('Hands-on: AI governance'), 'days');
+  expect(read(out, 'venue.html').includes('Is parking available?') && read(out, 'contact.html').includes('Is parking available?'), 'faq');
 });
 
 // ---------- other guards ----------

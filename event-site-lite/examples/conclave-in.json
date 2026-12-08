@@ -48,7 +48,7 @@
   "navLinks": [
     {
       "label": "Be a sponsor",
-      "url": "https://example.com/sponsor",
+      "email": "sponsors@example.com",
       "kind": "sponsor"
     },
     {

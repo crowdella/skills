@@ -576,8 +576,7 @@
       "items": {
         "type": "object",
         "required": [
-          "label",
-          "url"
+          "label"
         ],
         "properties": {
           "label": {
@@ -594,6 +593,10 @@
               "other"
             ],
             "description": "\"sponsor\" also puts the link on the sponsors section."
+          },
+          "email": {
+            "type": "string",
+            "description": "Use instead of url to open an email to this address (subject: label and event name)."
           }
         }
       },
