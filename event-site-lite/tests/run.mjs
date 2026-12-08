@@ -28,7 +28,7 @@ const utc = (iso) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\
 // ---------- shipped examples ----------
 t('English example builds (Sheets chosen, no endpoint yet → preview with registration inactive)', () => {
   const out = join(tmp, 'ex-en'); const r = build(join(SKILL, 'examples', 'summit-en.json'), out); okBuild(r);
-  for (const f of ['index.html', 'about.html', 'agenda.html', 'speakers.html', 'venue.html', 'contact.html', 'thank-you.html', 'event.ics', 'assets/css/site.css', 'assets/icons/sprite.svg', 'THIRD_PARTY_NOTICES.md'])
+  for (const f of ['index.html', 'agenda.html', 'speakers.html', 'venue.html', 'thank-you.html', 'event.ics', 'assets/css/site.css', 'assets/icons/sprite.svg', 'THIRD_PARTY_NOTICES.md'])
     expect(existsSync(join(out, f)), `missing ${f}`);
   const home = read(out, 'index.html');
   expect(home.includes('data-registration-inactive') && home.includes('noindex') && home.includes('preview-banner'), 'inactive preview markers missing');
@@ -223,7 +223,7 @@ t('poster hero: full-bleed duotone photo, title, date, time, venue and CTA; phot
   expect(/Photo: <a href="https:\/\/unsplash\.com\/photos\/[^"]+" rel="noopener">Headway on Unsplash<\/a>/.test(h), 'credit');
 });
 t('countdown band is the second section on the home page, with its script; not on inner pages', () => {
-  const out = join(tmp, 'po-2'); okBuild(build(summit(withSheets), out)); const h = read(out, 'index.html'), a = read(out, 'about.html');
+  const out = join(tmp, 'po-2'); okBuild(build(summit(withSheets), out)); const h = read(out, 'index.html'), a = read(out, 'agenda.html');
   expect(order(h, 'hero--poster', 'data-countdown') && order(h, 'data-countdown', 'class="about') && h.includes('assets/js/countdown.js') && existsSync(join(out, 'assets/js/countdown.js')) && !a.includes('data-countdown') && h.includes('data-countdown-fallback'), 'countdown');
 });
 t('theme hooks: custom duotone colours and treatment are applied; bad values refused', () => {
@@ -237,7 +237,7 @@ t('theme hooks: custom duotone colours and treatment are applied; bad values ref
 const conclave = (patch = (e) => e) => write(patch(example('conclave-in.json')));
 t('conclave example: partner strip, form in hero with B2B fields and labels, optional partner consent, sections in order', () => {
   const out = join(tmp, 'cv-1'); okBuild(build(conclave((e) => ({ ...e, registration: { ...e.registration, endpoint: SHEETS_URL } })), out)); const h = read(out, 'index.html');
-  expect(h.includes('class="partners-strip"') && h.includes('Platinum partner') && h.includes('Cloudline'), 'partners');
+  expect(h.includes('class="topbar"') && h.includes('In association with') && h.includes('Cloudline'), 'co-branding');
   const hero = h.slice(h.indexOf('class="hero hero--poster'), h.indexOf('</section>', h.indexOf('hero--poster')));
   for (const f of ['phone', 'company', 'job_title', 'department', 'city', 'pin_code']) expect(hero.includes(`name="${f}"`), 'field ' + f);
   expect(hero.includes('>Mobile number') && hero.includes('>Designation') && /name="department"(?![^>]*required)/.test(hero) && /name="city"[^>]*required/.test(hero), 'labels/required');
@@ -258,8 +258,8 @@ t('registration closed: message instead of the form, no form script, no thank-yo
   expect(h.includes('data-registration-closed') && h.includes('See you at the next edition') && !h.includes('register-form') && !h.includes('register.js') && !existsSync(join(out, 'thank-you.html')), 'closed');
 });
 t('premium items are skipped with an "available with Crowdella" note, build still succeeds', () => {
-  const r = build(conclave((e) => ({ ...e, sponsors: [{ name: 'X' }], stats: [{ value: '80+' }] })), join(tmp, 'cv-4'));
-  expect(r.status === 0 && /available with Crowdella/.test(r.stdout) && /sponsors: Sponsor tiers/.test(r.stdout) && /stats:/.test(r.stdout), r.stdout + r.stderr);
+  const r = build(conclave((e) => ({ ...e, stats: [{ value: '80+' }], awards: [{ name: 'Best CIO' }] })), join(tmp, 'cv-4'));
+  expect(r.status === 0 && /available with Crowdella/.test(r.stdout) && /awards: Awards/.test(r.stdout) && /stats:/.test(r.stdout), r.stdout + r.stderr);
   expect(!read(join(tmp, 'cv-4'), 'index.html').includes('80+'), 'stats rendered');
 });
 t('free-kit limits and bad values are refused with the fix', () => {
@@ -277,6 +277,45 @@ t('preview banner links to the Crowdella account (organiser only); published bui
 t('Sheets build prints the CONFIG.REQUIRED line to paste into Code.gs', () => {
   const r = build(conclave((e) => ({ ...e, registration: { ...e.registration, endpoint: SHEETS_URL } })), join(tmp, 'cv-11'));
   expect(/CONFIG\.REQUIRED in Code\.gs to \["first_name","last_name","email","phone","company","job_title","city"\]/.test(r.stdout), r.stdout);
+});
+
+// ---------- recipes, structured menu, keynote, sponsors ----------
+t('recipe sets defaults: media-sponsored-event → site with Sponsors page; brand-webinar → one page, form in hero', () => {
+  const out = join(tmp, 'rc-1'); okBuild(build(conclave((e) => { const x = { ...e }; delete x.format; x.registration = { ...e.registration }; delete x.registration.placement; return x; }), out));
+  expect(existsSync(join(out, 'sponsors.html')) && existsSync(join(out, 'register.html')), 'site + register page by default');
+  const out2 = join(tmp, 'rc-2'); okBuild(build(write({ ...example('webinar-media-en.json'), recipe: 'brand-webinar' }), out2));
+  const h = read(out2, 'index.html'); expect(!existsSync(join(out2, 'agenda.html')) && /hero--with-form/.test(h), 'landing + form in hero');
+  const r = build(conclave((e) => ({ ...e, recipe: 'gala' })), join(tmp, 'rc-3')); expect(r.status === 1 && /recipe "gala"/.test(r.stderr), r.stderr);
+});
+t('menu: primary Home · Agenda · Speakers · Sponsors · Venue in that order, Register button, secondary links in the top bar and the mobile menu', () => {
+  const out = join(tmp, 'rc-4'); okBuild(build(conclave(), out)); const h = read(out, 'index.html');
+  const nav = h.slice(h.indexOf('class="mainnav"'), h.indexOf('</nav>', h.indexOf('class="mainnav"')));
+  const labels = [...nav.matchAll(/>([^<>]+)<\/a>/g)].map((m) => m[1]);
+  expect(JSON.stringify(labels) === JSON.stringify(['Home', 'Agenda', 'Speakers', 'Sponsors', 'Venue']), labels.join(','));
+  expect(/class="btn btn--cta btn--sm mainbar__cta"/.test(h) && /topbar__links[\s\S]*Be a sponsor[\s\S]*Apply to speak/.test(h) && /mobilenav__secondary[\s\S]*Apply to speak/.test(h), 'cta/secondary');
+});
+t('menu items appear only when content exists; one-page sites link to sections', () => {
+  const out = join(tmp, 'rc-5'); okBuild(build(write(example('webinar-media-en.json')), out)); const h = read(out, 'index.html');
+  const nav = h.slice(h.indexOf('class="mainnav"'), h.indexOf('</nav>', h.indexOf('class="mainnav"')));
+  expect(nav.includes('href="#about"') && nav.includes('href="#speakers"') && !nav.includes('Sponsors') && !nav.includes('Venue') && !nav.includes('Agenda'), nav);
+});
+t('keynote speaker gets the spotlight with their keynote session; grid shows the others', () => {
+  const out = join(tmp, 'rc-6'); okBuild(build(conclave(), out)); const h = read(out, 'index.html');
+  const k = h.slice(h.indexOf('class="section keynote"'), h.indexOf('</section>', h.indexOf('class="section keynote"')));
+  const g = h.slice(h.indexOf('id="speakers"'), h.indexOf('</section>', h.indexOf('id="speakers"')));
+  expect(k.includes('Ananya Rao') && k.includes('From pilots to production') && !g.includes('Ananya Rao') && g.includes('Vikram Sethi'), 'keynote');
+  const sp = read(out, 'speakers.html'); expect(sp.includes('class="section keynote"') && (sp.match(/Ananya Rao/g) || []).length === 1, 'speakers page');
+});
+t('sponsors: tier rows on home and sponsors page, "Be a sponsor" button; over 8 logos refused with the upgrade note', () => {
+  const out = join(tmp, 'rc-7'); okBuild(build(conclave(), out)); const s1 = read(out, 'sponsors.html');
+  expect(s1.includes('Platinum partner') && s1.includes('sponsor-tier--lg') && s1.includes('Paysphere') && /Be a sponsor[\s\S]{0,80}arrow-right/.test(s1), 'sponsors');
+  const r = build(conclave((e) => ({ ...e, sponsors: Array.from({ length: 9 }, (_, i) => ({ name: `S${i}` })) })), join(tmp, 'rc-8'));
+  expect(r.status === 1 && /up to 8 logos/.test(r.stderr) && /Crowdella/.test(r.stderr), r.stderr);
+});
+t('About and Contact pages are optional (pages: ["about", "contact"])', () => {
+  const out = join(tmp, 'rc-9'); okBuild(build(summit((e) => ({ ...withSheets(e), pages: ['about', 'contact'] })), out));
+  expect(existsSync(join(out, 'about.html')) && existsSync(join(out, 'contact.html')), 'pages');
+  const r = build(summit((e) => ({ ...withSheets(e), pages: ['blog'] })), join(tmp, 'rc-10')); expect(r.status === 1 && /pages: "blog"/.test(r.stderr), r.stderr);
 });
 
 // ---------- other guards ----------

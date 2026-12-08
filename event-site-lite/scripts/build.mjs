@@ -37,6 +37,10 @@ const OUT = resolve(argv.includes('--out') ? argv[argv.indexOf('--out') + 1] : '
 const BASE = dirname(resolve(file));
 let ev;
 try { ev = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { die(`Cannot read ${file}: ${e.message}`); }
+// A recipe sets defaults for the kind of event; anything in event.json wins.
+const recipe = ev.recipe ? config.recipes[ev.recipe] : null;
+if (ev.recipe && !recipe) die(`recipe "${ev.recipe}" is not one of: ${Object.keys(config.recipes).join(', ')}`);
+if (recipe) { ev.format ??= recipe.format; ev.registration = { placement: recipe.placement, ...(ev.registration || {}) }; }
 const reg = ev.registration || {};
 
 // ---------- dates: explicit zone, offset-bearing timestamps, offsets must match the zone ----------
@@ -123,6 +127,15 @@ for (const p of ev.partners || []) need(p.role && p.name && (!p.url || /^https:\
 for (const n of ev.navLinks || []) need(n.label && /^https:\/\//.test(n.url || ''), 'each navLinks item needs "label" and an https "url" (e.g. your sponsorship form)');
 const SOCIAL = { linkedin: 'LinkedIn', x: 'X', facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube' };
 for (const [k, v] of Object.entries(ev.organiser?.social || {})) need(SOCIAL[k] && /^https:\/\//.test(v), `organiser.social.${k}: use linkedin, x, facebook, instagram or youtube with an https URL`);
+const sponsorGroups = (() => {
+  const raw = ev.sponsors || []; if (!Array.isArray(raw)) { errors.push('sponsors must be a list'); return []; }
+  const groups = raw.length && raw[0].items ? raw : [{ tier: '', items: raw }];
+  return groups.map((g, i) => ({ tier: g.tier || '', size: i === 0 ? 'lg' : 'md', items: g.items || [] }));
+})();
+const sponsorCount = sponsorGroups.reduce((n, g) => n + g.items.length, 0);
+need(sponsorCount <= L.sponsorLogos, `sponsors: up to ${L.sponsorLogos} logos in the free kit (you have ${sponsorCount}); unlimited logos and sponsor profiles come with Crowdella`);
+for (const g of sponsorGroups) for (const x of g.items) need(x.name && (!x.url || /^https:\/\//.test(x.url)), 'each sponsor needs "name" (logo optional); "url" must be https');
+for (const p of ev.pages || []) need(config.formats.site.includes(p), `pages: "${p}" is not a page in the free kit (${config.formats.site.join(', ')})`);
 const upgrades = Object.keys(config.upgradeKeys).filter((k) => ev[k] !== undefined);
 const placement = reg.placement || 'bottom';
 need(['hero', 'after-hero', 'bottom', 'page'].includes(placement), 'registration.placement must be "hero" (form inside the hero), "after-hero", "bottom" (default) or "page" (its own register.html)');
@@ -271,6 +284,7 @@ const FIELD = { first_name: ['form.first_name', 'text', 'given-name'], last_name
   company: ['form.company', 'text', 'organization'], job_title: ['form.job_title', 'text', 'organization-title'], phone: ['form.phone', 'tel', 'tel'], country: ['form.country', 'text', 'country-name'],
   department: ['form.department', 'text', 'off'], city: ['form.city', 'text', 'address-level2'], address: ['form.address', 'text', 'street-address'], pin_code: ['form.pin_code', 'text', 'postal-code'] };
 const partners = (ev.partners || []).map((p) => ({ ...p, logo: copyImg(p.logo) }));
+for (const g of sponsorGroups) g.items = g.items.map((x) => ({ ...x, logo: copyImg(x.logo) }));
 const eventLogo = copyImg(ev.logo);
 const required = new Set([...config.registrationFields.alwaysRequired, ...(reg.required || [])]);
 const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -309,20 +323,32 @@ const thankYou = (reg.thankYouMessage || '').trim();
 const thanks = thankYou ? { paragraphs: thankYou.split(/\n\s*\n|\n/).map((p) => p.trim()).filter(Boolean), placeholder: '' }
   : preview ? { paragraphs: [], placeholder: t('thanks.placeholder') } : { paragraphs: [t('thanks.fallback')], placeholder: '' };
 
-const pagesAll = { home: ['index.html', t('nav.home')], about: ['about.html', t('nav.about')], agenda: ['agenda.html', t('nav.agenda')], speakers: ['speakers.html', t('nav.speakers')], venue: ['venue.html', t('nav.venue')], contact: ['contact.html', t('nav.contact')] };
-const pageIds = config.formats[ev.format].filter((p) => !(p === 'speakers' && !speakers.length) && !(p === 'agenda' && !days.length));
+const pagesAll = { home: ['index.html', t('nav.home')], about: ['about.html', t('nav.about')], agenda: ['agenda.html', t('nav.agenda')], speakers: ['speakers.html', t('nav.speakers')], sponsors: ['sponsors.html', t('nav.sponsors')], venue: ['venue.html', t('nav.venue')], contact: ['contact.html', t('nav.contact')] };
+const has = { agenda: days.length > 0, speakers: speakers.length > 0, sponsors: sponsorCount > 0, venue: ev.type !== 'webinar' };
+// Keynote / star speakers: their own spotlight; the grid on the home page shows everyone else.
+const keynotes = speakers.filter((x) => x.keynote).map((x) => ({ ...x, session: (ev.agenda || []).find((a) => a.type === 'keynote' && (a.speakers || []).includes(x.name))?.title || '' }));
+const others = speakers.filter((x) => !x.keynote);
+const pageIds = ev.format === 'landing' ? ['home'] : config.formats.site.filter((p) => (ev.pages ? ['home', ...ev.pages].includes(p) : config.defaultPages.includes(p)) && has[p] !== false);
+// Menu: primary = pages (site) or sections on the page (landing); secondary = organiser's own links; Register is the button.
+const landingAnchors = [['about', 'about'], ['agenda', has.agenda && 'agenda'], ['speakers', others.length ? 'speakers' : keynotes.length ? 'keynote' : false], ['sponsors', has.sponsors && 'sponsors'], ['venue', has.venue && 'venue']];
+const primaryNav = (pageId) => ev.format === 'site'
+  ? pageIds.map((p) => ({ href: pagesAll[p][0], label: pagesAll[p][1], current: p === pageId }))
+  : landingAnchors.filter(([, id]) => id).map(([k, id]) => ({ href: `#${id}`, label: (pagesAll[k] || [])[1] }));
+const secondaryNav = (ev.navLinks || []).map((n) => ({ href: n.url, label: n.label, kind: n.kind || '' }));
+const sponsorCta = (ev.navLinks || []).find((n) => n.kind === 'sponsor') || null;
 const eventForIcs = { ...ev, url: ev.url };
 const registerHref = (pageId) => (regState === 'external' && placement !== 'page' ? reg.externalUrl : placement === 'page' ? 'register.html' : pageId === 'home' ? '#register' : 'index.html#register');
 const view = (pageId) => ({
   lang: htmlLang, dir: T._meta.dir, year: new Date().getFullYear(), preview,
   page: { id: pageId, title: pageId === 'home' ? `${ev.name} | ${typeLabel}` : `${pageId === 'thanks' ? t('thanks.title') : pageId === 'register' ? t('form.title') : pagesAll[pageId][1]} · ${ev.name}`, description: (ev.summary || ev.tagline || ev.name).slice(0, 155), hasForm: regState === 'sheets' && (placement === 'page' ? pageId === 'register' : pageId === 'home'), isHome: pageId === 'home' },
-  site: { multiPage: ev.format === 'site', hasNav: ev.format === 'site' || !!ev.navLinks?.length, pages: [...(ev.format === 'site' ? pageIds.map((p) => ({ href: pagesAll[p][0], label: pagesAll[p][1], current: p === pageId })) : []), ...(ev.navLinks || []).map((n) => ({ href: n.url, label: n.label, external: true }))] },
+  site: { multiPage: ev.format === 'site', hasNav: true, primary: primaryNav(pageId), secondary: secondaryNav, pages: [...primaryNav(pageId), ...secondaryNav.map((n) => ({ ...n, external: true }))] },
+  keynotes, sponsorGroups, sponsorCta,
   brand: { logo, name: ev.organiser.name },
-  event: { ...ev, logoSrc: eventLogo, tags: [ev.edition, ev.hashtag].filter(Boolean), start: ev.start, timezone: tz, dateText, timeText, placeText, typeLabel, isOnline, free: ev.free !== false, localTemplate: t('agenda.your_time') },
+  event: { ...ev, shortName: ev.shortName || ev.name, longTitle: [...ev.name].length > 42, logoSrc: eventLogo, tags: [ev.edition, ev.hashtag].filter(Boolean), start: ev.start, timezone: tz, dateText, timeText, placeText, typeLabel, isOnline, free: ev.free !== false, localTemplate: t('agenda.your_time') },
   about: (() => { const ps = ev.about?.length ? ev.about : [ev.summary].filter(Boolean); return { title: ev.aboutTitle || t('about.title'), lead: ps[0] || '', rest: ps.slice(1), facts: ev.about_facts || [] }; })(),
   ticket, heroSpeakers,
   agenda: { days, multiDay: days.length > 1, timesIn: t('agenda.times_in', { timezone: tzLong }) },
-  speakers, showBio: pageId !== 'home' || ev.format === 'landing',
+  speakers: others, showBio: pageId !== 'home' || ev.format === 'landing',
   venue: { ...(ev.venue || {}), addressLine: [ev.venue?.address, ev.venue?.city, ev.venue?.country].filter(Boolean).join(', '),
     mapUrl: ev.venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([ev.venue.name, ev.venue.address, ev.venue.city, ev.venue.country].filter(Boolean).join(', '))}` : '',
     onlineText: ev.online ? t('venue.online_only', { platform: ev.online.platform }) : '' },
@@ -351,13 +377,17 @@ const render = createRenderer({ partials, strings: T, iconHref: 'assets/icons/sp
 const d = { header: `header-${ev.design?.header || 'bar'}`, hero: `hero-${heroVariant}`, agenda: `agenda-${ev.design?.agenda || 'timeline'}`, speakers: `speakers-${ev.design?.speakers || 'grid'}`,
   card: `reg-card-${regState}` };
 const regSection = 'register-section';
-const after = placement === 'after-hero' ? [regSection] : [];
-const bottom = placement === 'bottom' ? [regSection] : [];
-const extra = [...((ev.takeaways?.items ?? ev.takeaways)?.length ? ['takeaways'] : []), ...((ev.themes?.items ?? ev.themes)?.length ? ['themes'] : []), ...((ev.audience?.roles ?? ev.audience)?.length ? ['audience'] : [])];
-const SECTIONS = ev.format === 'landing'
-  ? { home: [d.hero, 'countdown', ...after, 'about', ...extra, ...(speakers.length ? [d.speakers] : []), ...(days.length ? [d.agenda] : []), 'venue', 'faq', ...(bottom.length ? bottom : ev.closing ? ['cta-band'] : [])] }
-  : { home: [d.hero, 'countdown', ...after, 'about', ...extra, ...(speakers.length ? [d.speakers] : []), ...(bottom.length ? bottom : ['cta-band'])], about: ['about', 'cta-band'], agenda: [d.agenda, 'cta-band'],
-      speakers: [d.speakers, 'cta-band'], venue: ['venue', 'cta-band'], contact: ['contact', 'faq', 'cta-band'] };
+// Home sections follow the recipe (or the default order); a section only appears when it has content.
+const present = { hero: true, countdown: true, about: true, keynote: keynotes.length > 0, themes: !!(ev.themes?.items ?? ev.themes)?.length, takeaways: !!(ev.takeaways?.items ?? ev.takeaways)?.length,
+  speakers: others.length > 0, sponsors: has.sponsors, agenda: has.agenda, audience: !!(ev.audience?.roles ?? ev.audience)?.length, venue: true, faq: !!ev.faq?.length };
+const onPages = ev.format === 'site' ? new Set(['agenda', 'venue', 'faq']) : new Set(); // these get their own page on a site
+const COMPONENT = { hero: d.hero, speakers: d.speakers, agenda: d.agenda };
+const homeOrder = (recipe?.home || config.defaultHome).filter((k) => present[k] && !onPages.has(k)).map((k) => COMPONENT[k] || k);
+if (placement === 'after-hero') homeOrder.splice(homeOrder.indexOf('countdown') + 1, 0, regSection);
+if (placement === 'bottom') homeOrder.push(regSection); else if (ev.format === 'site' || ev.closing) homeOrder.push('cta-band');
+const SECTIONS = { home: homeOrder };
+if (ev.format === 'site') Object.assign(SECTIONS, { about: ['about', 'cta-band'], agenda: [d.agenda, 'cta-band'], speakers: [...(keynotes.length ? ['keynote'] : []), ...(others.length ? [d.speakers] : []), 'cta-band'],
+  sponsors: ['sponsors', 'cta-band'], venue: ['venue', 'faq', 'cta-band'], contact: ['contact', 'faq', 'cta-band'] });
 if (placement === 'page') SECTIONS.register = ['register-page'];
 if (!['external', 'closed'].includes(regState)) SECTIONS.thanks = ['thanks']; // external providers show their own confirmation
 

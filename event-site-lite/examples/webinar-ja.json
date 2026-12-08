@@ -96,5 +96,6 @@
     "externalUrl": "https://events.mednova.example/zoom-register",
     "externalProvider": "Zoom",
     "privacyUrl": "https://mednova.example/privacy"
-  }
+  },
+  "recipe": "brand-webinar"
 }

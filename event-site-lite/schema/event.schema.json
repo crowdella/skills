@@ -338,6 +338,10 @@
           },
           "photoAlt": {
             "type": "string"
+          },
+          "keynote": {
+            "type": "boolean",
+            "description": "Show in the keynote spotlight (with their keynote session from the agenda)."
           }
         }
       }
@@ -567,6 +571,14 @@
           "url": {
             "type": "string",
             "pattern": "^https://"
+          },
+          "kind": {
+            "enum": [
+              "sponsor",
+              "speak",
+              "other"
+            ],
+            "description": "\"sponsor\" also puts the link on the sponsors section."
           }
         }
       },
@@ -676,6 +688,41 @@
         }
       },
       "description": "Closing band, e.g. {\"title\": \"Join us in Mumbai\", \"cta\": \"Reserve your seat\"}."
+    },
+    "recipe": {
+      "enum": [
+        "brand-event",
+        "brand-partner-event",
+        "brand-webinar",
+        "media-brand-event",
+        "media-sponsored-event",
+        "media-webinar"
+      ],
+      "description": "Kind of event; sets defaults for format, registration placement, section order and menu. Anything set explicitly wins. brand-event, brand-partner-event, brand-webinar, media-brand-event, media-sponsored-event, media-webinar."
+    },
+    "shortName": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "Short name for the menu bar (keep under ~24 characters)."
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "home",
+          "about",
+          "agenda",
+          "speakers",
+          "sponsors",
+          "venue",
+          "contact"
+        ]
+      },
+      "description": "Site pages to include. Default: home, agenda, speakers, sponsors, venue (each only when it has content). Add \"about\" or \"contact\" for those pages."
+    },
+    "sponsors": {
+      "description": "Up to 8 logos in the free kit. Either a flat list of {name, logo, url} or tiers: [{tier: \"Platinum partner\", items: [...]}]. The first tier shows larger.",
+      "type": "array"
     }
   }
 }

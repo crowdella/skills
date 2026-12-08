@@ -1,0 +1,122 @@
+{
+  "id": "agent-control-webinar-2027",
+  "recipe": "media-webinar",
+  "name": "Cut AI Tool Sprawl with a Unified Agent Control Plane",
+  "tagline": "A 45-minute live session on governing AI agents across the enterprise.",
+  "summary": "A live webinar for CIOs, CISOs and AI leaders on bringing visibility, governance and security to AI agents.",
+  "aboutTitle": "You're invited",
+  "about": [
+    "AI initiatives are accelerating, and so is tool sprawl: gaps in visibility, governance and security across teams.",
+    "In this session, see how a control plane approach brings AI agents under one view, reduces operational risk and makes outcomes more reliable."
+  ],
+  "type": "webinar",
+  "lang": "en",
+  "start": "2027-01-21T15:00:00+05:30",
+  "end": "2027-01-21T15:45:00+05:30",
+  "timezone": "Asia/Kolkata",
+  "url": "https://events.example.com/agent-control-webinar",
+  "online": {
+    "platform": "Zoom"
+  },
+  "organiser": {
+    "name": "Meridian Business Media",
+    "email": "webinars@example.com",
+    "website": "https://example.com",
+    "about": "Meridian Business Media publishes technology and business titles and runs conferences for enterprise leaders across India.",
+    "social": {
+      "linkedin": "https://www.linkedin.com/company/example",
+      "x": "https://x.com/example"
+    }
+  },
+  "partners": [
+    {
+      "role": "Organised by",
+      "name": "Meridian Business Media"
+    },
+    {
+      "role": "In association with",
+      "name": "Cloudline"
+    }
+  ],
+  "brand": {
+    "primary": "#4B2BB5",
+    "accent": "#2BD4C4",
+    "ink": "#15131F",
+    "surface": "#FAF9FC",
+    "pairing": "min-crowdella"
+  },
+  "design": {
+    "hero": "poster"
+  },
+  "takeaways": [
+    {
+      "title": "Cut through tool sprawl",
+      "text": "See where fragmented AI tools add hidden cost and risk."
+    },
+    {
+      "title": "Close governance gaps",
+      "text": "Bring visibility, control and audit to AI agents."
+    },
+    {
+      "title": "Scale with confidence",
+      "text": "Move from experiments to trusted execution."
+    }
+  ],
+  "audience": [
+    "CIO",
+    "CISO",
+    "CTO",
+    "Chief AI Officer",
+    "Chief Data Officer",
+    "Chief Risk Officer",
+    "VP Engineering",
+    "Head of IT"
+  ],
+  "speakers": [
+    {
+      "name": "Priya Nair",
+      "title": "Client Engagement Leader",
+      "company": "Cloudline",
+      "keynote": true,
+      "bio": "Helps enterprises put AI agents into production with the right guardrails."
+    },
+    {
+      "name": "Dr. Sameer Joshi",
+      "title": "CIO",
+      "company": "Apex Manufacturing"
+    },
+    {
+      "name": "Arvind Menon",
+      "title": "Solutions Lead",
+      "company": "Cloudline"
+    }
+  ],
+  "registration": {
+    "mode": "sheets",
+    "endpoint": "",
+    "privacyUrl": "https://example.com/privacy",
+    "fields": [
+      "first_name",
+      "last_name",
+      "email",
+      "phone",
+      "company",
+      "job_title",
+      "city"
+    ],
+    "required": [
+      "phone",
+      "company",
+      "job_title",
+      "city"
+    ],
+    "labels": {
+      "phone": "Mobile number",
+      "company": "Organisation",
+      "job_title": "Job title"
+    },
+    "partnerConsent": "This webinar is co-hosted by Meridian Business Media and Cloudline. Both may contact me about related products and events. I can unsubscribe at any time.",
+    "thankYouMessage": "You're registered. Your joining link will arrive by email from Zoom."
+  },
+  "shortName": "Agent Control Plane webinar"
+}

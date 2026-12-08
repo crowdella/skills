@@ -1,0 +1,11 @@
+<section class="section sponsors" id="sponsors" aria-labelledby="sponsors-title">
+  <div class="container">
+    <div class="section-head"><h2 id="sponsors-title">{{t "sponsors.title"}}</h2>{{#if sponsorCta}}<a class="btn btn--ghost" href="{{sponsorCta.url}}" rel="noopener">{{sponsorCta.label}} {{icon "arrow-right"}}</a>{{/if}}</div>
+    {{#each sponsorGroups}}<div class="sponsor-tier sponsor-tier--{{size}}">
+      {{#if tier}}<h3 class="sponsor-tier__name">{{tier}}</h3>{{/if}}
+      <ul class="sponsor-tier__logos" role="list">{{#each items}}
+        <li class="sponsor">{{#if url}}<a class="sponsor__mark" href="{{url}}" rel="noopener">{{else}}<span class="sponsor__mark">{{/if}}{{#if logo}}<img src="{{logo}}" alt="{{name}}" loading="lazy">{{else}}<span class="sponsor__name">{{name}}</span>{{/if}}{{#if url}}</a>{{else}}</span>{{/if}}</li>{{/each}}
+      </ul>
+    </div>{{/each}}
+  </div>
+</section>

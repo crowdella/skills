@@ -1,15 +1,25 @@
-<header class="site-header site-header--bar">
-  <div class="container site-header__inner">
-    <a class="brand" href="index.html">{{#if brand.logo}}<img src="{{brand.logo}}" alt="{{brand.name}}" height="36">{{else}}{{brand.name}}{{/if}}</a>
-    {{#if site.hasNav}}<nav class="site-nav site-nav--desktop" aria-label="{{t "nav.menu"}}">
-      <ul role="list">{{#each site.pages}}<li><a href="{{href}}"{{#if current}} aria-current="page"{{/if}}{{#if external}} rel="noopener"{{/if}}>{{label}}</a></li>{{/each}}</ul>
-    </nav>{{/if}}
-    <a class="btn btn--primary btn--sm site-header__cta" href="{{links.register}}">{{t "nav.register"}}</a>
-    {{#if site.hasNav}}<details class="nav-toggle">
-      <summary class="btn btn--ghost btn--icon" aria-label="{{t "nav.menu"}}">{{icon "menu"}}</summary>
-      <nav class="site-nav site-nav--mobile" aria-label="{{t "nav.menu"}}">
-        <ul role="list">{{#each site.pages}}<li><a href="{{href}}"{{#if current}} aria-current="page"{{/if}}{{#if external}} rel="noopener"{{/if}}>{{label}}</a></li>{{/each}}</ul>
-      </nav>
-    </details>{{/if}}
+<header class="site-header">
+  <div class="topbar">
+    <div class="container topbar__inner">
+      <ul class="topbar__brands" role="list">{{#if partners}}{{#each partners}}
+        <li class="cobrand"><span class="cobrand__role">{{role}}</span>{{#if url}}<a class="cobrand__mark" href="{{url}}" rel="noopener">{{else}}<span class="cobrand__mark">{{/if}}{{#if logo}}<img src="{{logo}}" alt="{{name}}" height="28">{{else}}<span class="cobrand__name">{{name}}</span>{{/if}}{{#if url}}</a>{{else}}</span>{{/if}}</li>{{/each}}{{else}}
+        <li class="cobrand"><a class="cobrand__mark" href="index.html">{{#if brand.logo}}<img src="{{brand.logo}}" alt="{{brand.name}}" height="28">{{else}}<span class="cobrand__name">{{brand.name}}</span>{{/if}}</a></li>{{/if}}
+      </ul>
+      {{#if site.secondary}}<ul class="topbar__links" role="list">{{#each site.secondary}}<li><a href="{{href}}" rel="noopener">{{label}}</a></li>{{/each}}</ul>{{/if}}
+    </div>
+  </div>
+  <div class="mainbar">
+    <div class="container mainbar__inner">
+      <a class="mainbar__brand" href="index.html">{{#if event.logoSrc}}<img src="{{event.logoSrc}}" alt="{{event.name}}" height="36">{{else}}{{event.shortName}}{{/if}}</a>
+      {{#if site.primary}}<nav class="mainnav" aria-label="{{t "nav.menu"}}"><ul role="list">{{#each site.primary}}<li><a href="{{href}}"{{#if current}} aria-current="page"{{/if}}>{{label}}</a></li>{{/each}}</ul></nav>{{/if}}
+      <a class="btn btn--cta btn--sm mainbar__cta" href="{{links.register}}">{{t "nav.register"}}</a>
+      <details class="nav-toggle">
+        <summary class="btn btn--icon mainbar__menu" aria-label="{{t "nav.menu"}}">{{icon "menu"}}</summary>
+        <nav class="mobilenav" aria-label="{{t "nav.menu"}}">
+          <ul role="list">{{#each site.primary}}<li><a href="{{href}}"{{#if current}} aria-current="page"{{/if}}>{{label}}</a></li>{{/each}}</ul>
+          {{#if site.secondary}}<ul class="mobilenav__secondary" role="list">{{#each site.secondary}}<li><a href="{{href}}" rel="noopener">{{label}}</a></li>{{/each}}</ul>{{/if}}
+        </nav>
+      </details>
+    </div>
   </div>
 </header>

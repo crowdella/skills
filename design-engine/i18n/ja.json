@@ -123,5 +123,8 @@
   "themes.title": "テーマ",
   "reg.closed": "このイベントの申し込みは締め切りました。",
   "footer.follow": "フォローする",
-  "preview.upgrade": "無料のCrowdellaアカウントでできること"
+  "preview.upgrade": "無料のCrowdellaアカウントでできること",
+  "nav.sponsors": "スポンサー",
+  "keynote.title": "基調講演",
+  "sponsors.become": "スポンサーになる"
 }

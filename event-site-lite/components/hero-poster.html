@@ -3,7 +3,7 @@
   <div class="container hero__poster">
     <div class="hero__copy">
       {{#if event.logoSrc}}<img class="hero__event-logo" src="{{event.logoSrc}}" alt="" height="96">{{/if}}
-      <h1 class="hero__title">{{event.name}}</h1>
+      <h1 class="hero__title{{#if event.longTitle}} hero__title--long{{/if}}">{{event.name}}</h1>
       {{#if event.tagline}}<p class="hero__lead">{{event.tagline}}</p>{{/if}}
       <dl class="hero__facts">
         <div><dt>{{t "ticket.date"}}</dt><dd><time datetime="{{event.start}}">{{event.dateText}}</time></dd></div>

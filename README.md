@@ -46,6 +46,18 @@ node scripts/build.mjs examples/webinar-ja.json --out ../sites/webinar-ja       
 ```
 Every event goes in its own output folder; make as many event projects as you like. The builder only writes to an empty folder, or to a folder it created for the same event, and replaces a build only after every check passes.
 
+## Six kinds of event
+Tell your assistant who is hosting. It picks a recipe, and the site's sections, menu and form placement follow:
+
+| Recipe | For | Typical page |
+|---|---|---|
+| `brand-event` | A brand's own event (e.g. a CIO forum) | Site: keynote, themes, speakers, agenda, venue, form at the bottom |
+| `brand-partner-event` | A brand's event with partner sponsors | Same, plus sponsors and "Be a sponsor" |
+| `brand-webinar` | A brand's webinar, demo or launch | One page, form in the hero, takeaways, presenters |
+| `media-brand-event` | A media house event for one brand | One page, co-branded top bar, form in the hero |
+| `media-sponsored-event` | A media house event with sponsors | Site with Sponsors page, own registration page, "Be a sponsor" / "Apply to speak" |
+| `media-webinar` | A media house webinar with a brand | One page, co-branded, form in the hero |
+
 ## Skills in the kit
 | Skill | What it does |
 |---|---|
@@ -62,7 +74,7 @@ Every event goes in its own output folder; make as many event projects as you li
 | Account | None | Crowdella sign-in | Crowdella sign-in |
 | Events | Unlimited local projects, one folder each | 1 live event site + 1 landing page at a time | By plan |
 | Designs | 1–2 per section | More components | Full library, premium designs and motion |
-| Sections | Partner strip (4 logos), why / who should attend, themes, speakers, agenda, venue, FAQ | Plus sponsor tiers, stats | Plus awards, testimonials, galleries, past editions, multi-city series |
+| Sections | Co-branded top bar (4 partners), keynote spotlight, sponsors (8 logos), why / who should attend, themes, speakers, agenda, venue, FAQ | Plus more sponsor logos, stats | Plus sponsor profiles, awards, testimonials, galleries, past editions, multi-city series |
 | Hosting | You upload to any host; that host's terms and limits apply | Hosted by Crowdella | Hosted on your own domain, edits go live from chat |
 | Registration | Your Google Sheet (Google's Apps Script quotas apply) or a link to your own registration page; B2B fields, partner-consent checkbox, closed state | Crowdella registration into Google Sheets | Stored in your chosen region and sent to Zoom, GoTo, Teams, Webex, Zoho and CRMs, with retries |
 | Calendar | .ics file and calendar links | Served .ics, calendar adds counted | Same, with stats in chat |

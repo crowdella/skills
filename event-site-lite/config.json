@@ -9,6 +9,7 @@
       "about",
       "agenda",
       "speakers",
+      "sponsors",
       "venue",
       "contact"
     ],
@@ -59,9 +60,9 @@
       "past-editions",
       "schema-markup",
       "share-cards",
-      "sponsors",
       "stats",
-      "testimonials"
+      "testimonials",
+      "sponsor-profiles"
     ]
   },
   "defaultPairing": "min-crowdella",
@@ -103,16 +104,146 @@
     "navLinks": 3,
     "takeaways": 8,
     "themes": 6,
-    "audienceRoles": 24
+    "audienceRoles": 24,
+    "sponsorLogos": 8
   },
   "upgradeKeys": {
-    "sponsors": "Sponsor tiers with logo grids",
     "stats": "Big-number stats",
     "awards": "Awards and nominations",
     "testimonials": "Testimonials",
     "pastEditions": "Past editions menu and archive",
     "onDemand": "On-demand recording behind registration",
     "integrations": "Zoom, Teams, HubSpot, Salesforce and other syncs",
-    "gallery": "Photo gallery"
-  }
+    "gallery": "Photo gallery",
+    "sponsorProfiles": "Sponsor profile pages and unlimited sponsor logos"
+  },
+  "defaultPages": [
+    "home",
+    "agenda",
+    "speakers",
+    "sponsors",
+    "venue"
+  ],
+  "recipes": {
+    "brand-event": {
+      "label": "A brand's own event",
+      "format": "site",
+      "placement": "bottom",
+      "home": [
+        "hero",
+        "countdown",
+        "about",
+        "keynote",
+        "themes",
+        "takeaways",
+        "speakers",
+        "audience",
+        "agenda",
+        "venue",
+        "faq"
+      ]
+    },
+    "brand-partner-event": {
+      "label": "A brand's event with partner sponsors",
+      "format": "site",
+      "placement": "bottom",
+      "home": [
+        "hero",
+        "countdown",
+        "about",
+        "keynote",
+        "themes",
+        "speakers",
+        "sponsors",
+        "takeaways",
+        "audience",
+        "agenda",
+        "venue",
+        "faq"
+      ]
+    },
+    "brand-webinar": {
+      "label": "A brand's own webinar, demo or launch",
+      "format": "landing",
+      "placement": "hero",
+      "home": [
+        "hero",
+        "countdown",
+        "about",
+        "takeaways",
+        "keynote",
+        "speakers",
+        "agenda",
+        "audience",
+        "faq"
+      ]
+    },
+    "media-brand-event": {
+      "label": "A media house event for one brand",
+      "format": "landing",
+      "placement": "hero",
+      "home": [
+        "hero",
+        "countdown",
+        "about",
+        "takeaways",
+        "themes",
+        "keynote",
+        "speakers",
+        "agenda",
+        "audience",
+        "venue",
+        "faq"
+      ]
+    },
+    "media-sponsored-event": {
+      "label": "A media house event with several sponsors",
+      "format": "site",
+      "placement": "page",
+      "home": [
+        "hero",
+        "countdown",
+        "about",
+        "themes",
+        "keynote",
+        "speakers",
+        "sponsors",
+        "takeaways",
+        "audience",
+        "agenda",
+        "venue",
+        "faq"
+      ]
+    },
+    "media-webinar": {
+      "label": "A media house webinar with a brand",
+      "format": "landing",
+      "placement": "hero",
+      "home": [
+        "hero",
+        "countdown",
+        "about",
+        "takeaways",
+        "keynote",
+        "speakers",
+        "agenda",
+        "audience",
+        "faq"
+      ]
+    }
+  },
+  "defaultHome": [
+    "hero",
+    "countdown",
+    "about",
+    "keynote",
+    "themes",
+    "takeaways",
+    "speakers",
+    "sponsors",
+    "agenda",
+    "audience",
+    "venue",
+    "faq"
+  ]
 }

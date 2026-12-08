@@ -47,7 +47,8 @@
       "name": "Dr Mei Lin Tan",
       "title": "Chief Medical Information Officer",
       "company": "Northbridge Hospital",
-      "bio": "Leads clinical AI adoption across five hospitals, with a focus on safety monitoring and clinician trust."
+      "bio": "Leads clinical AI adoption across five hospitals, with a focus on safety monitoring and clinician trust.",
+      "keynote": true
     },
     {
       "name": "Arjun Mehta",
@@ -163,5 +164,6 @@
       "name": "Headway on Unsplash",
       "url": "https://unsplash.com/photos/crowd-of-people-sitting-on-chairs-inside-room-F2KRf_QfCqw"
     }
-  }
+  },
+  "recipe": "brand-event"
 }

@@ -330,16 +330,6 @@ a:hover { text-decoration-thickness: 2px; }
 .hero__facts { max-width: min(100%, 72rem); }
 @media (min-width: 960px) { .countdown__side { justify-items: end; } }
 
-/* ---------- partner strip: organised by / in association with ---------- */
-.partners-strip { background: var(--color-bg-raised); border-bottom: var(--border); }
-.partners-strip__list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-lg); margin: 0 auto; padding-block: var(--space-xs); list-style: none; }
-.partner { display: flex; align-items: center; gap: var(--space-xs); max-width: none; }
-.partner + .partner { padding-inline-start: var(--space-lg); border-inline-start: var(--border); }
-.partner__role { font-size: var(--text-xs); font-weight: 600; color: var(--color-text-muted); white-space: nowrap; }
-.partner__mark { display: inline-flex; align-items: center; color: var(--color-text); text-decoration: none; }
-.partner__mark img { height: 36px; width: auto; max-width: 160px; object-fit: contain; }
-.partner__name { font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-weight: 700; font-size: var(--text-lg); letter-spacing: -0.01em; }
-@media (max-width: 640px) { .partner + .partner { padding-inline-start: 0; border-inline-start: 0; } }
 
 /* ---------- poster hero extras ---------- */
 .hero__event-logo { display: block; height: clamp(56px, 6vw, 96px); width: auto; max-width: min(100%, 420px); object-fit: contain; object-position: left center; }
@@ -409,9 +399,77 @@ a:hover { text-decoration-thickness: 2px; }
   .hero--with-form .hero__facts { grid-template-columns: 1fr; }
   .hero--with-form .hero__facts > div + div { padding-inline-start: 0; border-inline-start: 0; }
   .hero__facts > div:not(:last-child) dd { white-space: normal; }
-  .partners-strip__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-xs); }
-  .partner { flex-direction: column; align-items: flex-start; gap: 2px; }
-  .partner__name { font-size: var(--text-md, 1rem); }
-  .partner__mark img { height: 28px; }
 }
-.partners-strip__list { padding-inline: 0; }
+
+/* ---------- structured header: top bar (co-branding, secondary links) + pinned main bar (event, menu, Register) ---------- */
+.site-header:has(.topbar) { position: sticky; top: -2.75rem; z-index: 20; border-bottom: 0; background: transparent; }
+.topbar { height: 2.75rem; background: var(--color-bg-raised); border-bottom: var(--border); font-size: var(--text-sm); }
+.topbar__inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.topbar__brands { display: flex; align-items: center; gap: var(--space-md); min-width: 0; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+.cobrand { display: flex; align-items: center; gap: var(--space-2xs); max-width: none; flex: none; }
+.cobrand + .cobrand { padding-inline-start: var(--space-md); border-inline-start: var(--border); }
+.cobrand__role { font-size: var(--text-xs); font-weight: 600; color: var(--color-text-muted); }
+.cobrand__mark { display: inline-flex; align-items: center; color: var(--color-text); text-decoration: none; }
+.cobrand__mark img { height: 24px; width: auto; max-width: 140px; object-fit: contain; }
+.cobrand__name { font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-weight: 700; letter-spacing: -0.01em; }
+.topbar__links { display: flex; gap: var(--space-md); margin: 0; padding: 0; list-style: none; white-space: nowrap; flex: none; }
+.topbar__links a { color: var(--color-text); font-weight: 600; text-decoration: none; }
+.topbar__links a:hover { text-decoration: underline; }
+@media (max-width: 899px) { .topbar__links { display: none; } }
+.mainbar { --bar: color-mix(in oklab, var(--brand-primary) 30%, #0b0d10); background: var(--bar); color: #fff; border-bottom: 1px solid color-mix(in oklab, #fff 8%, transparent); }
+.mainbar__inner { position: relative; display: flex; align-items: center; gap: var(--space-sm); min-height: 4rem; }
+.mainbar__brand { margin-inline-end: auto; min-width: 0; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-weight: 700; font-size: var(--text-lg); letter-spacing: -0.01em; color: #fff; text-decoration: none; }
+.mainbar__brand img { height: 36px; width: auto; max-width: 200px; object-fit: contain; display: block; }
+.mainnav ul { display: flex; gap: var(--space-3xs); margin: 0; padding: 0; list-style: none; }
+.mainnav a { position: relative; display: block; padding: var(--space-2xs) var(--space-xs); color: color-mix(in oklab, #fff 78%, transparent); font-weight: 500; text-decoration: none; transition: color var(--dur-fast) var(--ease-out); }
+.mainnav a::after { content: ""; position: absolute; inset-inline: var(--space-xs); bottom: 0; height: 2px; background: var(--brand-accent); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-base) var(--ease-out); }
+.mainnav a:hover, .mainnav a[aria-current="page"] { color: #fff; }
+.mainnav a:hover::after, .mainnav a[aria-current="page"]::after { transform: scaleX(1); }
+.btn--cta { background: var(--brand-accent); color: var(--brand-accent-ink); }
+.btn--cta:hover { background: color-mix(in oklab, var(--brand-accent) 86%, white); }
+.mainbar__menu { color: #fff; background: transparent; border-color: color-mix(in oklab, #fff 30%, transparent); }
+.mobilenav { position: absolute; inset-inline: calc(var(--gutter) * -1); top: 100%; padding: var(--space-2xs) var(--gutter) var(--space-sm); background: var(--bar); border-top: 1px solid color-mix(in oklab, #fff 10%, transparent); box-shadow: 0 24px 40px -20px rgb(0 0 0 / .5); }
+.mobilenav ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.mobilenav a { display: block; padding: var(--space-xs) 0; color: #fff; font-weight: 600; text-decoration: none; border-bottom: 1px solid color-mix(in oklab, #fff 8%, transparent); }
+.mobilenav a[aria-current="page"] { color: var(--brand-accent); }
+.mobilenav__secondary a { font-weight: 500; color: color-mix(in oklab, #fff 75%, transparent); }
+@media (max-width: 899px) { .mainnav { display: none; } }
+@media (min-width: 900px) { .mainbar .nav-toggle { display: none; } }
+@media (max-width: 899px) { .mainbar .nav-toggle { display: block; } }
+main > :is(section, div) { scroll-margin-top: 4.5rem; }
+.hero--poster .hero__poster { min-height: min(64rem, calc(100svh - 6.75rem)); }
+
+/* ---------- keynote / star speaker spotlight ---------- */
+.keynote { background: color-mix(in oklab, var(--brand-primary) 6%, var(--color-bg)); }
+.keynote__label { margin: 0 0 var(--space-lg); font-size: var(--text-3xl); letter-spacing: -0.02em; }
+.keynote__list { display: grid; gap: var(--space-lg) var(--space-xl); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 1000px) { .keynote__list:has(> :nth-child(2)) { grid-template-columns: 1fr 1fr; } }
+.keynote__item { display: grid; gap: var(--space-md) var(--space-lg); align-items: center; max-width: none; }
+@media (min-width: 700px) { .keynote__item { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } .keynote__list:has(> :nth-child(2)) .keynote__item { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+.keynote__photo { aspect-ratio: 5 / 6; border-radius: calc(var(--radius-lg) * 1.5); overflow: hidden; background: var(--color-bg-sunken); box-shadow: 0 30px 60px -36px color-mix(in oklab, var(--brand-ink) 60%, transparent); }
+.keynote__photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out); }
+.keynote__item:hover .keynote__photo img { transform: scale(1.03); }
+.keynote__photo .avatar--tile { font-size: clamp(3rem, 2rem + 4vw, 6rem); }
+.keynote__name { margin: 0; font-size: clamp(2rem, 1.2rem + 3vw, 3.75rem); line-height: 1; letter-spacing: -0.03em; }
+.keynote__list:has(> :nth-child(2)) .keynote__name { font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.6rem); }
+.keynote__role { margin: var(--space-2xs) 0 0; font-size: var(--text-lg); color: var(--color-text-muted); }
+.keynote__session { margin: var(--space-sm) 0 0; font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-size: var(--text-xl); line-height: 1.25; color: var(--brand-primary); }
+.keynote__session::before { content: "“"; } .keynote__session::after { content: "”"; }
+.keynote__bio { margin: var(--space-sm) 0 0; color: var(--color-text-muted); max-width: 56ch; }
+:is(:lang(ja), :lang(ko), :lang(zh)) :is(.keynote__label, .keynote__name) { letter-spacing: 0; line-height: 1.2; }
+
+/* ---------- sponsors: tier rows ---------- */
+.sponsor-tier + .sponsor-tier { margin-top: var(--space-lg); }
+.sponsor-tier__name { margin: 0 0 var(--space-xs); font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted); }
+.sponsor-tier__logos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
+.sponsor-tier--lg .sponsor-tier__logos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.sponsor { max-width: none; }
+.sponsor__mark { display: grid; place-items: center; height: 7rem; padding: var(--space-sm); background: var(--color-bg-raised); border: var(--border); border-radius: var(--radius-lg); color: var(--color-text); text-decoration: none; transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.sponsor-tier--lg .sponsor__mark { height: 9rem; }
+a.sponsor__mark:hover { border-color: var(--brand-primary); transform: translateY(-2px); }
+.sponsor__mark img { max-height: 60%; max-width: 80%; object-fit: contain; }
+.sponsor__name { font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-weight: 700; font-size: var(--text-xl); letter-spacing: -0.01em; text-align: center; }
+.sponsor-tier--lg .sponsor__name { font-size: var(--text-2xl); }
+.hero--poster .hero__title--long { font-size: clamp(2.4rem, 1rem + 4vw, 5rem); max-width: 18ch; line-height: 1; }
+.hero--poster.hero--with-form .hero__title--long { font-size: clamp(2.2rem, 1rem + 3vw, 4rem); }
+@media (max-width: 600px) { .cobrand__role { display: none; } .topbar__brands { gap: var(--space-sm); } .cobrand + .cobrand { padding-inline-start: var(--space-sm); } .mainbar__brand { font-size: var(--text-md, 1rem); } }

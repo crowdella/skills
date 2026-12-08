@@ -9,7 +9,7 @@
     "FinTech Leaders Conclave brings CIOs, CISOs and digital heads together for an evening of candid keynotes and panels on what is working, what is not, and what to build next. Seats are limited to keep the conversations useful."
   ],
   "type": "in_person",
-  "format": "landing",
+  "format": "site",
   "lang": "en",
   "start": "2027-02-18T18:00:00+05:30",
   "end": "2027-02-18T22:00:00+05:30",
@@ -36,18 +36,34 @@
     }
   },
   "partners": [
-    { "role": "Organised by", "name": "Meridian Business Media" },
-    { "role": "Platinum partner", "name": "Cloudline" },
-    { "role": "Knowledge partner", "name": "Ledgerwise" }
+    {
+      "role": "Organised by",
+      "name": "Meridian Business Media"
+    },
+    {
+      "role": "In association with",
+      "name": "Cloudline"
+    }
   ],
   "navLinks": [
-    { "label": "Be a sponsor", "url": "https://example.com/sponsor" },
-    { "label": "Apply to speak", "url": "https://example.com/speak" }
+    {
+      "label": "Be a sponsor",
+      "url": "https://example.com/sponsor",
+      "kind": "sponsor"
+    },
+    {
+      "label": "Apply to speak",
+      "url": "https://example.com/speak",
+      "kind": "speak"
+    }
   ],
   "hero": {
     "image": "img/audience-stage-kevin-gonzalez.jpg",
     "focus": "50% 40%",
-    "credit": { "name": "Kevin Gonzalez on Unsplash", "url": "https://unsplash.com/photos/audience-watching-speaker-on-bright-screen--NXNaE9lu6w" }
+    "credit": {
+      "name": "Kevin Gonzalez on Unsplash",
+      "url": "https://unsplash.com/photos/audience-watching-speaker-on-bright-screen--NXNaE9lu6w"
+    }
   },
   "brand": {
     "primary": "#1F2F7A",
@@ -58,29 +74,189 @@
     "bodyFont": "Inter",
     "radius": "soft"
   },
-  "design": { "header": "bar", "hero": "poster", "agenda": "timeline", "speakers": "grid" },
+  "design": {
+    "header": "bar",
+    "hero": "poster",
+    "agenda": "timeline",
+    "speakers": "grid"
+  },
   "takeaways": [
-    { "title": "Scale AI safely", "text": "How leading banks move models from pilot to production without adding risk or technical debt." },
-    { "title": "Meet the regulator's bar", "text": "Practical steps for resilience, data protection and audit readiness." },
-    { "title": "Modernise the core", "text": "Where cloud, APIs and platforms pay off, and where they don't." },
-    { "title": "Learn from peers", "text": "Candid lessons from CIOs and CISOs who have done it." }
+    {
+      "title": "Scale AI safely",
+      "text": "How leading banks move models from pilot to production without adding risk or technical debt."
+    },
+    {
+      "title": "Meet the regulator's bar",
+      "text": "Practical steps for resilience, data protection and audit readiness."
+    },
+    {
+      "title": "Modernise the core",
+      "text": "Where cloud, APIs and platforms pay off, and where they don't."
+    },
+    {
+      "title": "Learn from peers",
+      "text": "Candid lessons from CIOs and CISOs who have done it."
+    }
   ],
-  "audience": ["CIO", "CTO", "CISO", "Chief Digital Officer", "Chief Data Officer", "Chief Risk Officer", "Head of IT", "VP Engineering", "Head of Digital Banking", "Head of Information Security"],
+  "audience": [
+    "CIO",
+    "CTO",
+    "CISO",
+    "Chief Digital Officer",
+    "Chief Data Officer",
+    "Chief Risk Officer",
+    "Head of IT",
+    "VP Engineering",
+    "Head of Digital Banking",
+    "Head of Information Security"
+  ],
   "speakers": [
-    { "name": "Ananya Rao", "title": "Chief Information Officer", "company": "Coastal Bank" },
-    { "name": "Vikram Sethi", "title": "Chief Information Security Officer", "company": "Shield Insurance" },
-    { "name": "Meera Iyer", "title": "Head of Digital Banking", "company": "Unity Finance" }
+    {
+      "name": "Ananya Rao",
+      "title": "Chief Information Officer",
+      "company": "Coastal Bank",
+      "keynote": true,
+      "bio": "Leads technology for one of India's fastest-growing private banks, from core modernisation to production AI."
+    },
+    {
+      "name": "Vikram Sethi",
+      "title": "Chief Information Security Officer",
+      "company": "Shield Insurance",
+      "bio": "Runs security and resilience for a national insurer."
+    },
+    {
+      "name": "Meera Iyer",
+      "title": "Head of Digital Banking",
+      "company": "Unity Finance",
+      "bio": "Built Unity Finance's mobile-first lending platform."
+    },
+    {
+      "name": "Rahul Khanna",
+      "title": "Chief Data Officer",
+      "company": "Northstar NBFC",
+      "bio": "Leads data and AI governance across lending and collections."
+    }
   ],
-  "closing": { "title": "Join us in Mumbai", "text": "Seats are limited. Register now to reserve yours.", "cta": "Reserve your seat" },
+  "closing": {
+    "title": "Join us in Mumbai",
+    "text": "Seats are limited. Register now to reserve yours.",
+    "cta": "Reserve your seat"
+  },
   "registration": {
     "mode": "sheets",
     "endpoint": "",
     "placement": "hero",
     "privacyUrl": "https://example.com/privacy",
-    "fields": ["first_name", "last_name", "email", "phone", "company", "job_title", "department", "city", "pin_code"],
-    "required": ["phone", "company", "job_title", "city"],
-    "labels": { "phone": "Mobile number", "company": "Company name", "job_title": "Designation", "pin_code": "Pin code" },
+    "fields": [
+      "first_name",
+      "last_name",
+      "email",
+      "phone",
+      "company",
+      "job_title",
+      "department",
+      "city",
+      "pin_code"
+    ],
+    "required": [
+      "phone",
+      "company",
+      "job_title",
+      "city"
+    ],
+    "labels": {
+      "phone": "Mobile number",
+      "company": "Company name",
+      "job_title": "Designation",
+      "pin_code": "Pin code"
+    },
     "partnerConsent": "I agree that Meridian Business Media may share my details with the event's partners, who may contact me about their products and events. I can opt out at any time.",
     "thankYouMessage": "Thank you for registering. Our team will confirm your seat by email within two working days."
-  }
+  },
+  "recipe": "media-sponsored-event",
+  "shortName": "FinTech Leaders Conclave",
+  "agenda": [
+    {
+      "start": "2027-02-18T18:00:00+05:30",
+      "end": "2027-02-18T18:30:00+05:30",
+      "type": "break",
+      "title": "Registration and welcome tea"
+    },
+    {
+      "start": "2027-02-18T18:30:00+05:30",
+      "end": "2027-02-18T19:00:00+05:30",
+      "type": "keynote",
+      "title": "From pilots to production: AI in the core of the bank",
+      "speakers": [
+        "Ananya Rao"
+      ]
+    },
+    {
+      "start": "2027-02-18T19:00:00+05:30",
+      "end": "2027-02-18T19:45:00+05:30",
+      "type": "panel",
+      "title": "Resilience by design: meeting the regulator's bar",
+      "speakers": [
+        "Vikram Sethi",
+        "Rahul Khanna"
+      ]
+    },
+    {
+      "start": "2027-02-18T19:45:00+05:30",
+      "end": "2027-02-18T20:15:00+05:30",
+      "type": "talk",
+      "title": "Digital lending at scale",
+      "speakers": [
+        "Meera Iyer"
+      ]
+    },
+    {
+      "start": "2027-02-18T20:15:00+05:30",
+      "end": "2027-02-18T22:00:00+05:30",
+      "type": "break",
+      "title": "Networking dinner"
+    }
+  ],
+  "sponsors": [
+    {
+      "tier": "Platinum partner",
+      "items": [
+        {
+          "name": "Cloudline"
+        }
+      ]
+    },
+    {
+      "tier": "Gold partners",
+      "items": [
+        {
+          "name": "Ledgerwise"
+        },
+        {
+          "name": "Vaultra"
+        },
+        {
+          "name": "Paysphere"
+        }
+      ]
+    }
+  ],
+  "themes": [
+    {
+      "title": "AI at scale",
+      "text": "Moving models into core banking safely."
+    },
+    {
+      "title": "Cyber resilience",
+      "text": "From compliance to confidence."
+    },
+    {
+      "title": "Platforms and APIs",
+      "text": "Open finance and partner ecosystems."
+    },
+    {
+      "title": "Data governance",
+      "text": "Trustworthy data for every decision."
+    }
+  ]
 }
