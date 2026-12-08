@@ -1,0 +1,23 @@
+<section class="hero hero--poster hero--webinar hero--{{hero.treatment}}{{#if hero.formInHero}} hero--with-form{{/if}}" data-enter{{#if hero.styleVars}} style="{{hero.styleVars}}"{{/if}}>
+  <div class="hero__photo" aria-hidden="true">{{#if hero.image}}<img src="{{hero.image}}" alt="" fetchpriority="high"{{#if hero.focus}} style="object-position: {{hero.focus}}"{{/if}}>{{/if}}</div>
+  <div class="container hero__poster">
+    <div class="hero__copy">
+      <p class="live-badge" data-live-badge data-start="{{event.start}}" data-end="{{event.end}}" data-live-now="{{t "webinar.live_now"}}" data-ended="{{t "webinar.ended"}}"><span class="live-badge__dot" aria-hidden="true"></span><span data-live-label>{{t "webinar.live"}}</span></p>
+      {{#if event.logoSrc}}<img class="hero__event-logo" src="{{event.logoSrc}}" alt="" height="80">{{/if}}
+      <h1 class="hero__title">{{event.name}}</h1>
+      {{#if event.tagline}}<p class="hero__lead">{{event.tagline}}</p>{{/if}}
+      <ul class="webinar-facts" role="list">
+        <li>{{icon "calendar"}}<time datetime="{{event.start}}">{{event.dateText}}</time></li>
+        <li>{{icon "clock"}}<span>{{event.timeText}}{{#if event.durationText}} · {{event.durationText}}{{/if}}</span></li>
+        <li>{{icon "video"}}<span>{{event.placeText}}</span></li>
+      </ul>
+      <p class="event-meta__local" data-local-time="{{event.start}}" data-event-tz="{{event.timezone}}" data-template="{{event.localTemplate}}" data-format="datetime"></p>
+      <p class="webinar-countdown" data-countdown-compact data-start="{{event.start}}" data-lang="{{lang}}" data-prefix="{{t "countdown.starts_in"}}" hidden></p>
+      {{#if presentersInline}}<ul class="presenters-inline" role="list">{{#each presentersInline}}
+        <li><span class="presenter__face">{{#if photo}}<img src="{{photo}}" alt="" width="96" height="96">{{else}}<span class="avatar" aria-hidden="true">{{initials}}</span>{{/if}}</span><span class="presenter__text"><b>{{name}}</b><small>{{role}}</small></span></li>{{/each}}
+      </ul>{{/if}}
+      {{> hero-actions}}
+    </div>
+    {{#if hero.formInHero}}<div class="hero__aside">{{{hero.formHtml}}}</div>{{/if}}
+  </div>
+</section>

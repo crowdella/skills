@@ -1,26 +1,58 @@
-/* Crowdella free event kit: countdown to the event start (Apache-2.0). Unit names come from the browser (Intl), in the page language. */
+/* Crowdella free event kit: countdown and live state (Apache-2.0). Unit names come from the browser (Intl), in the page language. */
 (() => {
-  const el = document.querySelector('[data-countdown]');
-  if (!el) return;
-  const start = Date.parse(el.dataset.start), end = Date.parse(el.dataset.end), lang = el.dataset.lang || document.documentElement.lang;
-  const clock = el.querySelector('[data-countdown-clock]'), title = el.querySelector('[data-countdown-title]'), fallback = el.querySelector('[data-countdown-fallback]');
   const SIZES = { day: 86400, hour: 3600, minute: 60, second: 1 };
-  const label = (unit, n) => { try { return new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'long' }).formatToParts(n).filter((p) => p.type === 'unit').map((p) => p.value).join('').trim(); } catch { return unit; } };
-  let timer;
+  const label = (lang, unit, n, display = 'long') => { try { return new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: display }).formatToParts(n).filter((p) => p.type === 'unit').map((p) => p.value).join('').trim(); } catch { return unit; } };
+  const full = (lang, unit, n) => { try { return new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'long' }).format(n); } catch { return `${n} ${unit}`; } };
+  const lang0 = document.documentElement.lang;
+
+  // Big countdown band (events).
+  const band = document.querySelector('[data-countdown]');
+  // Compact "Starts in 12 days, 4 hours" line (webinars).
+  const compact = document.querySelector('[data-countdown-compact]');
+  // Live badge (webinars): "Live webinar" → "Live now" → "This webinar has ended".
+  const badge = document.querySelector('[data-live-badge]');
+  if (!band && !compact && !badge) return;
+
   const tick = () => {
     const now = Date.now();
-    if (now >= start) {
-      title.textContent = now < end ? el.dataset.live : el.dataset.ended;
-      clock.hidden = true; fallback.hidden = false; el.classList.add(now < end ? 'is-live' : 'is-over'); clearInterval(timer); return;
+    if (band) {
+      const start = Date.parse(band.dataset.start), end = Date.parse(band.dataset.end), lang = band.dataset.lang || lang0;
+      const clock = band.querySelector('[data-countdown-clock]'), title = band.querySelector('[data-countdown-title]'), fallback = band.querySelector('[data-countdown-fallback]');
+      if (now >= start) {
+        title.textContent = now < end ? band.dataset.live : band.dataset.ended;
+        clock.hidden = true; fallback.hidden = false; band.classList.add(now < end ? 'is-live' : 'is-over');
+      } else {
+        let s = Math.floor((start - now) / 1000);
+        for (const unit of Object.keys(SIZES)) {
+          const n = Math.floor(s / SIZES[unit]); s -= n * SIZES[unit];
+          const v = clock.querySelector(`[data-unit-value="${unit}"]`), l = clock.querySelector(`[data-unit-label="${unit}"]`);
+          if (v) v.textContent = unit === 'day' ? String(n) : String(n).padStart(2, '0');
+          if (l) l.textContent = label(lang, unit, n);
+        }
+        clock.hidden = false; fallback.hidden = true;
+      }
     }
-    let s = Math.floor((start - now) / 1000);
-    for (const unit of Object.keys(SIZES)) {
-      const n = Math.floor(s / SIZES[unit]); s -= n * SIZES[unit];
-      const v = clock.querySelector(`[data-unit-value="${unit}"]`), l = clock.querySelector(`[data-unit-label="${unit}"]`);
-      if (v) v.textContent = unit === 'day' ? String(n) : String(n).padStart(2, '0');
-      if (l) l.textContent = label(unit, n);
+    if (compact) {
+      const start = Date.parse(compact.dataset.start), lang = compact.dataset.lang || lang0;
+      const secs = Math.floor((start - now) / 1000);
+      if (secs <= 0) compact.hidden = true;
+      else {
+        const d = Math.floor(secs / 86400), h = Math.floor((secs % 86400) / 3600), m = Math.floor((secs % 3600) / 60);
+        const parts = d > 0 ? [full(lang, 'day', d), full(lang, 'hour', h)] : h > 0 ? [full(lang, 'hour', h), full(lang, 'minute', m)] : [full(lang, 'minute', Math.max(m, 1))];
+        let joined; try { joined = new Intl.ListFormat(lang, { style: 'narrow', type: 'unit' }).format(parts); } catch { joined = parts.join(' '); }
+        compact.textContent = `${compact.dataset.prefix} ${joined}`;
+        compact.hidden = false;
+      }
     }
-    clock.hidden = false; fallback.hidden = true;
+    if (badge) {
+      const start = Date.parse(badge.dataset.start), end = Date.parse(badge.dataset.end);
+      const state = now < start ? 'upcoming' : now < end ? 'live' : 'over';
+      if (badge.dataset.state !== state) {
+        badge.dataset.state = state;
+        if (state !== 'upcoming') badge.querySelector('[data-live-label]').textContent = state === 'live' ? badge.dataset.liveNow : badge.dataset.ended;
+      }
+    }
   };
-  tick(); timer = setInterval(tick, 1000);
+  tick();
+  setInterval(tick, 1000);
 })();

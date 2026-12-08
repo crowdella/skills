@@ -24,6 +24,7 @@
     ],
     "hero": [
       "poster",
+      "webinar",
       "split",
       "centered"
     ],
@@ -136,8 +137,8 @@
         "keynote",
         "themes",
         "takeaways",
-        "speakers",
         "audience",
+        "speakers",
         "agenda",
         "venue",
         "faq"
@@ -153,10 +154,10 @@
         "about",
         "keynote",
         "themes",
-        "speakers",
-        "sponsors",
         "takeaways",
         "audience",
+        "speakers",
+        "sponsors",
         "agenda",
         "venue",
         "faq"
@@ -168,15 +169,15 @@
       "placement": "hero",
       "home": [
         "hero",
-        "countdown",
         "about",
         "takeaways",
-        "keynote",
         "speakers",
-        "agenda",
         "audience",
+        "agenda",
         "faq"
-      ]
+      ],
+      "hero": "webinar",
+      "speakers": "list"
     },
     "media-brand-event": {
       "label": "A media house event for one brand",
@@ -189,9 +190,9 @@
         "takeaways",
         "themes",
         "keynote",
+        "audience",
         "speakers",
         "agenda",
-        "audience",
         "venue",
         "faq"
       ]
@@ -205,11 +206,11 @@
         "countdown",
         "about",
         "themes",
+        "takeaways",
         "keynote",
+        "audience",
         "speakers",
         "sponsors",
-        "takeaways",
-        "audience",
         "agenda",
         "venue",
         "faq"
@@ -221,15 +222,15 @@
       "placement": "hero",
       "home": [
         "hero",
-        "countdown",
         "about",
         "takeaways",
-        "keynote",
         "speakers",
-        "agenda",
         "audience",
+        "agenda",
         "faq"
-      ]
+      ],
+      "hero": "webinar",
+      "speakers": "list"
     }
   },
   "defaultHome": [
@@ -239,10 +240,10 @@
     "keynote",
     "themes",
     "takeaways",
+    "audience",
     "speakers",
     "sponsors",
     "agenda",
-    "audience",
     "venue",
     "faq"
   ]

@@ -24,7 +24,6 @@
     "pairing": "min-crowdella"
   },
   "design": {
-    "hero": "poster",
     "agenda": "compact",
     "speakers": "list"
   },

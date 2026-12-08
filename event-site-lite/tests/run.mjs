@@ -318,6 +318,18 @@ t('About and Contact pages are optional (pages: ["about", "contact"])', () => {
   const r = build(summit((e) => ({ ...withSheets(e), pages: ['blog'] })), join(tmp, 'rc-10')); expect(r.status === 1 && /pages: "blog"/.test(r.stderr), r.stderr);
 });
 
+// ---------- webinar layout ----------
+t('webinar recipe: live badge, "Register for this live webinar", date/time/duration/platform, presenters in the hero, no big countdown band', () => {
+  const out = join(tmp, 'wb-1'); okBuild(build(write(example('webinar-media-en.json')), out)); const h = read(out, 'index.html');
+  const hero = h.slice(h.indexOf('class="hero hero--poster hero--webinar'), h.indexOf('</section>', h.indexOf('hero--webinar')));
+  expect(hero.includes('data-live-badge') && hero.includes('>Live webinar<') && hero.includes('Register for this live webinar') && hero.includes('45 minutes') && hero.includes('Online · Zoom'), 'hero');
+  expect(hero.includes('presenters-inline') && hero.includes('Priya Nair') && hero.includes('Dr. Sameer Joshi') && hero.includes('data-countdown-compact'), 'presenters/countdown');
+  expect(!h.includes('class="countdown"') && !h.includes('class="section keynote"') && h.includes('>Presenters<') && h.includes('class="cta-band"'), 'sections');
+});
+t('event layout keeps the event form title', () => {
+  const out = join(tmp, 'wb-2'); okBuild(build(conclave(), out)); expect(read(out, 'index.html').includes('Register for this event') && !read(out, 'index.html').includes('live webinar'), 'title');
+});
+
 // ---------- other guards ----------
 t('premium design variant is refused', () => {
   const r = build(summit((e) => ({ ...withSheets(e), design: { hero: 'video' } })), join(tmp, 'x-v1'));

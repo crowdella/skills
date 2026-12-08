@@ -1,6 +1,6 @@
 <section class="cta-band">
   <div class="container cta-band__inner">
     <div><p class="cta-band__title">{{#if closing.title}}{{closing.title}}{{else}}{{event.name}}{{/if}}</p><p class="cta-band__meta">{{#if closing.text}}{{closing.text}}{{else}}{{event.dateText}} · {{event.placeText}}{{/if}}</p></div>
-    <a class="btn btn--light btn--lg" href="{{links.register}}">{{#if closing.cta}}{{closing.cta}}{{else}}{{t "cta.register"}}{{/if}} {{icon "arrow-right"}}</a>
+    <a class="btn btn--light btn--lg" href="{{links.register}}">{{#if closing.cta}}{{closing.cta}}{{else}}{{registration.title}}{{/if}} {{icon "arrow-right"}}</a>
   </div>
 </section>

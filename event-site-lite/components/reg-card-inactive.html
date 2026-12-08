@@ -1,5 +1,5 @@
 <div class="reg-card register-inactive" id="{{registration.anchorId}}" data-registration-inactive>
-  <h2 id="register-title" class="reg-card__title">{{t "form.title"}}</h2>
+  <h2 id="register-title" class="reg-card__title">{{registration.title}}</h2>
   <p class="register-inactive__note" role="note">{{t "reg.inactive"}}</p>
   <div class="form-grid" aria-hidden="true">{{#each registration.fields}}
     <div class="field{{#if wide}} field--wide{{/if}}"><label>{{label}}</label><input type="{{type}}" disabled tabindex="-1"></div>{{/each}}

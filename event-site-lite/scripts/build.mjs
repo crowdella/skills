@@ -40,7 +40,7 @@ try { ev = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { die(`Cannot rea
 // A recipe sets defaults for the kind of event; anything in event.json wins.
 const recipe = ev.recipe ? config.recipes[ev.recipe] : null;
 if (ev.recipe && !recipe) die(`recipe "${ev.recipe}" is not one of: ${Object.keys(config.recipes).join(', ')}`);
-if (recipe) { ev.format ??= recipe.format; ev.registration = { placement: recipe.placement, ...(ev.registration || {}) }; }
+if (recipe) { ev.format ??= recipe.format; ev.design = { ...(recipe.hero && { hero: recipe.hero }), ...(recipe.speakers && { speakers: recipe.speakers }), ...(ev.design || {}) }; ev.registration = { placement: recipe.placement, ...(ev.registration || {}) }; }
 const reg = ev.registration || {};
 
 // ---------- dates: explicit zone, offset-bearing timestamps, offsets must match the zone ----------
@@ -326,14 +326,17 @@ const thanks = thankYou ? { paragraphs: thankYou.split(/\n\s*\n|\n/).map((p) => 
 const pagesAll = { home: ['index.html', t('nav.home')], about: ['about.html', t('nav.about')], agenda: ['agenda.html', t('nav.agenda')], speakers: ['speakers.html', t('nav.speakers')], sponsors: ['sponsors.html', t('nav.sponsors')], venue: ['venue.html', t('nav.venue')], contact: ['contact.html', t('nav.contact')] };
 const has = { agenda: days.length > 0, speakers: speakers.length > 0, sponsors: sponsorCount > 0, venue: ev.type !== 'webinar' };
 // Keynote / star speakers: their own spotlight; the grid on the home page shows everyone else.
-const keynotes = speakers.filter((x) => x.keynote).map((x) => ({ ...x, session: (ev.agenda || []).find((a) => a.type === 'keynote' && (a.speakers || []).includes(x.name))?.title || '' }));
-const others = speakers.filter((x) => !x.keynote);
+const isWebinarHero = (ev.design?.hero || 'poster') === 'webinar';
+const keynotes = isWebinarHero ? [] : speakers.filter((x) => x.keynote).map((x) => ({ ...x, session: (ev.agenda || []).find((a) => a.type === 'keynote' && (a.speakers || []).includes(x.name))?.title || '' }));
+const others = isWebinarHero ? speakers : speakers.filter((x) => !x.keynote);
+const durationMin = start && end ? Math.round((end - start) / 60000) : 0;
+const durationText = !isOnline || !durationMin ? '' : durationMin < 90 ? new Intl.NumberFormat(htmlLang, { style: 'unit', unit: 'minute', unitDisplay: 'long' }).format(durationMin) : new Intl.NumberFormat(htmlLang, { style: 'unit', unit: 'hour', unitDisplay: 'long', maximumFractionDigits: 1 }).format(durationMin / 60);
 const pageIds = ev.format === 'landing' ? ['home'] : config.formats.site.filter((p) => (ev.pages ? ['home', ...ev.pages].includes(p) : config.defaultPages.includes(p)) && has[p] !== false);
 // Menu: primary = pages (site) or sections on the page (landing); secondary = organiser's own links; Register is the button.
 const landingAnchors = [['about', 'about'], ['agenda', has.agenda && 'agenda'], ['speakers', others.length ? 'speakers' : keynotes.length ? 'keynote' : false], ['sponsors', has.sponsors && 'sponsors'], ['venue', has.venue && 'venue']];
 const primaryNav = (pageId) => ev.format === 'site'
   ? pageIds.map((p) => ({ href: pagesAll[p][0], label: pagesAll[p][1], current: p === pageId }))
-  : landingAnchors.filter(([, id]) => id).map(([k, id]) => ({ href: `#${id}`, label: (pagesAll[k] || [])[1] }));
+  : landingAnchors.filter(([, id]) => id).map(([k, id]) => ({ href: `#${id}`, label: k === 'speakers' && isWebinarHero ? t('webinar.presenters') : (pagesAll[k] || [])[1] }));
 const secondaryNav = (ev.navLinks || []).map((n) => ({ href: n.url, label: n.label, kind: n.kind || '' }));
 const sponsorCta = (ev.navLinks || []).find((n) => n.kind === 'sponsor') || null;
 const eventForIcs = { ...ev, url: ev.url };
@@ -342,9 +345,9 @@ const view = (pageId) => ({
   lang: htmlLang, dir: T._meta.dir, year: new Date().getFullYear(), preview,
   page: { id: pageId, title: pageId === 'home' ? `${ev.name} | ${typeLabel}` : `${pageId === 'thanks' ? t('thanks.title') : pageId === 'register' ? t('form.title') : pagesAll[pageId][1]} · ${ev.name}`, description: (ev.summary || ev.tagline || ev.name).slice(0, 155), hasForm: regState === 'sheets' && (placement === 'page' ? pageId === 'register' : pageId === 'home'), isHome: pageId === 'home' },
   site: { multiPage: ev.format === 'site', hasNav: true, primary: primaryNav(pageId), secondary: secondaryNav, pages: [...primaryNav(pageId), ...secondaryNav.map((n) => ({ ...n, external: true }))] },
-  keynotes, sponsorGroups, sponsorCta,
+  keynotes, sponsorGroups, sponsorCta, presentersInline: isWebinarHero ? speakers.slice(0, 3) : [], speakersTitle: isWebinarHero ? t('webinar.presenters') : t('speakers.title'),
   brand: { logo, name: ev.organiser.name },
-  event: { ...ev, shortName: ev.shortName || ev.name, longTitle: [...ev.name].length > 42, logoSrc: eventLogo, tags: [ev.edition, ev.hashtag].filter(Boolean), start: ev.start, timezone: tz, dateText, timeText, placeText, typeLabel, isOnline, free: ev.free !== false, localTemplate: t('agenda.your_time') },
+  event: { ...ev, shortName: ev.shortName || ev.name, longTitle: [...ev.name].length > 42, durationText, logoSrc: eventLogo, tags: [ev.edition, ev.hashtag].filter(Boolean), start: ev.start, timezone: tz, dateText, timeText, placeText, typeLabel, isOnline, free: ev.free !== false, localTemplate: t('agenda.your_time') },
   about: (() => { const ps = ev.about?.length ? ev.about : [ev.summary].filter(Boolean); return { title: ev.aboutTitle || t('about.title'), lead: ps[0] || '', rest: ps.slice(1), facts: ev.about_facts || [] }; })(),
   ticket, heroSpeakers,
   agenda: { days, multiDay: days.length > 1, timesIn: t('agenda.times_in', { timezone: tzLong }) },
@@ -354,7 +357,7 @@ const view = (pageId) => ({
     onlineText: ev.online ? t('venue.online_only', { platform: ev.online.platform }) : '' },
   faq: ev.faq || [],
   organiser: { ...ev.organiser, socialLinks: Object.entries(ev.organiser.social || {}).map(([k, url]) => ({ url, label: SOCIAL[k], icon: `brand-${k}` })), websiteLabel: (ev.organiser.website || '').replace(/^https?:\/\//, '').replace(/\/$/, '') },
-  registration: { anchorId: 'register', cardHtml: '', endpoint: reg.endpoint || '', consentHtml, externalUrl: reg.externalUrl || '', externalNote: provider ? t('reg.external_note', { provider }) : '', externalCta: provider ? t('reg.external_cta', { provider }) : '',
+  registration: { title: isOnline ? t('form.title_webinar') : t('form.title'), anchorId: 'register', cardHtml: '', endpoint: reg.endpoint || '', consentHtml, externalUrl: reg.externalUrl || '', externalNote: provider ? t('reg.external_note', { provider }) : '', externalCta: provider ? t('reg.external_cta', { provider }) : '',
     fields: fields.map((f) => ({ name: f, label: fieldLabels[f] || t(FIELD[f][0]), type: FIELD[f][1], autocomplete: FIELD[f][2], required: required.has(f), wide: f === 'email' || f === 'address', optionalLabel: t('form.optional') })),
     partnerConsent: reg.partnerConsent || '', closedMessage: reg.closedMessage || t('reg.closed') },
   partners: partners.length ? partners : null,
@@ -384,7 +387,7 @@ const onPages = ev.format === 'site' ? new Set(['agenda', 'venue', 'faq']) : new
 const COMPONENT = { hero: d.hero, speakers: d.speakers, agenda: d.agenda };
 const homeOrder = (recipe?.home || config.defaultHome).filter((k) => present[k] && !onPages.has(k)).map((k) => COMPONENT[k] || k);
 if (placement === 'after-hero') homeOrder.splice(homeOrder.indexOf('countdown') + 1, 0, regSection);
-if (placement === 'bottom') homeOrder.push(regSection); else if (ev.format === 'site' || ev.closing) homeOrder.push('cta-band');
+if (placement === 'bottom') homeOrder.push(regSection); else homeOrder.push('cta-band');
 const SECTIONS = { home: homeOrder };
 if (ev.format === 'site') Object.assign(SECTIONS, { about: ['about', 'cta-band'], agenda: [d.agenda, 'cta-band'], speakers: [...(keynotes.length ? ['keynote'] : []), ...(others.length ? [d.speakers] : []), 'cta-band'],
   sponsors: ['sponsors', 'cta-band'], venue: ['venue', 'faq', 'cta-band'], contact: ['contact', 'faq', 'cta-band'] });

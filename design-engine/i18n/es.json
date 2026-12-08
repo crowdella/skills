@@ -126,5 +126,10 @@
   "preview.upgrade": "Descubre qué añade una cuenta gratuita de Crowdella",
   "nav.sponsors": "Patrocinadores",
   "keynote.title": "Ponencia principal",
-  "sponsors.become": "Hazte patrocinador"
+  "sponsors.become": "Hazte patrocinador",
+  "form.title_webinar": "Regístrate en este webinar en directo",
+  "webinar.live": "Webinar en directo",
+  "webinar.live_now": "En directo",
+  "webinar.ended": "Este webinar ha terminado",
+  "webinar.presenters": "Ponentes"
 }

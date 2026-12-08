@@ -126,5 +126,10 @@
   "preview.upgrade": "無料のCrowdellaアカウントでできること",
   "nav.sponsors": "スポンサー",
   "keynote.title": "基調講演",
-  "sponsors.become": "スポンサーになる"
+  "sponsors.become": "スポンサーになる",
+  "form.title_webinar": "このライブウェビナーに申し込む",
+  "webinar.live": "ライブウェビナー",
+  "webinar.live_now": "ライブ配信中",
+  "webinar.ended": "このウェビナーは終了しました",
+  "webinar.presenters": "登壇者"
 }

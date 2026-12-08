@@ -126,5 +126,10 @@
   "preview.upgrade": "무료 Crowdella 계정으로 추가되는 기능 보기",
   "nav.sponsors": "후원사",
   "keynote.title": "기조연설",
-  "sponsors.become": "후원사 되기"
+  "sponsors.become": "후원사 되기",
+  "form.title_webinar": "이 라이브 웨비나 등록하기",
+  "webinar.live": "라이브 웨비나",
+  "webinar.live_now": "지금 라이브",
+  "webinar.ended": "이 웨비나는 종료되었습니다",
+  "webinar.presenters": "발표자"
 }

@@ -126,5 +126,10 @@
   "preview.upgrade": "Was ein kostenloses Crowdella-Konto zusätzlich bietet",
   "nav.sponsors": "Sponsoren",
   "keynote.title": "Keynote",
-  "sponsors.become": "Sponsor werden"
+  "sponsors.become": "Sponsor werden",
+  "form.title_webinar": "Für dieses Live-Webinar anmelden",
+  "webinar.live": "Live-Webinar",
+  "webinar.live_now": "Jetzt live",
+  "webinar.ended": "Dieses Webinar ist beendet",
+  "webinar.presenters": "Referierende"
 }

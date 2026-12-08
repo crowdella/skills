@@ -45,9 +45,6 @@
     "surface": "#FAF9FC",
     "pairing": "min-crowdella"
   },
-  "design": {
-    "hero": "poster"
-  },
   "takeaways": [
     {
       "title": "Cut through tool sprawl",
@@ -77,18 +74,13 @@
       "name": "Priya Nair",
       "title": "Client Engagement Leader",
       "company": "Cloudline",
-      "keynote": true,
       "bio": "Helps enterprises put AI agents into production with the right guardrails."
     },
     {
       "name": "Dr. Sameer Joshi",
       "title": "CIO",
-      "company": "Apex Manufacturing"
-    },
-    {
-      "name": "Arvind Menon",
-      "title": "Solutions Lead",
-      "company": "Cloudline"
+      "company": "Apex Manufacturing",
+      "bio": "Runs IT for a 9,000-person manufacturer and its first fleet of AI agents."
     }
   ],
   "registration": {

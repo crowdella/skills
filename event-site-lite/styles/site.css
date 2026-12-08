@@ -473,3 +473,33 @@ a.sponsor__mark:hover { border-color: var(--brand-primary); transform: translate
 .hero--poster .hero__title--long { font-size: clamp(2.4rem, 1rem + 4vw, 5rem); max-width: 18ch; line-height: 1; }
 .hero--poster.hero--with-form .hero__title--long { font-size: clamp(2.2rem, 1rem + 3vw, 4rem); }
 @media (max-width: 600px) { .cobrand__role { display: none; } .topbar__brands { gap: var(--space-sm); } .cobrand + .cobrand { padding-inline-start: var(--space-sm); } .mainbar__brand { font-size: var(--text-md, 1rem); } }
+
+/* ---------- webinar hero: live badge, facts with icons, presenters in the hero ---------- */
+.hero--webinar { background:
+  radial-gradient(60% 80% at 85% 10%, color-mix(in oklab, var(--brand-accent) 38%, transparent), transparent 70%),
+  radial-gradient(50% 70% at 10% 100%, color-mix(in oklab, var(--brand-primary) 70%, transparent), transparent 70%),
+  color-mix(in oklab, var(--brand-primary) 40%, #06070a); }
+.hero--webinar:not(:has(.hero__photo img))::after { background:
+  radial-gradient(circle at 1px 1px, color-mix(in oklab, #fff 14%, transparent) 1px, transparent 1.5px) 0 0 / 22px 22px; mask-image: linear-gradient(90deg, transparent, #000 55%, #000); }
+.hero--webinar .hero__title { font-size: clamp(2.3rem, 1rem + 3.4vw, 4.4rem); line-height: 1.02; letter-spacing: -0.035em; max-width: 20ch; }
+.hero--webinar.hero--with-form .hero__title { font-size: clamp(2.1rem, 1rem + 2.6vw, 3.6rem); }
+.live-badge { display: inline-flex; align-items: center; gap: var(--space-2xs); width: fit-content; margin: 0; padding: 6px var(--space-xs) 6px var(--space-2xs); border-radius: var(--radius-round); background: color-mix(in oklab, #fff 12%, transparent); border: 1px solid color-mix(in oklab, #fff 22%, transparent); color: #fff; font-size: var(--text-sm); font-weight: 700; letter-spacing: .01em; }
+.live-badge__dot { position: relative; width: .6rem; height: .6rem; border-radius: 50%; background: #ff4d4f; }
+.live-badge__dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #ff4d4f; animation: live-pulse 1.6s var(--ease-out) infinite; }
+@keyframes live-pulse { from { transform: scale(1); opacity: .7; } to { transform: scale(2.6); opacity: 0; } }
+.live-badge[data-state="live"] { background: #e5484d; border-color: #e5484d; }
+.live-badge[data-state="live"] .live-badge__dot { background: #fff; } .live-badge[data-state="live"] .live-badge__dot::after { background: #fff; }
+.live-badge[data-state="over"] .live-badge__dot { background: color-mix(in oklab, #fff 50%, transparent); } .live-badge[data-state="over"] .live-badge__dot::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { .live-badge__dot::after { animation: none; } }
+.webinar-facts { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); margin: 0; padding: var(--space-sm) 0 0; list-style: none; border-top: 1px solid color-mix(in oklab, #fff 22%, transparent); }
+.webinar-facts li { display: inline-flex; align-items: center; gap: var(--space-2xs); font-weight: 600; font-size: clamp(1rem, .9rem + .35vw, 1.2rem); color: #fff; max-width: none; }
+.webinar-facts .icon { color: var(--brand-accent); width: 1.15em; height: 1.15em; }
+.webinar-countdown { margin: 0; width: fit-content; padding: 4px var(--space-xs); border-radius: var(--radius); background: color-mix(in oklab, var(--brand-accent) 22%, transparent); color: #fff; font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.webinar-countdown[hidden] { display: none; }
+.presenters-inline { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); margin: var(--space-2xs) 0 0; padding: 0; list-style: none; }
+.presenters-inline li { display: flex; align-items: center; gap: var(--space-xs); max-width: none; }
+.presenter__face { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; flex: none; border: 2px solid color-mix(in oklab, #fff 40%, transparent); }
+.presenter__face img { width: 100%; height: 100%; object-fit: cover; }
+.presenter__face .avatar { font-size: .95rem; }
+.presenter__text { display: grid; line-height: 1.25; color: #fff; }
+.presenter__text small { color: color-mix(in oklab, #fff 72%, transparent); font-size: var(--text-sm); }

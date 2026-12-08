@@ -2,7 +2,7 @@
   data-msg-required="{{t "form.required"}}" data-msg-email="{{t "form.invalid_email"}}" data-msg-consent="{{t "form.required"}}"
   data-msg-duplicate="{{t "form.already_registered"}}" data-msg-error="{{t "form.error"}}" data-msg-ratelimited="{{t "form.rate_limited"}}"
   data-msg-unavailable="{{t "form.unavailable"}}" data-msg-sending="{{t "form.submitting"}}" novalidate aria-labelledby="register-title">
-  <h2 id="register-title" class="reg-card__title">{{t "form.title"}}</h2>
+  <h2 id="register-title" class="reg-card__title">{{registration.title}}</h2>
   <div class="form-grid">{{#each registration.fields}}
     <div class="field{{#if wide}} field--wide{{/if}}">
       <label for="f-{{name}}">{{label}}{{#unless required}} <span class="muted">({{optionalLabel}})</span>{{/unless}}</label>
