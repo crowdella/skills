@@ -95,7 +95,7 @@ for (const s of ev.premium || []) errors.push(`"${s}" is a Crowdella feature, no
 
 // ---------- registration route ----------
 const mode = reg.mode;
-need(mode === undefined || ['sheets', 'external'].includes(mode), 'registration.mode must be "sheets" (built-in form → Google Sheet) or "external" (link to your Zoom, Teams, Google Forms or other registration page)');
+need(mode === undefined || ['sheets', 'email', 'external'].includes(mode), 'registration.mode must be "sheets" (built-in form → your Google Sheet), "email" (built-in form → your inbox, via Web3Forms) or "external" (link to your Zoom, Teams, Google Forms, Microsoft Forms or other registration page)');
 const isLocal = (u) => /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(u);
 let regState = 'inactive';
 if (mode === 'external') {
@@ -109,14 +109,20 @@ if (mode === 'external') {
     regState = 'sheets';
   }
   need(reg.privacyUrl, 'registration.privacyUrl is required for the built-in form: the consent checkbox must link to your privacy policy');
+} else if (mode === 'email') {
+  // Web3Forms: free form-to-email service. The access key is sent to the organiser's inbox at web3forms.com and only ever emails that address.
+  const key = reg.accessKey || '';
+  if (key) { need(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key), 'registration.accessKey must be the Web3Forms access key emailed to you (looks like 1a2b3c4d-....); get one free at web3forms.com'); regState = 'email'; }
+  need(reg.privacyUrl, 'registration.privacyUrl is required for the built-in form: the consent checkbox must link to your privacy policy');
 }
+let hasLiveForm = ['sheets', 'email'].includes(regState);
 const fields = reg.fields || config.registrationFields.default;
 for (const f of fields) need(config.registrationFields.allowed.includes(f), `registration.fields: "${f}" not available (allowed: ${config.registrationFields.allowed.join(', ')})`);
 for (const f of config.registrationFields.alwaysRequired) need(fields.includes(f), `registration.fields must include ${f}`);
 const L = config.limits;
 const status = reg.status || 'open';
 need(['open', 'closed'].includes(status), 'registration.status must be "open" or "closed"');
-if (status === 'closed') regState = 'closed';
+if (status === 'closed') { regState = 'closed'; hasLiveForm = false; }
 const fieldLabels = reg.labels || {};
 for (const [k, v] of Object.entries(fieldLabels)) need(fields.includes(k) && typeof v === 'string' && v.length <= 40, `registration.labels.${k} must name a field in registration.fields and be up to 40 characters`);
 need(reg.partnerConsent === undefined || (typeof reg.partnerConsent === 'string' && reg.partnerConsent.length <= 600), 'registration.partnerConsent must be plain text up to 600 characters (an optional checkbox, e.g. sharing details with co-hosts)');
@@ -156,6 +162,7 @@ if (errors.length) die(`event.json has problems:\n  - ${errors.join('\n  - ')}`)
 const preview = argv.includes('--preview') || regState === 'inactive';
 if (regState === 'inactive') warn(mode === 'sheets'
   ? 'Google Sheets chosen but registration.endpoint is empty: building a PREVIEW with registration inactive (sheets-registration/SETUP.md)'
+  : mode === 'email' ? 'Email chosen but registration.accessKey is empty: building a PREVIEW with registration inactive. Get a free access key at web3forms.com (enter your email; the key arrives in your inbox).'
   : 'No registration route chosen: building a PREVIEW with registration inactive. Set registration.mode to "sheets" or "external".');
 
 // ---------- output folder ownership ----------
@@ -267,7 +274,7 @@ writeFileSync(join(STAGE, 'assets/css/site.css'), [
 ].join('\n'));
 copyFileSync(join(ENGINE, 'tokens', 'locale.js'), join(STAGE, 'assets/js/locale.js'));
 copyFileSync(join(SKILL, 'client', 'countdown.js'), join(STAGE, 'assets/js/countdown.js'));
-if (regState === 'sheets') copyFileSync(join(SHEETS, 'client', 'register.js'), join(STAGE, 'assets/js/register.js'));
+if (hasLiveForm) copyFileSync(join(SHEETS, 'client', 'register.js'), join(STAGE, 'assets/js/register.js'));
 
 // Images supplied by the organiser (paths relative to event.json)
 const copyImg = (p) => { if (!p) return ''; const src = resolve(BASE, p); if (!existsSync(src)) die(`image not found: ${p} (looked in ${src}). The previous build was left untouched.`); const name = basename(src); copyFileSync(src, join(STAGE, 'assets/img', name)); return `assets/img/${name}`; };
@@ -358,7 +365,7 @@ const registerHref = (pageId) => (regState === 'external' && placement !== 'page
   : pageId === 'register' ? '#register' : pageId === 'home' && placement !== 'page' ? '#register' : hasRegisterPage ? 'register.html' : 'index.html#register');
 const view = (pageId) => ({
   lang: htmlLang, dir: T._meta.dir, year: new Date().getFullYear(), preview,
-  page: { id: pageId, title: pageId === 'home' ? `${ev.name} | ${typeLabel}` : `${pageId === 'thanks' ? t('thanks.title') : pageId === 'register' ? t('form.title') : pagesAll[pageId][1]} · ${ev.name}`, description: (ev.summary || ev.tagline || ev.name).slice(0, 155), hasForm: regState === 'sheets' && (pageId === 'register' || (pageId === 'home' && placement !== 'page')), isHome: pageId === 'home' },
+  page: { id: pageId, title: pageId === 'home' ? `${ev.name} | ${typeLabel}` : `${pageId === 'thanks' ? t('thanks.title') : pageId === 'register' ? t('form.title') : pagesAll[pageId][1]} · ${ev.name}`, description: (ev.summary || ev.tagline || ev.name).slice(0, 155), hasForm: hasLiveForm && (pageId === 'register' || (pageId === 'home' && placement !== 'page')), isHome: pageId === 'home' },
   site: { multiPage: ev.format === 'site', hasNav: true, primary: primaryNav(pageId), secondary: secondaryNav, pages: [...primaryNav(pageId), ...secondaryNav.map((n) => ({ ...n, external: true }))] },
   description: (() => {
     // Plain text: paragraphs separated by blank lines; a block whose lines all start with "- " becomes a list.
@@ -391,7 +398,7 @@ const view = (pageId) => ({
     onlineText: ev.online ? t('venue.online_only', { platform: ev.online.platform }) : '' },
   faq: ev.faq || [],
   organiser: { ...ev.organiser, socialLinks: Object.entries(ev.organiser.social || {}).map(([k, url]) => ({ url, label: SOCIAL[k], icon: `brand-${k}` })), websiteLabel: (ev.organiser.website || '').replace(/^https?:\/\//, '').replace(/\/$/, '') },
-  registration: { title: isOnline ? t('form.title_webinar') : t('form.title'), anchorId: 'register', cardHtml: '', endpoint: reg.endpoint || '', consentHtml, externalUrl: reg.externalUrl || '', externalNote: provider ? t('reg.external_note', { provider }) : '', externalCta: provider ? t('reg.external_cta', { provider }) : '',
+  registration: { title: isOnline ? t('form.title_webinar') : t('form.title'), anchorId: 'register', cardHtml: '', endpoint: regState === 'email' ? 'https://api.web3forms.com/submit' : (reg.endpoint || ''), provider: regState === 'email' ? 'web3forms' : '', accessKey: regState === 'email' ? reg.accessKey : '', notifySubject: `New registration: ${ev.name}`, consentHtml, externalUrl: reg.externalUrl || '', externalNote: provider ? t('reg.external_note', { provider }) : '', externalCta: provider ? t('reg.external_cta', { provider }) : '',
     fields: fields.map((f) => ({ name: f, label: fieldLabels[f] || t(FIELD[f][0]), type: FIELD[f][1], autocomplete: FIELD[f][2], required: required.has(f), wide: f === 'email' || f === 'address', optionalLabel: t('form.optional') })),
     partnerConsent: reg.partnerConsent || '', closedMessage: reg.closedMessage || t('reg.closed') },
   partners: partners.length ? partners : null,
@@ -412,7 +419,7 @@ const view = (pageId) => ({
 const partials = Object.fromEntries(readdirSync(join(SKILL, 'components')).filter((f) => f.endsWith('.html')).map((f) => [basename(f, '.html'), readFileSync(join(SKILL, 'components', f), 'utf8')]));
 const render = createRenderer({ partials, strings: T, iconHref: 'assets/icons/sprite.svg' });
 const d = { header: `header-${ev.design?.header || 'bar'}`, hero: `hero-${heroVariant}`, agenda: `agenda-${ev.design?.agenda || 'timeline'}`, speakers: `speakers-${ev.design?.speakers || 'grid'}`,
-  card: `reg-card-${regState}` };
+  card: `reg-card-${regState === 'email' ? 'sheets' : regState}` };
 const regSection = 'register-section';
 // Home sections follow the recipe (or the default order); a section only appears when it has content.
 const present = { hero: true, countdown: true, about: true, description: true, keynote: keynotes.length > 0, themes: !!(ev.themes?.items ?? ev.themes)?.length, takeaways: !!(ev.takeaways?.items ?? ev.takeaways)?.length,
@@ -475,9 +482,9 @@ rmSync(OLD, { recursive: true, force: true });
 
 ok(`${ev.format === 'site' ? 'Event website' : 'Landing page'} "${ev.name}" (${htmlLang}) → ${OUT}`);
 ok(`Pages: ${written.join(', ')} · event.ics · ${used.size} icons · fonts: ${[headingFamily, bodyFamily, T._meta.font].filter(Boolean).join(', ')}`);
-ok(`Registration: ${{ sheets: 'built-in form → Google Sheet', external: `link to ${provider} (they handle registration and confirmation; no thank-you page)`, inactive: 'INACTIVE (preview)', closed: 'CLOSED (message shown, no form)' }[regState]}${['external', 'closed'].includes(regState) ? '' : ` · thank-you text: ${thankYou ? "organiser's" : preview ? 'placeholder (preview only)' : 'neutral fallback'}`}`);
+ok(`Registration: ${{ sheets: 'built-in form → Google Sheet', email: 'built-in form → your inbox (Web3Forms free plan: 250 registrations a month; keep the emails, Web3Forms keeps 30 days)', external: `link to ${provider} (they handle registration and confirmation; no thank-you page)`, inactive: 'INACTIVE (preview)', closed: 'CLOSED (message shown, no form)' }[regState]}${['external', 'closed'].includes(regState) ? '' : ` · thank-you text: ${thankYou ? "organiser's" : preview ? 'placeholder (preview only)' : 'neutral fallback'}`}`);
 results.forEach((r) => ok(r));
 if (regState === 'sheets') { const req = fields.filter((f) => required.has(f)); console.log(`\nGoogle Sheets: set CONFIG.REQUIRED in Code.gs to ${JSON.stringify(req)} so the sheet refuses incomplete sign-ups too.`); }
 if (upgrades.length) console.log(`\n↑ Skipped, available with Crowdella (${config.crowdellaUrl}/pricing):\n${upgrades.map((k) => `  - ${k}: ${config.upgradeKeys[k]}`).join('\n')}`);
-if (preview) console.log('\nPREVIEW build: not ready to publish. ' + (regState !== 'inactive' ? 'Rebuild without --preview to publish.' : mode === 'sheets' ? 'Add your Apps Script /exec URL as registration.endpoint (sheets-registration/SETUP.md) and rebuild.' : 'Choose a registration route (Google Sheets or an external page) and rebuild.') + (thankYou || regState === 'external' ? '' : ' Add registration.thankYouMessage to replace the thank-you placeholder.'));
+if (preview) console.log('\nPREVIEW build: not ready to publish. ' + (regState !== 'inactive' ? 'Rebuild without --preview to publish.' : mode === 'email' ? 'Add your Web3Forms access key as registration.accessKey and rebuild.' : mode === 'sheets' ? 'Add your Apps Script /exec URL as registration.endpoint (sheets-registration/SETUP.md) and rebuild.' : 'Choose a registration route (Google Sheets or an external page) and rebuild.') + (thankYou || regState === 'external' ? '' : ' Add registration.thankYouMessage to replace the thank-you placeholder.'));
 else console.log(`\nReady to publish: upload the "${basename(OUT)}" folder to any static host (Netlify, GitHub Pages, your own web server).`);

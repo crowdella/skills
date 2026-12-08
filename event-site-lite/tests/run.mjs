@@ -383,6 +383,21 @@ t('FAQ and a multi-day agenda work on the sponsored-event recipe', () => {
   expect(read(out, 'venue.html').includes('Is parking available?') && read(out, 'contact.html').includes('Is parking available?'), 'faq');
 });
 
+// ---------- email registration (Web3Forms) ----------
+const KEY = '11111111-2222-4333-8444-555555555555';
+t('email mode: live form posting to Web3Forms with the access key, form script included, publish-ready, thank-you page', () => {
+  const out = join(tmp, 'em-1'); const r = build(conclave((e) => ({ ...e, registration: { ...e.registration, mode: 'email', accessKey: KEY } })), out); okBuild(r);
+  const h = read(out, 'register.html');
+  expect(h.includes('data-endpoint="https://api.web3forms.com/submit"') && h.includes('data-provider="web3forms"') && h.includes(`data-access-key="${KEY}"`) && h.includes('data-subject="New registration: FinTech Leaders Conclave 2027"'), 'form attrs');
+  expect(h.includes('assets/js/register.js') && existsSync(join(out, 'assets/js/register.js')) && existsSync(join(out, 'thank-you.html')) && !h.includes('data-registration-inactive') && /your inbox/.test(r.stdout) && !/CONFIG\.REQUIRED/.test(r.stdout), 'publish');
+});
+t('email mode without a key: preview with registration inactive and how to get a key; bad key refused', () => {
+  const r = build(conclave((e) => ({ ...e, registration: { ...e.registration, mode: 'email' } })), join(tmp, 'em-2'));
+  expect(r.status === 0 && /web3forms\.com/.test(r.stderr + r.stdout) && read(join(tmp, 'em-2'), 'register.html').includes('data-registration-inactive'), r.stdout + r.stderr);
+  const r2 = build(conclave((e) => ({ ...e, registration: { ...e.registration, mode: 'email', accessKey: 'my-key' } })), join(tmp, 'em-3'));
+  expect(r2.status === 1 && /registration.accessKey/.test(r2.stderr), r2.stderr);
+});
+
 // ---------- other guards ----------
 t('premium design variant is refused', () => {
   const r = build(summit((e) => ({ ...withSheets(e), design: { hero: 'video' } })), join(tmp, 'x-v1'));

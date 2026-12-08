@@ -1,4 +1,4 @@
-// Crowdella free event kit: registration form → Google Sheet (Apps Script web app). ~2 KB, no dependencies.
+// Crowdella free event kit: registration form → Google Sheet (Apps Script web app) or, in email mode, your inbox via Web3Forms. No dependencies.
 // Markup: <form data-register data-endpoint="https://script.google.com/macros/s/…/exec" data-event="<event id>"
 //   data-thanks="thank-you.html" data-msg-required="…" data-msg-email="…" data-msg-consent="…"
 //   data-msg-duplicate="…" data-msg-error="…" data-msg-ratelimited="…" data-msg-unavailable="…" data-msg-sending="…">
@@ -56,6 +56,23 @@
       const button = form.querySelector('[type="submit"]');
       const label = button?.textContent;
       if (button) { button.disabled = true; button.textContent = msg('Sending') || label; }
+      if (form.dataset.provider === 'web3forms') {
+        // Email mode (Web3Forms): no server of our own, so the bot checks happen here.
+        if (data.website) { location.href = form.dataset.thanks || 'thank-you.html'; return; } // honeypot filled: pretend success
+        if (data.elapsed_ms < 2500) { setStatus(msg('Error'), 'error'); if (button) { button.disabled = false; button.textContent = label; } return; } // too fast to be a person
+        delete data.website; delete data.elapsed_ms;
+        const payload = { access_key: form.dataset.accessKey, subject: form.dataset.subject || 'New registration', from_name: document.title, replyto: data.email, ...data };
+        try {
+          const res = await fetch(form.dataset.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
+          const out = await res.json().catch(() => ({}));
+          if (res.ok && out.success) { location.href = form.dataset.thanks || 'thank-you.html'; return; }
+          if (res.status === 429) setStatus(msg('Ratelimited') || msg('Error'), 'warning');
+          else if (res.status === 400 || res.status === 401 || res.status === 403) { setStatus(msg('Unavailable') || msg('Error'), 'error'); console.warn('Registration setup problem (check registration.accessKey):', out.message || res.status); }
+          else setStatus(msg('Error'), 'error');
+        } catch (e) { setStatus(msg('Error'), 'error'); }
+        finally { if (button) { button.disabled = false; button.textContent = label; } }
+        return;
+      }
       try {
         // text/plain keeps this a "simple" request: no CORS preflight, which Apps Script can't answer.
         const res = await fetch(endpoint, { method: 'POST', body: JSON.stringify(data), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow' });

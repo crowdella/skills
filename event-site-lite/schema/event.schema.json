@@ -421,9 +421,10 @@
         "mode": {
           "enum": [
             "sheets",
+            "email",
             "external"
           ],
-          "description": "sheets = built-in form → your Google Sheet; external = Register links to your Zoom, Teams, Google Forms or other registration page. Leave out to build a preview with registration inactive."
+          "description": "sheets: built-in form → your Google Sheet (Apps Script). email: built-in form → your inbox via Web3Forms (free, 250/month). external: Register links to your Zoom, Teams, Google Forms, Microsoft Forms or other page."
         },
         "endpoint": {
           "type": "string",
@@ -516,6 +517,11 @@
           "type": "string",
           "maxLength": 600,
           "description": "Your own consent wording; must include {privacy_policy}, and {terms} if you have terms. Default: agree to the terms and privacy policy and to data processing for this event."
+        },
+        "accessKey": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F-]{36}$",
+          "description": "Email mode: the free Web3Forms access key emailed to you at web3forms.com."
         }
       }
     },

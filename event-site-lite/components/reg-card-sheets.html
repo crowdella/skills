@@ -1,4 +1,4 @@
-<form class="reg-card register-form" id="{{registration.anchorId}}" data-register data-endpoint="{{registration.endpoint}}" data-event="{{event.id}}" data-thanks="thank-you.html"
+<form class="reg-card register-form" id="{{registration.anchorId}}" data-register data-endpoint="{{registration.endpoint}}"{{#if registration.provider}} data-provider="{{registration.provider}}" data-access-key="{{registration.accessKey}}" data-subject="{{registration.notifySubject}}"{{/if}} data-event="{{event.id}}" data-thanks="thank-you.html"
   data-msg-required="{{t "form.required"}}" data-msg-email="{{t "form.invalid_email"}}" data-msg-consent="{{t "form.required"}}"
   data-msg-duplicate="{{t "form.already_registered"}}" data-msg-error="{{t "form.error"}}" data-msg-ratelimited="{{t "form.rate_limited"}}"
   data-msg-unavailable="{{t "form.unavailable"}}" data-msg-sending="{{t "form.submitting"}}" novalidate aria-labelledby="register-title">

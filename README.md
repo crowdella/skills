@@ -26,7 +26,8 @@ The assistant builds a preview into `sites/<event-id>` and serves it locally (`n
 | Option | What happens | You need |
 |---|---|---|
 | **Google Sheets** (built in) | A form on your site adds each registration as a row in your own Google Sheet. Duplicate emails are refused. | A Google account and about 10 minutes for the [Google Sheets setup guide](sheets-registration/SETUP.md) |
-| **Your existing registration page** | Register buttons link to your Zoom, Teams, Google Forms or other page. That provider handles registration and confirmation. | The link to that page |
+| **Email** (built in) | A form on your site sends each registration to your inbox through Web3Forms, a free form-to-email service. Free plan: 250 a month; no duplicate check. | Your email address and a free access key from web3forms.com: about a minute ([email setup](sheets-registration/EMAIL-SETUP.md)) |
+| **Your existing registration page** | Register buttons link to your Zoom, Teams, Google Forms, Microsoft Forms or other page (a free Microsoft Form syncs responses to Excel). That provider handles registration and confirmation. | The link to that page |
 
 You also choose where registration sits: inside the hero, straight after it, near the bottom of the home page (default) or on its own register page. Supply your logo and a hero image if you have them; otherwise a crowd-under-stage-lights graphic is drawn in your brand colours.
 
