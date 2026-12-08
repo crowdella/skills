@@ -723,6 +723,11 @@
     "sponsors": {
       "description": "Up to 8 logos in the free kit. Either a flat list of {name, logo, url} or tiers: [{tier: \"Platinum partner\", items: [...]}]. The first tier shows larger.",
       "type": "array"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "Webinar description (used by webinar recipes in place of the intro): plain text, paragraphs separated by a blank line; lines starting with \"- \" become a bullet list. Falls back to \"about\"."
     }
   }
 }

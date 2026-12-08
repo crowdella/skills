@@ -330,6 +330,13 @@ t('event layout keeps the event form title', () => {
   const out = join(tmp, 'wb-2'); okBuild(build(conclave(), out)); expect(read(out, 'index.html').includes('Register for this event') && !read(out, 'index.html').includes('live webinar'), 'title');
 });
 
+t('webinar description block replaces "You\'re invited": paragraphs, bullet list with intro line, escaped text, session card', () => {
+  const out = join(tmp, 'wb-3'); okBuild(build(write({ ...example('webinar-media-en.json'), description: 'First <b>para</b>.\n\nYou will see:\n- One\n- Two & three\n\nLast.' }), out)); const h = read(out, 'index.html');
+  const d = h.slice(h.indexOf('class="section description"'), h.indexOf('</section>', h.indexOf('class="section description"')));
+  expect(d.includes('About this webinar') && d.includes('class="description__lead">First &lt;b&gt;para&lt;/b&gt;.') && /<p>You will see:<\/p><ul class="description__list"><li>One<\/li><li>Two &amp; three<\/li><\/ul>/.test(d) && d.includes('<p>Last.</p>'), d.slice(0, 600));
+  expect(d.includes('session-card') && d.includes('45 minutes') && d.includes('Register for this live webinar') && !h.includes('class="section about"'), 'card');
+});
+
 // ---------- other guards ----------
 t('premium design variant is refused', () => {
   const r = build(summit((e) => ({ ...withSheets(e), design: { hero: 'video' } })), join(tmp, 'x-v1'));

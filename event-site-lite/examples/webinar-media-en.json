@@ -4,7 +4,6 @@
   "name": "Cut AI Tool Sprawl with a Unified Agent Control Plane",
   "tagline": "A 45-minute live session on governing AI agents across the enterprise.",
   "summary": "A live webinar for CIOs, CISOs and AI leaders on bringing visibility, governance and security to AI agents.",
-  "aboutTitle": "You're invited",
   "about": [
     "AI initiatives are accelerating, and so is tool sprawl: gaps in visibility, governance and security across teams.",
     "In this session, see how a control plane approach brings AI agents under one view, reduces operational risk and makes outcomes more reliable."
@@ -110,5 +109,6 @@
     "partnerConsent": "This webinar is co-hosted by Meridian Business Media and Cloudline. Both may contact me about related products and events. I can unsubscribe at any time.",
     "thankYouMessage": "You're registered. Your joining link will arrive by email from Zoom."
   },
-  "shortName": "Agent Control Plane webinar"
+  "shortName": "Agent Control Plane webinar",
+  "description": "AI initiatives are accelerating across the enterprise, and so is tool sprawl. Every team picks its own assistants, copilots and agents, and IT is left with gaps in visibility, governance and security.\n\nIn this 45-minute session, Cloudline and a practising CIO show how a unified control plane brings every AI agent under one view: who built it, what it can touch, what it did, and what it cost.\n\nYou'll see:\n- A live demo of agents from three vendors governed from one console\n- How Apex Manufacturing cut duplicate AI spend in its first quarter\n- A practical checklist for audit, access control and incident response\n\nThere will be 10 minutes for your questions at the end. The session is recorded for registered attendees."
 }

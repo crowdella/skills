@@ -131,5 +131,6 @@
   "webinar.live": "Live webinar",
   "webinar.live_now": "Live now",
   "webinar.ended": "This webinar has ended",
-  "webinar.presenters": "Presenters"
+  "webinar.presenters": "Presenters",
+  "webinar.about": "About this webinar"
 }

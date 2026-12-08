@@ -169,7 +169,7 @@
       "placement": "hero",
       "home": [
         "hero",
-        "about",
+        "description",
         "takeaways",
         "speakers",
         "audience",
@@ -222,7 +222,7 @@
       "placement": "hero",
       "home": [
         "hero",
-        "about",
+        "description",
         "takeaways",
         "speakers",
         "audience",

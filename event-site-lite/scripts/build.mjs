@@ -345,6 +345,21 @@ const view = (pageId) => ({
   lang: htmlLang, dir: T._meta.dir, year: new Date().getFullYear(), preview,
   page: { id: pageId, title: pageId === 'home' ? `${ev.name} | ${typeLabel}` : `${pageId === 'thanks' ? t('thanks.title') : pageId === 'register' ? t('form.title') : pagesAll[pageId][1]} · ${ev.name}`, description: (ev.summary || ev.tagline || ev.name).slice(0, 155), hasForm: regState === 'sheets' && (placement === 'page' ? pageId === 'register' : pageId === 'home'), isHome: pageId === 'home' },
   site: { multiPage: ev.format === 'site', hasNav: true, primary: primaryNav(pageId), secondary: secondaryNav, pages: [...primaryNav(pageId), ...secondaryNav.map((n) => ({ ...n, external: true }))] },
+  description: (() => {
+    // Plain text: paragraphs separated by blank lines; a block whose lines all start with "- " becomes a list.
+    const src = typeof ev.description === 'string' ? ev.description : (ev.about?.length ? ev.about : [ev.summary].filter(Boolean)).join('\n\n');
+    const blocks = [];
+    for (const chunk of src.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)) {
+      let para = [], list = [];
+      const flushP = () => { if (para.length) blocks.push({ text: para.join(' '), lead: blocks.length === 0 }); para = []; };
+      const flushL = () => { if (list.length) blocks.push({ list }); list = []; };
+      for (const line of chunk.split('\n').map((l) => l.trim()).filter(Boolean)) {
+        if (/^[-•*]\s+/.test(line)) { flushP(); list.push(line.replace(/^[-•*]\s+/, '')); } else { flushL(); para.push(line); }
+      }
+      flushP(); flushL();
+    }
+    return { title: ev.aboutTitle || t('webinar.about'), blocks };
+  })(),
   keynotes, sponsorGroups, sponsorCta, presentersInline: isWebinarHero ? speakers.slice(0, 3) : [], speakersTitle: isWebinarHero ? t('webinar.presenters') : t('speakers.title'),
   brand: { logo, name: ev.organiser.name },
   event: { ...ev, shortName: ev.shortName || ev.name, longTitle: [...ev.name].length > 42, durationText, logoSrc: eventLogo, tags: [ev.edition, ev.hashtag].filter(Boolean), start: ev.start, timezone: tz, dateText, timeText, placeText, typeLabel, isOnline, free: ev.free !== false, localTemplate: t('agenda.your_time') },
@@ -381,7 +396,7 @@ const d = { header: `header-${ev.design?.header || 'bar'}`, hero: `hero-${heroVa
   card: `reg-card-${regState}` };
 const regSection = 'register-section';
 // Home sections follow the recipe (or the default order); a section only appears when it has content.
-const present = { hero: true, countdown: true, about: true, keynote: keynotes.length > 0, themes: !!(ev.themes?.items ?? ev.themes)?.length, takeaways: !!(ev.takeaways?.items ?? ev.takeaways)?.length,
+const present = { hero: true, countdown: true, about: true, description: true, keynote: keynotes.length > 0, themes: !!(ev.themes?.items ?? ev.themes)?.length, takeaways: !!(ev.takeaways?.items ?? ev.takeaways)?.length,
   speakers: others.length > 0, sponsors: has.sponsors, agenda: has.agenda, audience: !!(ev.audience?.roles ?? ev.audience)?.length, venue: true, faq: !!ev.faq?.length };
 const onPages = ev.format === 'site' ? new Set(['agenda', 'venue', 'faq']) : new Set(); // these get their own page on a site
 const COMPONENT = { hero: d.hero, speakers: d.speakers, agenda: d.agenda };
