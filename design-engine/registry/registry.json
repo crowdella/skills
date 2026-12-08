@@ -17,7 +17,7 @@
       "licenseFile": "licenses/lucide-static.LICENSE.txt",
       "copyright": "Copyright (c) 2026 Lucide Icons and Contributors",
       "homepage": "https://lucide.dev",
-      "checked": "2026-12-04"
+      "checked": "2026-12-08"
     },
     "@tabler/icons": {
       "package": "@tabler/icons",
@@ -11336,6 +11336,20 @@
       "sha256": "6e0603e33e6e0615685bd688be48af9c5fa00bb25c039c752e84a201f049d919",
       "credit": null,
       "added": "2026-12-04"
+    },
+    {
+      "path": "assets/icons/lucide/phone.svg",
+      "type": "icon",
+      "family": "lucide",
+      "weight": null,
+      "style": "line",
+      "name": "phone",
+      "source": "lucide-static",
+      "version": "1.87.0",
+      "license": "ISC",
+      "sha256": "134cf8cfe5ab9680cd826817d72adee32c0bd434cef4597cb83cff32abf3a0f3",
+      "credit": null,
+      "added": "2026-12-08"
     },
     {
       "path": "assets/icons/lucide/play.svg",

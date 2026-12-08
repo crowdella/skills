@@ -136,7 +136,15 @@ const sponsorCount = sponsorGroups.reduce((n, g) => n + g.items.length, 0);
 need(sponsorCount <= L.sponsorLogos, `sponsors: up to ${L.sponsorLogos} logos in the free kit (you have ${sponsorCount}); unlimited logos and sponsor profiles come with Crowdella`);
 for (const g of sponsorGroups) for (const x of g.items) need(x.name && (!x.url || /^https:\/\//.test(x.url)), 'each sponsor needs "name" (logo optional); "url" must be https');
 for (const p of ev.pages || []) need(config.formats.site.includes(p), `pages: "${p}" is not a page in the free kit (${config.formats.site.join(', ')})`);
-const upgrades = Object.keys(config.upgradeKeys).filter((k) => ev[k] !== undefined);
+for (const sp of ev.speakers || []) {
+  need(!sp.url || /^https:\/\//.test(sp.url), `speaker "${sp.name}": url must be https (their official profile page)`);
+  need(!sp.linkedin || /^https:\/\/([a-z]+\.)?linkedin\.com\//.test(sp.linkedin), `speaker "${sp.name}": linkedin must be a https://www.linkedin.com/… address`);
+}
+list(ev.contacts, L.contacts, 'contacts');
+for (const ct of ev.contacts || []) need(ct.label && (ct.email || ct.phone) && (!ct.email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ct.email)), 'each contact needs "label" (e.g. "Sponsorship") and an email or phone; email must be valid');
+need(reg.consentText === undefined || (typeof reg.consentText === 'string' && reg.consentText.length <= 600 && reg.consentText.includes('{privacy_policy}')), 'registration.consentText must be up to 600 characters and include {privacy_policy} (and {terms} if you have terms)');
+if ((ev.agenda || []).some((a) => a.track)) { warn('agenda items have "track": multi-track agendas are a Crowdella feature; tracks are ignored and sessions are listed in time order'); }
+const upgrades = Object.keys(config.upgradeKeys).filter((k) => ev[k] !== undefined || (k === 'multiTrack' && (ev.agenda || []).some((a) => a.track)));
 const placement = reg.placement || 'bottom';
 need(['hero', 'after-hero', 'bottom', 'page'].includes(placement), 'registration.placement must be "hero" (form inside the hero), "after-hero", "bottom" (default) or "page" (its own register.html)');
 need(!(placement === 'page' && ev.format === 'landing'), 'registration.placement "page" needs format "site"; a landing page keeps registration on the page (use "hero", "after-hero" or "bottom")');
@@ -197,6 +205,7 @@ const ticket = {
 // ---------- agenda ----------
 const TYPE_KEYS = { keynote: 'agenda.keynote', panel: 'agenda.panel', workshop: 'agenda.workshop', break: 'agenda.break', lunch: 'agenda.lunch' };
 const byName = new Map((ev.speakers || []).map((s) => [s.name, s]));
+const slugify = (n) => n.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
 const days = [];
 for (const a of [...(ev.agenda || [])].sort((x, y) => new Date(x.start) - new Date(y.start))) {
   const s = new Date(a.start), e = new Date(a.end); const key = dayKey(s);
@@ -205,7 +214,7 @@ for (const a of [...(ev.agenda || [])].sort((x, y) => new Date(x.start) - new Da
   for (const n of a.speakers || []) if (!byName.has(n)) warn(`agenda "${a.title}" names unknown speaker "${n}"`);
   day.items.push({ start: a.start, time: timeRange(s, e), title: a.title || (TYPE_KEYS[a.type] ? t(TYPE_KEYS[a.type]) : ''),
     typeLabel: ['keynote', 'panel', 'workshop'].includes(a.type) ? t(TYPE_KEYS[a.type]) : '', isBreak: ['break', 'lunch'].includes(a.type),
-    description: a.description || '', speakerNames: (a.speakers || []).join(', ') });
+    description: a.description || '', speakerNames: (a.speakers || []).join(', '), speakerLinks: (a.speakers || []).map((n, i) => ({ name: n, sep: i ? ', ' : '', slug: slugify(n) })) });
 }
 days.forEach((d, i) => { d.label = `${t('agenda.day', { n: i + 1 })} · ${fmt({ weekday: 'long', month: 'long', day: 'numeric' }).format(d.date)}`; });
 
@@ -278,7 +287,7 @@ if (credit && (!credit.name || (credit.url && !/^https:\/\//.test(credit.url))))
 const HONORIFIC = /^(dr|prof|professor|mr|mrs|ms|mx|sir|dame|rev|hon)\.?$/i;
 // CJK names: first character of the family name (佐藤 美咲 → 佐). Others: first letters of first and last name, skipping titles.
 const initials = (n) => { const w = n.split(/\s+/).filter((x) => x && !HONORIFIC.test(x)); if (/[぀-ヿ㐀-鿿가-힯]/.test(n)) return [...w[0]][0]; return (w.length > 1 ? [w[0], w[w.length - 1]] : w).map((x) => [...x][0]).join('').toUpperCase(); };
-const speakers = (ev.speakers || []).map((s) => ({ ...s, role: [s.title, s.company].filter(Boolean).join(', '), initials: initials(s.name), photo: copyImg(s.photo), photoAlt: s.photo ? (s.photoAlt || s.name) : '' }));
+const speakers = (ev.speakers || []).map((s) => ({ ...s, slug: slugify(s.name), role: [s.title, s.company].filter(Boolean).join(', '), initials: initials(s.name), photo: copyImg(s.photo), photoAlt: s.photo ? (s.photoAlt || s.name) : '' }));
 const heroSpeakers = { list: speakers.slice(0, 4), names: speakers.length ? speakers.slice(0, 2).map((x) => x.name).join(', ') + (speakers.length > 2 ? ` +${speakers.length - 2}` : '') : '' };
 const FIELD = { first_name: ['form.first_name', 'text', 'given-name'], last_name: ['form.last_name', 'text', 'family-name'], email: ['form.email', 'email', 'email'],
   company: ['form.company', 'text', 'organization'], job_title: ['form.job_title', 'text', 'organization-title'], phone: ['form.phone', 'tel', 'tel'], country: ['form.country', 'text', 'country-name'],
@@ -286,9 +295,11 @@ const FIELD = { first_name: ['form.first_name', 'text', 'given-name'], last_name
 const partners = (ev.partners || []).map((p) => ({ ...p, logo: copyImg(p.logo) }));
 for (const g of sponsorGroups) g.items = g.items.map((x) => ({ ...x, logo: copyImg(x.logo) }));
 const eventLogo = copyImg(ev.logo);
-const required = new Set([...config.registrationFields.alwaysRequired, ...(reg.required || [])]);
+const required = new Set([...config.registrationFields.alwaysRequired, ...(reg.required ?? (reg.fields ? [] : config.registrationFields.defaultRequired))]);
 const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const consentHtml = reg.privacyUrl ? h(t('form.consent')).replace('{privacy_policy}', `<a href="${h(reg.privacyUrl)}" target="_blank" rel="noopener">${h(t('form.privacy_policy'))}</a>`) : '';
+const consentSrc = reg.consentText || (reg.termsUrl ? t('form.consent_terms') : t('form.consent'));
+const consentHtml = reg.privacyUrl ? h(consentSrc).replace('{privacy_policy}', `<a href="${h(reg.privacyUrl)}" target="_blank" rel="noopener">${h(t('form.privacy_policy'))}</a>`)
+  .replace('{terms}', reg.termsUrl ? `<a href="${h(reg.termsUrl)}" target="_blank" rel="noopener">${h(t('form.terms'))}</a>` : h(t('form.terms'))) : '';
 const provider = reg.externalProvider || (regState === 'external' ? new URL(reg.externalUrl).hostname.replace(/^www\./, '') : '');
 // Built-in hero art: a crowd under stage lights, drawn in the brand's colours (deterministic per event).
 const mixHex = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
@@ -340,10 +351,12 @@ const primaryNav = (pageId) => ev.format === 'site'
 const secondaryNav = (ev.navLinks || []).map((n) => ({ href: n.url, label: n.label, kind: n.kind || '' }));
 const sponsorCta = (ev.navLinks || []).find((n) => n.kind === 'sponsor') || null;
 const eventForIcs = { ...ev, url: ev.url };
-const registerHref = (pageId) => (regState === 'external' && placement !== 'page' ? reg.externalUrl : placement === 'page' ? 'register.html' : pageId === 'home' ? '#register' : 'index.html#register');
+const hasRegisterPage = (ev.format === 'site' && regState !== 'external') || placement === 'page';
+const registerHref = (pageId) => (regState === 'external' && placement !== 'page' ? reg.externalUrl
+  : pageId === 'register' ? '#register' : pageId === 'home' && placement !== 'page' ? '#register' : hasRegisterPage ? 'register.html' : 'index.html#register');
 const view = (pageId) => ({
   lang: htmlLang, dir: T._meta.dir, year: new Date().getFullYear(), preview,
-  page: { id: pageId, title: pageId === 'home' ? `${ev.name} | ${typeLabel}` : `${pageId === 'thanks' ? t('thanks.title') : pageId === 'register' ? t('form.title') : pagesAll[pageId][1]} · ${ev.name}`, description: (ev.summary || ev.tagline || ev.name).slice(0, 155), hasForm: regState === 'sheets' && (placement === 'page' ? pageId === 'register' : pageId === 'home'), isHome: pageId === 'home' },
+  page: { id: pageId, title: pageId === 'home' ? `${ev.name} | ${typeLabel}` : `${pageId === 'thanks' ? t('thanks.title') : pageId === 'register' ? t('form.title') : pagesAll[pageId][1]} · ${ev.name}`, description: (ev.summary || ev.tagline || ev.name).slice(0, 155), hasForm: regState === 'sheets' && (pageId === 'register' || (pageId === 'home' && placement !== 'page')), isHome: pageId === 'home' },
   site: { multiPage: ev.format === 'site', hasNav: true, primary: primaryNav(pageId), secondary: secondaryNav, pages: [...primaryNav(pageId), ...secondaryNav.map((n) => ({ ...n, external: true }))] },
   description: (() => {
     // Plain text: paragraphs separated by blank lines; a block whose lines all start with "- " becomes a list.
@@ -358,15 +371,19 @@ const view = (pageId) => ({
       }
       flushP(); flushL();
     }
-    return { title: ev.aboutTitle || t('webinar.about'), blocks };
+    return { title: ev.aboutTitle || (isWebinarHero ? t('webinar.about') : t('about.title')), blocks };
   })(),
-  keynotes, sponsorGroups, sponsorCta, presentersInline: isWebinarHero ? speakers.slice(0, 3) : [], speakersTitle: isWebinarHero ? t('webinar.presenters') : t('speakers.title'),
+  keynotes: keynotes.map((x) => ({ ...x, href: ev.format === 'site' && pageId !== 'speakers' ? `speakers.html#speaker-${x.slug}` : (x.url || '') })), sponsorGroups, sponsorCta, presentersInline: isWebinarHero ? speakers.slice(0, 3) : [], speakersTitle: isWebinarHero ? t('webinar.presenters') : t('speakers.title'),
   brand: { logo, name: ev.organiser.name },
-  event: { ...ev, shortName: ev.shortName || ev.name, longTitle: [...ev.name].length > 42, durationText, logoSrc: eventLogo, tags: [ev.edition, ev.hashtag].filter(Boolean), start: ev.start, timezone: tz, dateText, timeText, placeText, typeLabel, isOnline, free: ev.free !== false, localTemplate: t('agenda.your_time') },
+  event: { ...ev, placeIcon: isOnline ? 'video' : 'map-pin', shortName: ev.shortName || ev.name, longTitle: [...ev.name].length > 42, durationText, logoSrc: eventLogo, tags: [ev.edition, ev.hashtag].filter(Boolean), start: ev.start, timezone: tz, dateText, timeText, placeText, typeLabel, isOnline, free: ev.free !== false, localTemplate: t('agenda.your_time') },
   about: (() => { const ps = ev.about?.length ? ev.about : [ev.summary].filter(Boolean); return { title: ev.aboutTitle || t('about.title'), lead: ps[0] || '', rest: ps.slice(1), facts: ev.about_facts || [] }; })(),
   ticket, heroSpeakers,
   agenda: { days, multiDay: days.length > 1, timesIn: t('agenda.times_in', { timezone: tzLong }) },
-  speakers: others, showBio: pageId !== 'home' || ev.format === 'landing',
+  speakers: others.map((x) => ({ ...x, href: ev.format === 'site' && pageId !== 'speakers' ? `speakers.html#speaker-${x.slug}` : (x.url || '') })),
+  speakerBase: ev.format === 'site' && pageId !== 'speakers' ? 'speakers.html' : '',
+  aboutMore: ev.format === 'site' && pageId === 'home' && pageIds.includes('about'),
+  contacts: ev.contacts || [],
+  registerWhy: ((ev.takeaways?.items ?? ev.takeaways) || []).slice(0, 4).map((x) => (typeof x === 'string' ? x : x.title)), showBio: pageId !== 'home' || ev.format === 'landing',
   venue: { ...(ev.venue || {}), addressLine: [ev.venue?.address, ev.venue?.city, ev.venue?.country].filter(Boolean).join(', '),
     mapUrl: ev.venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([ev.venue.name, ev.venue.address, ev.venue.city, ev.venue.country].filter(Boolean).join(', '))}` : '',
     onlineText: ev.online ? t('venue.online_only', { platform: ev.online.platform }) : '' },
@@ -400,12 +417,15 @@ const present = { hero: true, countdown: true, about: true, description: true, k
   speakers: others.length > 0, sponsors: has.sponsors, agenda: has.agenda, audience: !!(ev.audience?.roles ?? ev.audience)?.length, venue: true, faq: !!ev.faq?.length };
 const onPages = ev.format === 'site' ? new Set(['agenda', 'venue', 'faq']) : new Set(); // these get their own page on a site
 const COMPONENT = { hero: d.hero, speakers: d.speakers, agenda: d.agenda };
-const homeOrder = (recipe?.home || config.defaultHome).filter((k) => present[k] && !onPages.has(k)).map((k) => COMPONENT[k] || k);
+const useDescription = ev.format === 'landing' && typeof ev.description === 'string';
+const homeOrder = (recipe?.home || config.defaultHome).map((k) => (k === 'about' && useDescription ? 'description' : k)).filter((k) => present[k] && !onPages.has(k)).map((k) => COMPONENT[k] || k);
 if (placement === 'after-hero') homeOrder.splice(homeOrder.indexOf('countdown') + 1, 0, regSection);
 if (placement === 'bottom') homeOrder.push(regSection); else homeOrder.push('cta-band');
 const SECTIONS = { home: homeOrder };
-if (ev.format === 'site') Object.assign(SECTIONS, { about: ['about', 'cta-band'], agenda: [d.agenda, 'cta-band'], speakers: [...(keynotes.length ? ['keynote'] : []), ...(others.length ? [d.speakers] : []), 'cta-band'],
-  sponsors: ['sponsors', 'cta-band'], venue: ['venue', 'faq', 'cta-band'], contact: ['contact', 'faq', 'cta-band'] });
+if (ev.format === 'site') Object.assign(SECTIONS, { about: ['description', ...['takeaways', 'themes', 'audience'].filter((k) => present[k]), 'cta-band'], agenda: [d.agenda, 'cta-band'], speakers: [...(keynotes.length ? ['keynote'] : []), ...(others.length ? [d.speakers] : []), 'cta-band'],
+  sponsors: ['sponsors', ...(ev.contacts?.length ? ['contact'] : []), 'cta-band'], venue: ['venue', 'faq', 'cta-band'], contact: ['contact', 'faq', 'cta-band'] });
+// A form-first register page for campaigns (social, paid, email) on every multi-page site.
+if (ev.format === 'site' && regState !== 'external') SECTIONS.register = ['register-page'];
 if (placement === 'page') SECTIONS.register = ['register-page'];
 if (!['external', 'closed'].includes(regState)) SECTIONS.thanks = ['thanks']; // external providers show their own confirmation
 

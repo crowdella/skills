@@ -116,13 +116,16 @@
       "title": "Chief Information Officer",
       "company": "Coastal Bank",
       "keynote": true,
-      "bio": "Leads technology for one of India's fastest-growing private banks, from core modernisation to production AI."
+      "bio": "Leads technology for one of India's fastest-growing private banks, from core modernisation to production AI.",
+      "url": "https://example.com/people/ananya-rao",
+      "linkedin": "https://www.linkedin.com/in/example-ananya-rao"
     },
     {
       "name": "Vikram Sethi",
       "title": "Chief Information Security Officer",
       "company": "Shield Insurance",
-      "bio": "Runs security and resilience for a national insurer."
+      "bio": "Runs security and resilience for a national insurer.",
+      "linkedin": "https://www.linkedin.com/in/example-vikram-sethi"
     },
     {
       "name": "Meera Iyer",
@@ -155,23 +158,20 @@
       "company",
       "job_title",
       "department",
-      "city",
-      "pin_code"
+      "address"
     ],
     "required": [
       "phone",
       "company",
-      "job_title",
-      "city"
+      "job_title"
     ],
     "labels": {
-      "phone": "Mobile number",
       "company": "Company name",
-      "job_title": "Designation",
-      "pin_code": "Pin code"
+      "job_title": "Job title"
     },
     "partnerConsent": "I agree that Meridian Business Media may share my details with the event's partners, who may contact me about their products and events. I can opt out at any time.",
-    "thankYouMessage": "Thank you for registering. Our team will confirm your seat by email within two working days."
+    "thankYouMessage": "Thank you for registering. Our team will confirm your seat by email within two working days.",
+    "termsUrl": "https://example.com/terms"
   },
   "recipe": "media-sponsored-event",
   "shortName": "FinTech Leaders Conclave",
@@ -222,7 +222,8 @@
       "tier": "Platinum partner",
       "items": [
         {
-          "name": "Cloudline"
+          "name": "Cloudline",
+          "url": "https://example.com/cloudline"
         }
       ]
     },
@@ -230,13 +231,16 @@
       "tier": "Gold partners",
       "items": [
         {
-          "name": "Ledgerwise"
+          "name": "Ledgerwise",
+          "url": "https://example.com/ledgerwise"
         },
         {
-          "name": "Vaultra"
+          "name": "Vaultra",
+          "url": "https://example.com/vaultra"
         },
         {
-          "name": "Paysphere"
+          "name": "Paysphere",
+          "url": "https://example.com/paysphere"
         }
       ]
     }
@@ -257,6 +261,26 @@
     {
       "title": "Data governance",
       "text": "Trustworthy data for every decision."
+    }
+  ],
+  "description": "Indian banks, insurers and NBFCs are moving AI from pilots into core operations, while the regulator raises the bar on cyber resilience, outsourcing and data protection. Technology leaders have to deliver both at once.\n\nFinTech Leaders Conclave is an evening built for that job. Keynotes and CIO panels focus on what is working in production today, what failed and why, and what to build next.\n\nWhat you will learn:\n- How leading banks move AI models from pilot to production without adding risk or technical debt\n- Practical steps to meet the regulator's expectations on resilience, outsourcing and data protection\n- Where cloud, APIs and platforms pay off in core banking, and where they don't\n- How peers organise data governance so every model can be trusted and audited\n\nSeats are limited and confirmed by the organisers.",
+  "contacts": [
+    {
+      "label": "Sponsorship",
+      "name": "Rohit Desai",
+      "email": "sponsors@example.com",
+      "phone": "+91 22 0000 0001"
+    },
+    {
+      "label": "Delegate registration",
+      "name": "Neha Kulkarni",
+      "email": "delegates@example.com",
+      "phone": "+91 22 0000 0002"
+    },
+    {
+      "label": "Speaking opportunities",
+      "name": "Editorial team",
+      "email": "editorial@example.com"
     }
   ]
 }

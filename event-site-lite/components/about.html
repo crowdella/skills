@@ -4,6 +4,7 @@
     <div class="about__body">
       {{#if about.lead}}<p class="about__lead">{{about.lead}}</p>{{/if}}
       {{#each about.rest}}<p>{{this}}</p>{{/each}}
+      {{#if aboutMore}}<p><a class="btn btn--ghost" href="about.html">{{t "about.more"}} {{icon "arrow-right"}}</a></p>{{/if}}
       {{#if about.facts}}<dl class="about__facts">{{#each about.facts}}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}</dl>{{/if}}
     </div>
   </div>

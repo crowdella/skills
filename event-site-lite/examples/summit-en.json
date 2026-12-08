@@ -54,7 +54,9 @@
       "name": "Arjun Mehta",
       "title": "Head of Digital Health Policy",
       "company": "Regional Health Authority",
-      "bio": "Shapes the guidance hospitals follow when they buy and deploy AI tools."
+      "bio": "Shapes the guidance hospitals follow when they buy and deploy AI tools.",
+      "url": "https://example.org/people/arjun-mehta",
+      "linkedin": "https://www.linkedin.com/in/example-arjun-mehta"
     },
     {
       "name": "Prof. Sofia Reyes",
@@ -211,5 +213,15 @@
     "Regulators and policy makers",
     "Health-tech founders",
     "Researchers"
+  ],
+  "contacts": [
+    {
+      "label": "Delegate questions",
+      "email": "summit@example.org"
+    },
+    {
+      "label": "Media and partnerships",
+      "email": "partners@example.org"
+    }
   ]
 }

@@ -10,7 +10,7 @@
             {{#if typeLabel}}<p class="tag">{{typeLabel}}</p>{{/if}}
             <h4>{{title}}</h4>
             {{#if description}}<p class="muted">{{description}}</p>{{/if}}
-            {{#if speakerNames}}<p class="timeline__speakers">{{icon "users"}}{{speakerNames}}</p>{{/if}}
+            {{#if speakerNames}}<p class="timeline__speakers">{{icon "users"}}<span>{{#each speakerLinks}}{{sep}}<a href="{{speakerBase}}#speaker-{{slug}}">{{name}}</a>{{/each}}</span></p>{{/if}}
           </div>
         </li>{{/each}}
       </ol>

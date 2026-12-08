@@ -342,6 +342,16 @@
           "keynote": {
             "type": "boolean",
             "description": "Show in the keynote spotlight (with their keynote session from the agenda)."
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://",
+            "description": "Official profile page (company bio page); the name links to it on the Speakers page."
+          },
+          "linkedin": {
+            "type": "string",
+            "pattern": "^https://([a-z]+\\.)?linkedin\\.com/",
+            "description": "LinkedIn profile; shown as an icon link."
           }
         }
       }
@@ -435,7 +445,7 @@
         },
         "termsUrl": {
           "type": "string",
-          "format": "uri"
+          "pattern": "^https://"
         },
         "fields": {
           "type": "array",
@@ -501,6 +511,11 @@
           "type": "string",
           "maxLength": 600,
           "description": "Optional second checkbox, e.g. agreeing to share details with co-hosts or partners. Recorded as partner_consent yes/no."
+        },
+        "consentText": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Your own consent wording; must include {privacy_policy}, and {terms} if you have terms. Default: agree to the terms and privacy policy and to data processing for this event."
         }
       }
     },
@@ -727,7 +742,33 @@
     "description": {
       "type": "string",
       "maxLength": 4000,
-      "description": "Webinar description (used by webinar recipes in place of the intro): plain text, paragraphs separated by a blank line; lines starting with \"- \" become a bullet list. Falls back to \"about\"."
+      "description": "Detailed description: the About page on multi-page sites, the 'About this webinar' block on webinars, and the intro on one-page events. Plain text, blank line between paragraphs, '- ' for bullets."
+    },
+    "contacts": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "e.g. Sponsorship, Delegate registration, Speaking opportunities"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Contact cards on the Contact page (and the Sponsors page)."
     }
   }
 }

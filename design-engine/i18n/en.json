@@ -53,9 +53,9 @@
   "form.first_name": "First name",
   "form.last_name": "Last name",
   "form.email": "Work email",
-  "form.company": "Company",
+  "form.company": "Company name",
   "form.job_title": "Job title",
-  "form.phone": "Phone",
+  "form.phone": "Contact number",
   "form.country": "Country",
   "form.optional": "Optional",
   "form.consent": "I agree to the {privacy_policy} and to receive emails about this event.",
@@ -132,5 +132,12 @@
   "webinar.live_now": "Live now",
   "webinar.ended": "This webinar has ended",
   "webinar.presenters": "Presenters",
-  "webinar.about": "About this webinar"
+  "webinar.about": "About this webinar",
+  "form.consent_terms": "I agree to the {terms} and the {privacy_policy}, and to the processing of my data for this event.",
+  "about.more": "More about the event",
+  "speaker.linkedin": "LinkedIn profile",
+  "speaker.profile": "Profile",
+  "contact.more_info": "For more information",
+  "register.why": "Why attend",
+  "form.terms": "terms"
 }

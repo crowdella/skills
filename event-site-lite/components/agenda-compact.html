@@ -4,7 +4,7 @@
     {{#each agenda.days}}<div class="agenda-day">
       {{#if agenda.multiDay}}<h3 class="agenda-day__title">{{label}}</h3>{{/if}}
       <ul class="agenda-list" role="list">{{#each items}}
-        <li class="agenda-list__row{{#if isBreak}} is-break{{/if}}"><time datetime="{{start}}">{{time}}</time><span><strong>{{title}}</strong>{{#if speakerNames}}<span class="muted"> · {{speakerNames}}</span>{{/if}}</span></li>{{/each}}
+        <li class="agenda-list__row{{#if isBreak}} is-break{{/if}}"><time datetime="{{start}}">{{time}}</time><span><strong>{{title}}</strong>{{#if speakerNames}}<span class="muted"> · <span>{{#each speakerLinks}}{{sep}}<a href="{{speakerBase}}#speaker-{{slug}}">{{name}}</a>{{/each}}</span></span>{{/if}}</span></li>{{/each}}
       </ul>
     </div>{{/each}}
   </div>

@@ -4,6 +4,7 @@
       <h1 class="register-band__name">{{event.name}}</h1>
       {{#if event.tagline}}<p class="hero__lead">{{event.tagline}}</p>{{/if}}
       {{> ticket}}
+      {{#if registerWhy}}<div class="register-why"><p class="register-why__title">{{t "register.why"}}</p><ul role="list">{{#each registerWhy}}<li>{{icon "check"}}<span>{{this}}</span></li>{{/each}}</ul></div>{{/if}}
     </div>
     {{{registration.cardHtml}}}
   </div>

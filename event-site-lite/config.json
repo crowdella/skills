@@ -92,12 +92,21 @@
       "first_name",
       "last_name",
       "email",
-      "company"
+      "phone",
+      "company",
+      "job_title",
+      "department",
+      "address"
     ],
     "alwaysRequired": [
       "first_name",
       "last_name",
       "email"
+    ],
+    "defaultRequired": [
+      "phone",
+      "company",
+      "job_title"
     ]
   },
   "limits": {
@@ -106,7 +115,8 @@
     "takeaways": 8,
     "themes": 6,
     "audienceRoles": 24,
-    "sponsorLogos": 8
+    "sponsorLogos": 8,
+    "contacts": 6
   },
   "upgradeKeys": {
     "stats": "Big-number stats",
@@ -116,14 +126,18 @@
     "onDemand": "On-demand recording behind registration",
     "integrations": "Zoom, Teams, HubSpot, Salesforce and other syncs",
     "gallery": "Photo gallery",
-    "sponsorProfiles": "Sponsor profile pages and unlimited sponsor logos"
+    "sponsorProfiles": "Sponsor profile pages and unlimited sponsor logos",
+    "customQuestions": "Custom questions (dropdowns, checkboxes, conditional fields)",
+    "multiTrack": "Multi-track agendas (parallel sessions and track filters)"
   },
   "defaultPages": [
     "home",
+    "about",
     "agenda",
     "speakers",
     "sponsors",
-    "venue"
+    "venue",
+    "contact"
   ],
   "recipes": {
     "brand-event": {

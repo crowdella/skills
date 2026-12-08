@@ -2,11 +2,11 @@
   <div class="container">
     <h2 id="keynote-title" class="keynote__label">{{t "keynote.title"}}</h2>
     <ul class="keynote__list" role="list">{{#each keynotes}}
-      <li class="keynote__item">
+      <li class="keynote__item" id="speaker-{{slug}}">
         <div class="keynote__photo">{{#if photo}}<img src="{{photo}}" alt="{{photoAlt}}" width="600" height="720" loading="lazy">{{else}}<span class="avatar avatar--tile" aria-hidden="true">{{initials}}</span>{{/if}}</div>
         <div class="keynote__body">
-          <h3 class="keynote__name">{{name}}</h3>
-          <p class="keynote__role">{{role}}</p>
+          <h3 class="keynote__name">{{#if href}}<a class="speaker__link" href="{{href}}">{{name}}</a>{{else}}{{name}}{{/if}}</h3>
+          <p class="keynote__role">{{role}}</p>{{#if linkedin}}<a class="speaker__social" href="{{linkedin}}" rel="noopener" aria-label="{{t "speaker.linkedin"}}">{{icon "brand-linkedin"}}</a>{{/if}}
           {{#if session}}<p class="keynote__session">{{session}}</p>{{/if}}
           {{#if bio}}<p class="keynote__bio">{{bio}}</p>{{/if}}
         </div>

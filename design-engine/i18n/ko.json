@@ -132,5 +132,12 @@
   "webinar.live_now": "지금 라이브",
   "webinar.ended": "이 웨비나는 종료되었습니다",
   "webinar.presenters": "발표자",
-  "webinar.about": "웨비나 소개"
+  "webinar.about": "웨비나 소개",
+  "form.consent_terms": "{terms} 및 {privacy_policy}에 동의하며, 이 행사를 위한 개인정보 처리에 동의합니다.",
+  "about.more": "행사 자세히 보기",
+  "speaker.linkedin": "LinkedIn 프로필",
+  "speaker.profile": "프로필",
+  "contact.more_info": "문의하기",
+  "register.why": "참석해야 하는 이유",
+  "form.terms": "이용약관"
 }

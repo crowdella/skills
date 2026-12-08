@@ -132,5 +132,12 @@
   "webinar.live_now": "ライブ配信中",
   "webinar.ended": "このウェビナーは終了しました",
   "webinar.presenters": "登壇者",
-  "webinar.about": "ウェビナーについて"
+  "webinar.about": "ウェビナーについて",
+  "form.consent_terms": "{terms}と{privacy_policy}に同意し、本イベントのための個人データの取り扱いに同意します。",
+  "about.more": "イベントの詳細",
+  "speaker.linkedin": "LinkedInプロフィール",
+  "speaker.profile": "プロフィール",
+  "contact.more_info": "お問い合わせ",
+  "register.why": "参加するメリット",
+  "form.terms": "利用規約"
 }

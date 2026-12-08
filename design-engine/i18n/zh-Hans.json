@@ -132,5 +132,12 @@
   "webinar.live_now": "正在直播",
   "webinar.ended": "本场网络研讨会已结束",
   "webinar.presenters": "主讲人",
-  "webinar.about": "关于本场网络研讨会"
+  "webinar.about": "关于本场网络研讨会",
+  "form.consent_terms": "我同意{terms}和{privacy_policy}，并同意为本活动处理我的数据。",
+  "about.more": "了解活动详情",
+  "speaker.linkedin": "LinkedIn 个人资料",
+  "speaker.profile": "个人简介",
+  "contact.more_info": "如需了解更多信息",
+  "register.why": "参会理由",
+  "form.terms": "条款"
 }

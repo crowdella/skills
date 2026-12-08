@@ -8,7 +8,7 @@
       <dl class="session-card__facts">
         <div><dt>{{icon "calendar"}}{{t "ticket.date"}}</dt><dd><time datetime="{{event.start}}">{{event.dateText}}</time></dd></div>
         <div><dt>{{icon "clock"}}{{t "ticket.time"}}</dt><dd>{{event.timeText}}{{#if event.durationText}}<small>{{event.durationText}}</small>{{/if}}</dd></div>
-        <div><dt>{{icon "video"}}{{t "ticket.place"}}</dt><dd>{{event.placeText}}</dd></div>
+        <div><dt>{{icon event.placeIcon}}{{t "ticket.place"}}</dt><dd>{{event.placeText}}</dd></div>
       </dl>
       {{#if presentersInline}}<ul class="session-card__people" role="list">{{#each presentersInline}}<li><span class="presenter__face">{{#if photo}}<img src="{{photo}}" alt="" width="96" height="96">{{else}}<span class="avatar" aria-hidden="true">{{initials}}</span>{{/if}}</span><span><b>{{name}}</b><small>{{role}}</small></span></li>{{/each}}</ul>{{/if}}
       <div class="session-card__actions">

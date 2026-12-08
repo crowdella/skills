@@ -188,7 +188,7 @@ const place = (p, extra = {}) => summit((e) => ({ ...withSheets(e), registration
 const order = (html, a, b) => html.indexOf(a) > -1 && html.indexOf(b) > -1 && html.indexOf(a) < html.indexOf(b);
 t('placement "bottom" (default) puts the form after the speakers', () => {
   const out = join(tmp, 'pl-b'); okBuild(build(summit(withSheets), out)); const h = read(out, 'index.html');
-  expect(order(h, 'class="speakers', 'class="section register-band') && h.includes('id="register"') && !existsSync(join(out, 'register.html')), 'order wrong');
+  expect(order(h, 'class="speakers', 'class="section register-band') && h.includes('id="register"') && existsSync(join(out, 'register.html')), 'order wrong');
 });
 t('placement "after-hero" puts the form straight after the hero', () => {
   const out = join(tmp, 'pl-a'); okBuild(build(place('after-hero'), out)); const h = read(out, 'index.html');
@@ -239,8 +239,9 @@ t('conclave example: partner strip, form in hero with B2B fields and labels, opt
   const out = join(tmp, 'cv-1'); okBuild(build(conclave((e) => ({ ...e, registration: { ...e.registration, endpoint: SHEETS_URL } })), out)); const h = read(out, 'index.html');
   expect(h.includes('class="topbar"') && h.includes('In association with') && h.includes('Cloudline'), 'co-branding');
   const hero = h.slice(h.indexOf('class="hero hero--poster'), h.indexOf('</section>', h.indexOf('hero--poster')));
-  for (const f of ['phone', 'company', 'job_title', 'department', 'city', 'pin_code']) expect(hero.includes(`name="${f}"`), 'field ' + f);
-  expect(hero.includes('>Mobile number') && hero.includes('>Designation') && /name="department"(?![^>]*required)/.test(hero) && /name="city"[^>]*required/.test(hero), 'labels/required');
+  for (const f of ['first_name', 'last_name', 'email', 'phone', 'company', 'job_title', 'department', 'address']) expect(hero.includes(`name="${f}"`), 'field ' + f);
+  expect(hero.includes('>Contact number') && hero.includes('>Company name') && hero.includes('>Job title') && /name="department"(?![^>]*required)/.test(hero) && /name="address"(?![^>]*required)/.test(hero) && /name="phone"[^>]*required/.test(hero), 'labels/required');
+  expect(/I agree to the <a href="https:\/\/example\.com\/terms"[^>]*>terms<\/a> and the <a href="https:\/\/example\.com\/privacy"[^>]*>privacy policy<\/a>, and to the processing of my data/.test(hero), 'consent with terms');
   expect(/name="partner_consent" type="checkbox">/.test(hero) && !/name="partner_consent"[^>]*required/.test(hero), 'partner consent optional');
   expect(hero.includes('5th Edition') && hero.includes('#FinTechConclave') && hero.includes('followed by networking dinner'), 'hero extras');
   expect(order(h, 'data-countdown', 'You&#39;re invited') && order(h, 'You&#39;re invited', 'class="section takeaways') && order(h, 'takeaways', 'class="section audience') && order(h, 'audience', 'class="speakers'), 'section order');
@@ -276,7 +277,7 @@ t('preview banner links to the Crowdella account (organiser only); published bui
 });
 t('Sheets build prints the CONFIG.REQUIRED line to paste into Code.gs', () => {
   const r = build(conclave((e) => ({ ...e, registration: { ...e.registration, endpoint: SHEETS_URL } })), join(tmp, 'cv-11'));
-  expect(/CONFIG\.REQUIRED in Code\.gs to \["first_name","last_name","email","phone","company","job_title","city"\]/.test(r.stdout), r.stdout);
+  expect(/CONFIG\.REQUIRED in Code\.gs to \["first_name","last_name","email","phone","company","job_title"\]/.test(r.stdout), r.stdout);
 });
 
 // ---------- recipes, structured menu, keynote, sponsors ----------
@@ -291,7 +292,7 @@ t('menu: primary Home · Agenda · Speakers · Sponsors · Venue in that order, 
   const out = join(tmp, 'rc-4'); okBuild(build(conclave(), out)); const h = read(out, 'index.html');
   const nav = h.slice(h.indexOf('class="mainnav"'), h.indexOf('</nav>', h.indexOf('class="mainnav"')));
   const labels = [...nav.matchAll(/>([^<>]+)<\/a>/g)].map((m) => m[1]);
-  expect(JSON.stringify(labels) === JSON.stringify(['Home', 'Agenda', 'Speakers', 'Sponsors', 'Venue']), labels.join(','));
+  expect(JSON.stringify(labels) === JSON.stringify(['Home', 'About', 'Agenda', 'Speakers', 'Sponsors', 'Venue', 'Contact']), labels.join(','));
   expect(/class="btn btn--cta btn--sm mainbar__cta"/.test(h) && /topbar__links[\s\S]*Be a sponsor[\s\S]*Apply to speak/.test(h) && /mobilenav__secondary[\s\S]*Apply to speak/.test(h), 'cta/secondary');
 });
 t('menu items appear only when content exists; one-page sites link to sections', () => {
@@ -335,6 +336,38 @@ t('webinar description block replaces "You\'re invited": paragraphs, bullet list
   const d = h.slice(h.indexOf('class="section description"'), h.indexOf('</section>', h.indexOf('class="section description"')));
   expect(d.includes('About this webinar') && d.includes('class="description__lead">First &lt;b&gt;para&lt;/b&gt;.') && /<p>You will see:<\/p><ul class="description__list"><li>One<\/li><li>Two &amp; three<\/li><\/ul>/.test(d) && d.includes('<p>Last.</p>'), d.slice(0, 600));
   expect(d.includes('session-card') && d.includes('45 minutes') && d.includes('Register for this live webinar') && !h.includes('class="section about"'), 'card');
+});
+
+// ---------- about page, register page, speaker links, contacts, form defaults, multi-track ----------
+t('site events get a detailed About page (description + why attend + themes + who should attend) and a "More about the event" link on home', () => {
+  const out = join(tmp, 'ab-1'); okBuild(build(conclave(), out)); const a = read(out, 'about.html'), h = read(out, 'index.html');
+  expect(a.includes('class="section description"') && a.includes('What you will learn:') && a.includes('class="description__list"') && a.includes('class="section takeaways"') && a.includes('class="section themes"') && a.includes('class="section audience"') && a.includes('icon" aria-hidden="true"><use href="assets/icons/sprite.svg#map-pin"'), 'about page');
+  expect(h.includes('href="about.html"') && h.includes('More about the event'), 'home link');
+});
+t('every multi-page site gets a form-first register.html for campaigns; inner pages link to it', () => {
+  const out = join(tmp, 'ab-2'); okBuild(build(conclave((e) => ({ ...e, registration: { ...e.registration, endpoint: SHEETS_URL } })), out));
+  const r = read(out, 'register.html'); expect(r.includes('register-form') && r.includes('register.js') && r.includes('Why attend') && r.includes('Scale AI safely'), 'register page');
+  expect(read(out, 'agenda.html').includes('href="register.html"') && read(out, 'index.html').includes('href="#register"'), 'links');
+});
+t('speaker names link: home/agenda → speakers page profile; speakers page → official profile; LinkedIn icon', () => {
+  const out = join(tmp, 'ab-3'); okBuild(build(conclave(), out));
+  const sp = read(out, 'speakers.html'), ag = read(out, 'agenda.html');
+  expect(sp.includes('id="speaker-ananya-rao"') && sp.includes('href="https://example.com/people/ananya-rao"') && sp.includes('href="https://www.linkedin.com/in/example-ananya-rao"') && sp.includes('#brand-linkedin'), 'speakers page');
+  expect(ag.includes('href="speakers.html#speaker-vikram-sethi">Vikram Sethi</a>') && /Vikram Sethi<\/a>, <a href="speakers.html#speaker-rahul-khanna"/.test(ag), 'agenda links');
+  const r = build(conclave((e) => ({ ...e, speakers: [{ ...e.speakers[0], linkedin: 'https://example.com/me' }, ...e.speakers.slice(1)] })), join(tmp, 'ab-4')); expect(r.status === 1 && /linkedin must be/.test(r.stderr), r.stderr);
+});
+t('sponsor logos link to their sites; contacts show on the Contact and Sponsors pages', () => {
+  const out = join(tmp, 'ab-5'); okBuild(build(conclave(), out)); const s1 = read(out, 'sponsors.html'), c = read(out, 'contact.html');
+  expect(s1.includes('href="https://example.com/ledgerwise"') && s1.includes('class="contact-card"') && c.includes('Sponsorship') && c.includes('mailto:sponsors@example.com') && c.includes('tel:+91 22 0000 0001'), 'sponsors/contacts');
+});
+t('default form is the minimum set: names, work email, contact number, company, job title (required); department and address optional', () => {
+  const out = join(tmp, 'ab-6'); okBuild(build(summit((e) => { const x = withSheets(e); x.registration = { ...x.registration }; delete x.registration.fields; delete x.registration.required; return x; }), out)); const h = read(out, 'register.html');
+  for (const f of ['first_name', 'last_name', 'email', 'phone', 'company', 'job_title']) expect(new RegExp(`name="${f}"[^>]*required`).test(h), 'required ' + f);
+  for (const f of ['department', 'address']) expect(h.includes(`name="${f}"`) && !new RegExp(`name="${f}"[^>]*required`).test(h), 'optional ' + f);
+});
+t('multi-track agenda is a Crowdella feature: tracks ignored with a note', () => {
+  const r = build(conclave((e) => ({ ...e, agenda: e.agenda.map((a, i) => ({ ...a, track: i % 2 ? 'B' : 'A' })) })), join(tmp, 'ab-7'));
+  expect(r.status === 0 && /multiTrack: Multi-track agendas/.test(r.stdout), r.stdout + r.stderr);
 });
 
 // ---------- other guards ----------

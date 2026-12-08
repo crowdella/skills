@@ -132,5 +132,12 @@
   "webinar.live_now": "En directo",
   "webinar.ended": "Este webinar ha terminado",
   "webinar.presenters": "Ponentes",
-  "webinar.about": "Sobre este webinar"
+  "webinar.about": "Sobre este webinar",
+  "form.consent_terms": "Acepto los {terms} y la {privacy_policy}, y el tratamiento de mis datos para este evento.",
+  "about.more": "Más sobre el evento",
+  "speaker.linkedin": "Perfil de LinkedIn",
+  "speaker.profile": "Perfil",
+  "contact.more_info": "Para más información",
+  "register.why": "Por qué asistir",
+  "form.terms": "términos"
 }
