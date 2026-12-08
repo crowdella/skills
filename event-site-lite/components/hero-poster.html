@@ -1,0 +1,17 @@
+<section class="hero hero--poster hero--{{hero.treatment}}{{#if hero.formInHero}} hero--with-form{{/if}}" data-enter{{#if hero.styleVars}} style="{{hero.styleVars}}"{{/if}}>
+  <div class="hero__photo" aria-hidden="true">{{#if hero.image}}<img src="{{hero.image}}" alt="" fetchpriority="high"{{#if hero.focus}} style="object-position: {{hero.focus}}"{{/if}}>{{else}}{{{hero.svgWide}}}{{/if}}</div>
+  <div class="container hero__poster">
+    <div class="hero__copy">
+      <h1 class="hero__title">{{event.name}}</h1>
+      {{#if event.tagline}}<p class="hero__lead">{{event.tagline}}</p>{{/if}}
+      <dl class="hero__facts">
+        <div><dt>{{t "ticket.date"}}</dt><dd><time datetime="{{event.start}}">{{event.dateText}}</time></dd></div>
+        <div><dt>{{t "ticket.time"}}</dt><dd>{{event.timeText}}</dd></div>
+        <div><dt>{{t "ticket.place"}}</dt><dd>{{event.placeText}}</dd></div>
+      </dl>
+      <p class="event-meta__local" data-local-time="{{event.start}}" data-event-tz="{{event.timezone}}" data-template="{{event.localTemplate}}" data-format="datetime"></p>
+      {{> hero-actions}}
+    </div>
+    {{#if hero.formInHero}}<div class="hero__aside">{{{hero.formHtml}}}</div>{{/if}}
+  </div>
+</section>

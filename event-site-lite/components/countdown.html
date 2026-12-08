@@ -1,0 +1,13 @@
+<section class="countdown" aria-labelledby="countdown-title" data-countdown data-start="{{event.start}}" data-end="{{event.end}}" data-lang="{{lang}}" data-live="{{t "countdown.live"}}" data-ended="{{t "countdown.ended"}}">
+  <div class="container countdown__inner">
+    <div class="countdown__main">
+      <h2 class="countdown__title" id="countdown-title" data-countdown-title>{{t "countdown.starts_in"}}</h2>
+      <p class="countdown__fallback" data-countdown-fallback><time datetime="{{event.start}}">{{event.dateText}}</time> · {{event.timeText}}</p>
+      <p class="countdown__clock" role="timer" aria-live="off" data-countdown-clock hidden>{{#each countdownUnits}}<span class="countdown__unit"><b data-unit-value="{{this}}">00</b><small data-unit-label="{{this}}"></small></span>{{/each}}</p>
+    </div>
+    <div class="countdown__side">
+      {{> hero-speakers}}
+      {{#unless hero.formInHero}}<a class="btn btn--light btn--lg" href="{{links.register}}">{{t "cta.register"}} {{icon "arrow-right"}}</a>{{/unless}}
+    </div>
+  </div>
+</section>

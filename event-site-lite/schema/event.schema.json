@@ -208,6 +208,7 @@
         },
         "hero": {
           "enum": [
+            "poster",
             "split",
             "centered"
           ]
@@ -234,6 +235,50 @@
         },
         "alt": {
           "type": "string"
+        },
+        "treatment": {
+          "enum": [
+            "duotone",
+            "tint",
+            "natural"
+          ],
+          "description": "How the poster hero shows the photo: duotone (two brand colours, default with a photo), tint (brand-colour wash) or natural (as supplied; use when the photo is already on-brand)."
+        },
+        "duotone": {
+          "type": "object",
+          "properties": {
+            "shadow": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "highlight": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Override the duotone colours (defaults are derived from brand.primary)."
+        },
+        "focus": {
+          "type": "string",
+          "pattern": "^\\d{1,3}% \\d{1,3}%$",
+          "description": "Focal point of the photo, e.g. \"50% 70%\"."
+        },
+        "credit": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https://"
+            }
+          },
+          "description": "Photo credit shown in the footer, e.g. {\"name\": \"Headway on Unsplash\", \"url\": \"https://unsplash.com/photos/...\"}."
         }
       }
     },
@@ -379,7 +424,16 @@
           },
           "description": "Extra required fields."
         },
-        "placement": { "enum": ["hero", "after-hero", "bottom", "page"], "default": "bottom", "description": "Where the form or registration card appears: inside the hero, straight after it, near the bottom of the home page, or on its own register.html (site format only)." },
+        "placement": {
+          "enum": [
+            "hero",
+            "after-hero",
+            "bottom",
+            "page"
+          ],
+          "default": "bottom",
+          "description": "Where the form or registration card appears: inside the hero, straight after it, near the bottom of the home page, or on its own register.html (site format only)."
+        },
         "thankYouMessage": {
           "type": "string",
           "maxLength": 600,

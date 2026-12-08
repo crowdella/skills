@@ -1,6 +1,6 @@
 <footer class="site-footer">
   <div class="container site-footer__inner">
-    <p>© {{year}} {{organiser.name}}</p>
+    <p>© {{year}} {{organiser.name}}{{#if credit}} · {{t "footer.photo"}} {{#if credit.url}}<a href="{{credit.url}}" rel="noopener">{{credit.name}}</a>{{else}}{{credit.name}}{{/if}}{{/if}}</p>
     <ul class="cluster" role="list">
       {{#if links.privacy}}<li><a href="{{links.privacy}}">{{t "footer.privacy"}}</a></li>{{/if}}
       {{#if links.terms}}<li><a href="{{links.terms}}">{{t "footer.terms"}}</a></li>{{/if}}

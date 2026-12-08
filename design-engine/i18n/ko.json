@@ -109,5 +109,9 @@
   "preview.banner": "미리보기: 아직 게시할 수 없습니다",
   "ticket.date": "일시",
   "ticket.time": "시간",
-  "ticket.place": "장소"
+  "ticket.place": "장소",
+  "countdown.starts_in": "시작까지",
+  "countdown.live": "진행 중",
+  "countdown.ended": "이 행사는 종료되었습니다",
+  "footer.photo": "사진:"
 }

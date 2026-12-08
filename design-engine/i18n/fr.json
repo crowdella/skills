@@ -109,5 +109,9 @@
   "preview.banner": "Aperçu : pas encore prêt à publier",
   "ticket.date": "Date",
   "ticket.time": "Heure",
-  "ticket.place": "Lieu"
+  "ticket.place": "Lieu",
+  "countdown.starts_in": "Commence dans",
+  "countdown.live": "En cours",
+  "countdown.ended": "Cet événement est terminé",
+  "footer.photo": "Photo :"
 }

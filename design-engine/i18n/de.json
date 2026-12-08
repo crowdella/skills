@@ -109,5 +109,9 @@
   "preview.banner": "Vorschau: noch nicht zur Veröffentlichung bereit",
   "ticket.date": "Datum",
   "ticket.time": "Uhrzeit",
-  "ticket.place": "Ort"
+  "ticket.place": "Ort",
+  "countdown.starts_in": "Beginnt in",
+  "countdown.live": "Läuft gerade",
+  "countdown.ended": "Diese Veranstaltung ist vorbei",
+  "footer.photo": "Foto:"
 }

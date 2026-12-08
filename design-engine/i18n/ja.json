@@ -109,5 +109,9 @@
   "preview.banner": "プレビュー：まだ公開できません",
   "ticket.date": "日程",
   "ticket.time": "時間",
-  "ticket.place": "会場"
+  "ticket.place": "会場",
+  "countdown.starts_in": "開催まで",
+  "countdown.live": "開催中",
+  "countdown.ended": "このイベントは終了しました",
+  "footer.photo": "写真："
 }

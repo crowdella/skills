@@ -227,13 +227,24 @@ writeFileSync(join(STAGE, 'assets/css/site.css'), [
   tokens, readFileSync(join(ENGINE, 'tokens', 'base.css'), 'utf8'), readFileSync(join(SKILL, 'styles', 'site.css'), 'utf8'),
 ].join('\n'));
 copyFileSync(join(ENGINE, 'tokens', 'locale.js'), join(STAGE, 'assets/js/locale.js'));
+copyFileSync(join(SKILL, 'client', 'countdown.js'), join(STAGE, 'assets/js/countdown.js'));
 if (regState === 'sheets') copyFileSync(join(SHEETS, 'client', 'register.js'), join(STAGE, 'assets/js/register.js'));
 
 // Images supplied by the organiser (paths relative to event.json)
 const copyImg = (p) => { if (!p) return ''; const src = resolve(BASE, p); if (!existsSync(src)) die(`image not found: ${p} (looked in ${src}). The previous build was left untouched.`); const name = basename(src); copyFileSync(src, join(STAGE, 'assets/img', name)); return `assets/img/${name}`; };
 const logo = copyImg(ev.organiser.logo);
 const heroImage = copyImg(ev.hero?.image);
-if (heroImage && !ev.hero.alt) die('hero.alt is required when hero.image is set (describe the image)');
+const heroVariant = ev.design?.hero || 'poster';
+if (heroImage && !ev.hero.alt && heroVariant !== 'poster') die('hero.alt is required when hero.image is set (describe the image)');
+const HEX = /^#[0-9a-f]{6}$/i;
+const treatment = ev.hero?.treatment || (heroImage ? 'duotone' : 'natural');
+if (!['duotone', 'tint', 'natural'].includes(treatment)) die('hero.treatment must be "duotone" (photo in two brand colours, default), "tint" (photo with a brand-colour wash) or "natural" (photo as supplied)');
+const duo = ev.hero?.duotone || {};
+for (const k of Object.keys(duo)) if (!['shadow', 'highlight'].includes(k) || !HEX.test(duo[k])) die('hero.duotone takes "shadow" and "highlight" as hex colours like "#0B2E2E"');
+if (ev.hero?.focus && !/^\d{1,3}% \d{1,3}%$/.test(ev.hero.focus)) die('hero.focus must look like "50% 30%" (horizontal and vertical focal point of the photo)');
+const heroStyle = [duo.shadow && `--duo-shadow:${duo.shadow}`, duo.highlight && `--duo-highlight:${duo.highlight}`].filter(Boolean).join(';');
+const credit = ev.hero?.credit;
+if (credit && (!credit.name || (credit.url && !/^https:\/\//.test(credit.url)))) die('hero.credit needs "name" (e.g. "Headway on Unsplash") and an optional https "url"');
 
 // ---------- view model ----------
 const HONORIFIC = /^(dr|prof|professor|mr|mrs|ms|mx|sir|dame|rev|hon)\.?$/i;
@@ -286,7 +297,7 @@ const eventForIcs = { ...ev, url: ev.url };
 const registerHref = (pageId) => (regState === 'external' && placement !== 'page' ? reg.externalUrl : placement === 'page' ? 'register.html' : pageId === 'home' ? '#register' : 'index.html#register');
 const view = (pageId) => ({
   lang: htmlLang, dir: T._meta.dir, year: new Date().getFullYear(), preview,
-  page: { id: pageId, title: pageId === 'home' ? `${ev.name} | ${typeLabel}` : `${pageId === 'thanks' ? t('thanks.title') : pageId === 'register' ? t('form.title') : pagesAll[pageId][1]} · ${ev.name}`, description: (ev.summary || ev.tagline || ev.name).slice(0, 155), hasForm: regState === 'sheets' && (placement === 'page' ? pageId === 'register' : pageId === 'home') },
+  page: { id: pageId, title: pageId === 'home' ? `${ev.name} | ${typeLabel}` : `${pageId === 'thanks' ? t('thanks.title') : pageId === 'register' ? t('form.title') : pagesAll[pageId][1]} · ${ev.name}`, description: (ev.summary || ev.tagline || ev.name).slice(0, 155), hasForm: regState === 'sheets' && (placement === 'page' ? pageId === 'register' : pageId === 'home'), isHome: pageId === 'home' },
   site: { multiPage: ev.format === 'site', pages: pageIds.map((p) => ({ href: pagesAll[p][0], label: pagesAll[p][1], current: p === pageId })) },
   brand: { logo, name: ev.organiser.name },
   event: { ...ev, start: ev.start, timezone: tz, dateText, timeText, placeText, typeLabel, isOnline, free: ev.free !== false, localTemplate: t('agenda.your_time') },
@@ -301,24 +312,25 @@ const view = (pageId) => ({
   organiser: { ...ev.organiser, websiteLabel: (ev.organiser.website || '').replace(/^https?:\/\//, '').replace(/\/$/, '') },
   registration: { anchorId: 'register', cardHtml: '', endpoint: reg.endpoint || '', consentHtml, externalUrl: reg.externalUrl || '', externalNote: provider ? t('reg.external_note', { provider }) : '', externalCta: provider ? t('reg.external_cta', { provider }) : '',
     fields: fields.map((f) => ({ name: f, label: t(FIELD[f][0]), type: FIELD[f][1], autocomplete: FIELD[f][2], required: required.has(f), wide: f === 'email', optionalLabel: t('form.optional') })) },
-  hero: { image: heroImage, alt: ev.hero?.alt || '', art: 'assets/img/crowd.svg', svgWide: `<img src="assets/img/crowd-wide.svg" alt="" width="1920" height="1080">`, svg: `<img src="assets/img/crowd.svg" alt="" width="1200" height="1500">`, formInHero: pageId === 'home' && placement === 'hero', formHtml: '' },
+  hero: { image: heroImage, alt: ev.hero?.alt || '', art: 'assets/img/crowd.svg', svgWide: `<img src="assets/img/crowd-wide.svg" alt="" width="1920" height="1080">`, svg: `<img src="assets/img/crowd.svg" alt="" width="1200" height="1500">`, formInHero: pageId === 'home' && placement === 'hero', formHtml: '', treatment, styleVars: heroStyle, focus: ev.hero?.focus || '' },
+  credit: credit || null, countdownUnits: ['day', 'hour', 'minute', 'second'],
   thanks: { ...thanks, widgetHtml: widgetHtml(eventForIcs, { t: T, icsHref: 'event.ics', iconSprite: 'assets/icons/sprite.svg' }) },
   links: { register: registerHref(pageId), calendar: 'event.ics', privacy: reg.privacyUrl || '', terms: reg.termsUrl || '',
     badge: `${config.crowdellaUrl}/?utm_source=free-kit&utm_medium=badge&utm_campaign=${encodeURIComponent(ev.id)}` },
-  assets: { css: 'assets/css/site.css', locale: 'assets/js/locale.js', register: 'assets/js/register.js' },
+  assets: { css: 'assets/css/site.css', locale: 'assets/js/locale.js', register: 'assets/js/register.js', countdown: 'assets/js/countdown.js' },
   fontCss,
 });
 
 const partials = Object.fromEntries(readdirSync(join(SKILL, 'components')).filter((f) => f.endsWith('.html')).map((f) => [basename(f, '.html'), readFileSync(join(SKILL, 'components', f), 'utf8')]));
 const render = createRenderer({ partials, strings: T, iconHref: 'assets/icons/sprite.svg' });
-const d = { header: `header-${ev.design?.header || 'bar'}`, hero: `hero-${ev.design?.hero || 'split'}`, agenda: `agenda-${ev.design?.agenda || 'timeline'}`, speakers: `speakers-${ev.design?.speakers || 'grid'}`,
+const d = { header: `header-${ev.design?.header || 'bar'}`, hero: `hero-${heroVariant}`, agenda: `agenda-${ev.design?.agenda || 'timeline'}`, speakers: `speakers-${ev.design?.speakers || 'grid'}`,
   card: `reg-card-${regState}` };
 const regSection = 'register-section';
 const after = placement === 'after-hero' ? [regSection] : [];
 const bottom = placement === 'bottom' ? [regSection] : [];
 const SECTIONS = ev.format === 'landing'
-  ? { home: [d.hero, ...after, 'about', ...(days.length ? [d.agenda] : []), ...(speakers.length ? [d.speakers] : []), 'venue', 'faq', ...bottom] }
-  : { home: [d.hero, ...after, 'about', ...(speakers.length ? [d.speakers] : []), ...(bottom.length ? bottom : ['cta-band'])], about: ['about', 'cta-band'], agenda: [d.agenda, 'cta-band'],
+  ? { home: [d.hero, 'countdown', ...after, 'about', ...(days.length ? [d.agenda] : []), ...(speakers.length ? [d.speakers] : []), 'venue', 'faq', ...bottom] }
+  : { home: [d.hero, 'countdown', ...after, 'about', ...(speakers.length ? [d.speakers] : []), ...(bottom.length ? bottom : ['cta-band'])], about: ['about', 'cta-band'], agenda: [d.agenda, 'cta-band'],
       speakers: [d.speakers, 'cta-band'], venue: ['venue', 'cta-band'], contact: ['contact', 'faq', 'cta-band'] };
 if (placement === 'page') SECTIONS.register = ['register-page'];
 if (regState !== 'external') SECTIONS.thanks = ['thanks']; // external providers show their own confirmation

@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 const SKILL = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ENGINE = join(SKILL, '..', 'design-engine');
 const tmp = mkdtempSync(join(tmpdir(), 'esl-'));
+mkdirSync(join(tmp, 'img')); for (const f of readdirSync(join(SKILL, 'examples', 'img'))) copyFileSync(join(SKILL, 'examples', 'img', f), join(tmp, 'img', f));
 const build = (eventPath, out, extra = []) => spawnSync('node', [join(SKILL, 'scripts', 'build.mjs'), eventPath, '--out', out, ...extra], { encoding: 'utf8' });
 const example = (n) => JSON.parse(readFileSync(join(SKILL, 'examples', n), 'utf8'));
 let n = 0;
@@ -210,9 +211,26 @@ t('unknown placement is refused', () => {
   const r = build(place('sidebar'), join(tmp, 'pl-y')); expect(r.status === 1 && /registration.placement/.test(r.stderr), r.stderr);
 });
 t('no hero image: crowd art in the brand colours is generated; ticket shows day numerals', () => {
-  const out = join(tmp, 'pl-art'); okBuild(build(summit(withSheets), out)); const h = read(out, 'index.html'), svg = read(out, 'assets/img/crowd.svg');
+  const out = join(tmp, 'pl-art'); okBuild(build(summit((e) => ({ ...withSheets(e), hero: {}, design: { ...e.design, hero: 'split' } })), out)); const h = read(out, 'index.html'), svg = read(out, 'assets/img/crowd.svg');
   const ev = example('summit-en.json');
   expect(svg.toLowerCase().includes(ev.brand.primary.toLowerCase()) && h.includes('assets/img/crowd.svg') && /ticket__day[^>]*>4–5</.test(h), 'art or ticket missing');
+});
+
+t('poster hero: full-bleed duotone photo, title, date, time, venue and CTA; photo credit in the footer', () => {
+  const out = join(tmp, 'po-1'); okBuild(build(summit(withSheets), out)); const h = read(out, 'index.html');
+  const hero = h.slice(h.indexOf('class="hero hero--poster'), h.indexOf('</section>', h.indexOf('hero--poster')));
+  expect(hero.includes('hero--duotone') && hero.includes('assets/img/conference-audience-headway.jpg') && hero.includes('hero__facts') && hero.includes('Marina Conference Centre') && hero.includes('btn--primary') && hero.includes('object-position: 50% 70%'), 'hero');
+  expect(/Photo: <a href="https:\/\/unsplash\.com\/photos\/[^"]+" rel="noopener">Headway on Unsplash<\/a>/.test(h), 'credit');
+});
+t('countdown band is the second section on the home page, with its script; not on inner pages', () => {
+  const out = join(tmp, 'po-2'); okBuild(build(summit(withSheets), out)); const h = read(out, 'index.html'), a = read(out, 'about.html');
+  expect(order(h, 'hero--poster', 'data-countdown') && order(h, 'data-countdown', 'class="about') && h.includes('assets/js/countdown.js') && existsSync(join(out, 'assets/js/countdown.js')) && !a.includes('data-countdown') && h.includes('data-countdown-fallback'), 'countdown');
+});
+t('theme hooks: custom duotone colours and treatment are applied; bad values refused', () => {
+  const out = join(tmp, 'po-3'); okBuild(build(summit((e) => ({ ...withSheets(e), hero: { ...e.hero, treatment: 'tint', duotone: { shadow: '#101820', highlight: '#F2AA4C' } } })), out));
+  const h = read(out, 'index.html'); expect(h.includes('hero--tint') && h.includes('style="--duo-shadow:#101820;--duo-highlight:#F2AA4C"'), 'hooks');
+  const r1 = build(summit((e) => ({ ...withSheets(e), hero: { ...e.hero, treatment: 'sepia' } })), join(tmp, 'po-4')); expect(r1.status === 1 && /hero.treatment/.test(r1.stderr), r1.stderr);
+  const r2 = build(summit((e) => ({ ...withSheets(e), hero: { ...e.hero, duotone: { shadow: 'red' } } })), join(tmp, 'po-5')); expect(r2.status === 1 && /hero.duotone/.test(r2.stderr), r2.stderr);
 });
 
 // ---------- other guards ----------
