@@ -442,12 +442,12 @@
         },
         "privacyUrl": {
           "type": "string",
-          "pattern": "^(https://\\S+|site)$",
-          "description": "Required for the built-in form (linked from the consent checkbox); shown in the footer. Your page's https address, or \"site\" to generate a starting-point privacy notice (privacy.html) on this site from the event details (English; needs organiser.email; have it reviewed)."
+          "pattern": "^(https://\\S+|site|none)$",
+          "description": "Required for the built-in form (linked from the consent checkbox); shown in the footer. Your page's https address, or \"site\" to generate a starting-point privacy notice (privacy.html) on this site from the event details (English; needs organiser.email; have it reviewed), or \"none\" to publish without one (the organiser's explicit choice). Left out: the site builds as a preview."
         },
         "termsUrl": {
           "type": "string",
-          "pattern": "^(https://\\S+|site)$",
+          "pattern": "^(https://\\S+|site|none)$",
           "description": "Optional. Your terms page's https address, or \"site\" to generate starting-point registration terms (terms.html) on this site (English; needs organiser.email)."
         },
         "retention": {

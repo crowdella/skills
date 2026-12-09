@@ -103,10 +103,11 @@ const LEGAL_SITE = 'site';
 for (const k of ['privacyUrl', 'termsUrl']) {
   const v = reg[k];
   if (v === undefined || v === '') continue;
+  if (v === 'none') continue; // organiser's explicit choice to publish without this page
   if (v === LEGAL_SITE) {
     need(lang === 'en', `registration.${k}: "site" generates an English page; for a ${lang} site, link your own page (https://…)`);
     need(EMAIL_RE.test(ev.organiser?.email || ''), `registration.${k}: "site" needs organiser.email (where attendees can ask about their details)`);
-  } else need(/^https:\/\/[^\s]+$/.test(v), `registration.${k} must be your page's https address, or "site" to generate one on this site`);
+  } else need(/^https:\/\/[^\s]+$/.test(v), `registration.${k} must be your page's https address, or "site" to generate one on this site, or "none" to publish without one (organiser's choice)`);
 }
 let regState = 'inactive';
 if (mode === 'external') {
@@ -126,6 +127,8 @@ if (mode === 'external') {
 }
 // No privacy link yet: allowed while building (organisers often add it later), but only as a preview; publishing needs one.
 const missingPrivacy = ['sheets', 'email'].includes(mode) && !reg.privacyUrl;
+const noPrivacy = reg.privacyUrl === 'none';
+const legalUrl = (u) => (u && u !== 'none' ? u : '');
 let hasLiveForm = ['sheets', 'email'].includes(regState);
 const fields = reg.fields || config.registrationFields.default;
 for (const f of fields) need(config.registrationFields.allowed.includes(f), `registration.fields: "${f}" not available (allowed: ${config.registrationFields.allowed.join(', ')})`);
@@ -337,10 +340,10 @@ for (const g of sponsorGroups) g.items = g.items.map((x) => ({ ...x, logo: copyI
 const eventLogo = copyImg(ev.logo);
 const required = new Set([...config.registrationFields.alwaysRequired, ...(reg.required ?? (reg.fields ? [] : config.registrationFields.defaultRequired))]);
 const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const consentSrc = reg.consentText || (reg.termsUrl ? t('form.consent_terms') : t('form.consent'));
+const consentSrc = reg.consentText || (legalUrl(reg.termsUrl) ? t('form.consent_terms') : t('form.consent'));
 const legalHref = (u, file) => (u === LEGAL_SITE ? file : u);
-const consentHtml = h(consentSrc).replace('{privacy_policy}', reg.privacyUrl ? `<a href="${h(legalHref(reg.privacyUrl, 'privacy.html'))}" target="_blank" rel="noopener">${h(t('form.privacy_policy'))}</a>` : h(t('form.privacy_policy')))
-  .replace('{terms}', reg.termsUrl ? `<a href="${h(legalHref(reg.termsUrl, 'terms.html'))}" target="_blank" rel="noopener">${h(t('form.terms'))}</a>` : h(t('form.terms')));
+const consentHtml = h(consentSrc).replace('{privacy_policy}', legalUrl(reg.privacyUrl) ? `<a href="${h(legalHref(reg.privacyUrl, 'privacy.html'))}" target="_blank" rel="noopener">${h(t('form.privacy_policy'))}</a>` : h(t('form.privacy_policy')))
+  .replace('{terms}', legalUrl(reg.termsUrl) ? `<a href="${h(legalHref(reg.termsUrl, 'terms.html'))}" target="_blank" rel="noopener">${h(t('form.terms'))}</a>` : h(t('form.terms')));
 const provider = reg.externalProvider || (regState === 'external' ? new URL(reg.externalUrl).hostname.replace(/^www\./, '') : '');
 // Built-in hero art: a crowd under stage lights, drawn in the brand's colours (deterministic per event).
 const mixHex = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
@@ -442,7 +445,7 @@ const view = (pageId) => ({
   credit: credit || null, countdownUnits: ['day', 'hour', 'minute', 'second'],
   thanks: { ...thanks, widgetHtml: widgetHtml(eventForIcs, { t: T, icsHref: 'event.ics', iconSprite: 'assets/icons/sprite.svg' }) },
   upgradeUrl: `${config.crowdellaUrl}/pricing/?utm_source=free-kit&utm_medium=preview&utm_campaign=${encodeURIComponent(ev.id)}`,
-  links: { register: registerHref(pageId), calendar: 'event.ics', privacy: reg.privacyUrl === LEGAL_SITE ? 'privacy.html' : (reg.privacyUrl || ''), terms: reg.termsUrl === LEGAL_SITE ? 'terms.html' : (reg.termsUrl || ''),
+  links: { register: registerHref(pageId), calendar: 'event.ics', privacy: reg.privacyUrl === LEGAL_SITE ? 'privacy.html' : legalUrl(reg.privacyUrl), terms: reg.termsUrl === LEGAL_SITE ? 'terms.html' : legalUrl(reg.termsUrl),
     badge: `${config.crowdellaUrl}/?utm_source=free-kit&utm_medium=badge&utm_campaign=${encodeURIComponent(ev.id)}` },
   assets: { css: 'assets/css/site.css', locale: 'assets/js/locale.js', register: 'assets/js/register.js', countdown: 'assets/js/countdown.js' },
   fontCss,
@@ -547,6 +550,7 @@ ok(`Registration: ${{ sheets: 'built-in form → Google Sheet', email: 'built-in
 results.forEach((r) => ok(r));
 if (mode === 'sheets') console.log(`\nGoogle Sheets: make the organiser's ready-to-paste script with  node ${join(SKILL, '..', 'sheets-registration', 'scripts', 'make-script.mjs')} ${file} --sheet "<their sheet link>" [--notify <their email>]  (fills in the sheet, event id and required fields; rerun it if the form's required fields change).`);
 if (upgrades.length) console.log(`\n↑ Skipped, available with Crowdella (${config.crowdellaUrl}/pricing/):\n${upgrades.map((k) => `  - ${k}: ${config.upgradeKeys[k]}`).join('\n')}`);
+if (noPrivacy) warn('published without a privacy policy link (registration.privacyUrl "none", the organiser\'s choice): the form collects personal data, so a privacy notice is usually expected by law');
 if (SECTIONS.privacy || SECTIONS.terms) ok(`Generated ${[SECTIONS.privacy && 'privacy.html', SECTIONS.terms && 'terms.html'].filter(Boolean).join(' and ')} from the kit's starting-point template: show them to the organiser and suggest a legal review (not legal advice)`);
 { // every outside link on the site, for the organiser to confirm (assistants must not guess links)
   const links = [];

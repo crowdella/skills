@@ -466,4 +466,11 @@ t('build lists every outside link for the organiser to confirm', () => {
   const r = build(conclave((e) => ({ ...e, registration: { ...e.registration, endpoint: SHEETS_URL } })), join(tmp, 'links-list'));
   okBuild(r); expect(/Links on this site \(confirm each one with the organiser; never guess a link\):/.test(r.stdout) && /registration\.privacyUrl: https:/.test(r.stdout) && !/endpoint:/.test(r.stdout), r.stdout.slice(-800));
 });
+t('privacyUrl "none": the organiser can publish without a privacy page, with a warning and no empty links', () => {
+  const out = join(tmp, 'no-privacy');
+  const r = build(summit((e) => ({ ...withSheets(e), registration: { ...withSheets(e).registration, privacyUrl: 'none', termsUrl: 'none' } })), out);
+  okBuild(r); expect(/Ready to publish/.test(r.stdout) && /published without a privacy policy link/.test(r.stderr), r.stdout + r.stderr);
+  const h = read(out, 'index.html');
+  expect(!/href="none"/.test(h) && !/href=""/.test(h) && /privacy policy/.test(h) && !/Preview: not ready to publish/.test(h), 'consent text, no fake links, no preview banner');
+});
 process.exit(failed ? 1 : 0);
