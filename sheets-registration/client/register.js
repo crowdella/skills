@@ -1,4 +1,5 @@
 // Crowdella free event kit: registration form → Google Sheet (Apps Script web app) or, in email mode, your inbox via Web3Forms. No dependencies.
+// Licence: PolyForm Shield 1.0.0 (https://polyformproject.org/licenses/shield/1.0.0). Required Notice: Copyright 2026 Manomay Informatics LLC (https://www.crowdella.com)
 // Markup: <form data-register data-endpoint="https://script.google.com/macros/s/…/exec" data-event="<event id>"
 //   data-thanks="thank-you.html" data-msg-required="…" data-msg-email="…" data-msg-consent="…"
 //   data-msg-duplicate="…" data-msg-error="…" data-msg-ratelimited="…" data-msg-unavailable="…" data-msg-sending="…">

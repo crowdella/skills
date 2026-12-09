@@ -1,7 +1,8 @@
 /**
  * Crowdella free event kit: registrations → your own Google Sheet.
  * Runs in YOUR Google account as an Apps Script web app. Crowdella never sees this data.
- * Setup: see SETUP.md. Licence: Apache-2.0 (Manomay Informatics LLC).
+ * Setup: see SETUP.md. Licence: PolyForm Shield 1.0.0 (https://polyformproject.org/licenses/shield/1.0.0).
+ * Required Notice: Copyright 2026 Manomay Informatics LLC (https://www.crowdella.com)
  */
 var CONFIG = {
   SPREADSHEET_ID: 'REPLACE_WITH_SPREADSHEET_ID', // from the sheet's address: docs.google.com/spreadsheets/d/<THIS PART>/edit

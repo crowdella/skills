@@ -1,6 +1,16 @@
-Crowdella skills
+Crowdella free event kit
 Copyright 2026 Manomay Informatics LLC
 
-This product includes third-party software and fonts under their own licences.
-See design-engine/THIRD_PARTY_NOTICES.md and the licenses/ folder in each skill.
-"Crowdella" and "Let's Calendar" are names of Manomay Informatics LLC; the Apache License does not grant rights to use them (section 6).
+Licensed under the PolyForm Shield License 1.0.0 (see LICENSE,
+or https://polyformproject.org/licenses/shield/1.0.0).
+You may use, change and share this kit for any purpose except providing
+a product that competes with it or with Crowdella. Keep these notices.
+
+Required Notice: Copyright 2026 Manomay Informatics LLC (https://www.crowdella.com)
+
+This product includes third-party software and fonts under their own licences
+(SIL Open Font License 1.1, MIT, ISC). See design-engine/THIRD_PARTY_NOTICES.md
+and the licenses/ folder in each skill. Those parts stay under their own terms.
+
+"Crowdella" and "Let's Calendar" are names of Manomay Informatics LLC.
+This licence grants no right to use them (see "No Other Rights" in LICENSE).

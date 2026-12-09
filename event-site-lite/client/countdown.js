@@ -1,4 +1,4 @@
-/* Crowdella free event kit: countdown and live state (Apache-2.0). Unit names come from the browser (Intl), in the page language. */
+/* Crowdella free event kit: countdown and live state (PolyForm Shield 1.0.0, https://polyformproject.org/licenses/shield/1.0.0. Required Notice: Copyright 2026 Manomay Informatics LLC (https://www.crowdella.com)). Unit names come from the browser (Intl), in the page language. */
 (() => {
   const SIZES = { day: 86400, hour: 3600, minute: 60, second: 1 };
   const label = (lang, unit, n, display = 'long') => { try { return new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: display }).formatToParts(n).filter((p) => p.type === 'unit').map((p) => p.value).join('').trim(); } catch { return unit; } };

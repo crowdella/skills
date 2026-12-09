@@ -1,6 +1,6 @@
 # Crowdella free event kit (beta)
 
-Turn an event brief into a branded event site or webinar landing page. Collect registrations in your own Google Sheet, your email inbox, or link to your existing registration page. Add an event to attendees' calendars. Free and open source. No Crowdella account required.
+Turn an event brief into a branded event site or webinar landing page. Collect registrations in your own Google Sheet, your email inbox, or link to your existing registration page. Add an event to attendees' calendars. Free to use, source available. No Crowdella account required.
 
 **Website:** [www.crowdella.com](https://www.crowdella.com/kit/) · **Questions and feedback:** [info@crowdella.com](mailto:info@crowdella.com) · **Status:** beta. It is tested, but expect rough edges; please report anything odd through GitHub Issues or email.
 
@@ -90,4 +90,4 @@ The MCP columns describe planned capabilities; they're not live yet.
 `npm test` runs every skill's self-test plus a clean-install build of both examples.
 
 ## Licence and attribution
-Apache License 2.0; see `LICENSE` and `NOTICE`. "Crowdella" and "Let's Calendar" are names of Manomay Informatics LLC and aren't licensed for reuse; please keep the "Built with Crowdella" badge and the Let's Calendar branding on the calendar widget. Third-party fonts (SIL Open Font License 1.1), icons (ISC and MIT) and design tokens (MIT) are listed in `design-engine/THIRD_PARTY_NOTICES.md`, and every vendored file is recorded with its licence and checksum in `design-engine/registry/registry.json`.
+PolyForm Shield License 1.0.0; see `LICENSE` and `NOTICE`. In plain words: you can use, change and share the kit for your own events and for your clients' events, commercially or not. You can't offer it, or anything built from it, as a product that competes with this kit or with Crowdella, whether paid or free. Keep the licence and the `Required Notice` line from `NOTICE` with any copy you share. (This is a plain-language summary; `LICENSE` is what counts.) "Crowdella" and "Let's Calendar" are names of Manomay Informatics LLC and aren't licensed for reuse; please keep the "Built with Crowdella" badge and the Let's Calendar branding on the calendar widget. Third-party fonts (SIL Open Font License 1.1), icons (ISC and MIT) and design tokens (MIT) are listed in `design-engine/THIRD_PARTY_NOTICES.md`, and every vendored file is recorded with its licence and checksum in `design-engine/registry/registry.json`.

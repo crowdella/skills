@@ -2,7 +2,7 @@
   "name": "crowdella-skills",
   "private": true,
   "description": "Free Crowdella event kit: skills for AI assistants that build event websites and webinar landing pages.",
-  "license": "Apache-2.0",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "scripts": {
     "test": "node calendar-file/tests/run.mjs && node sheets-registration/tests/apps-script.test.mjs && node event-site-lite/tests/run.mjs && node tests/local-install.test.mjs && cd design-engine && npm test --silent"

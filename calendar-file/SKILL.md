@@ -5,7 +5,7 @@ description: Create a correct, time-zone-safe .ics calendar file and add-to-cale
 
 # calendar-file
 
-Makes the calendar file and add-to-calendar links for an event. Free and open source, from the Crowdella event kit.
+Makes the calendar file and add-to-calendar links for an event. Free to use, from the Crowdella event kit.
 
 ## When to use
 - An event or webinar page, thank-you page or email needs "Add to calendar".
