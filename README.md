@@ -27,13 +27,13 @@ The assistant builds a preview into `sites/<event-id>` and serves it locally (`n
 ### 4. Choose how people register
 | Option | What happens | You need |
 |---|---|---|
-| **Google Sheets** (built in) | A form on your site adds each registration as a row in your own Google Sheet. Duplicate emails are refused. | A Google account and about 10 minutes for the [Google Sheets setup guide](sheets-registration/SETUP.md) |
+| **Google Sheets** (built in) | A form on your site adds each registration as a row in your own Google Sheet. Duplicate emails are refused. | A Google account and about 5 minutes: share your sheet's link, and the assistant gives you a filled-in script to paste and deploy ([Google Sheets setup guide](sheets-registration/SETUP.md)) |
 | **Email** (built in) | A form on your site sends each registration to your inbox through Web3Forms, a free form-to-email service. Free plan: 250 a month; no duplicate check. | Your email address and a free access key from web3forms.com: about a minute ([email setup](sheets-registration/EMAIL-SETUP.md)) |
 | **Your existing registration page** | Register buttons link to your Zoom, Teams, Google Forms, Microsoft Forms or other page (a free Microsoft Form syncs responses to Excel). That provider handles registration and confirmation. | The link to that page |
 
 You also choose where registration sits: inside the hero, straight after it, near the bottom of the home page (default) or on its own register page. Supply your logo and a hero image if you have them; otherwise a crowd-under-stage-lights graphic is drawn in your brand colours.
 
-Until you choose, the preview shows registration as inactive. The Google Sheets steps (creating the sheet, pasting the script, deploying and authorising it) happen in **your** Google account; the assistant guides you but can't do them for you.
+Until you choose, the preview shows registration as inactive. The Google Sheets steps (creating the sheet, pasting the script, deploying and authorising it) happen in **your** Google account; the assistant prepares the script for your sheet and event and guides each click, but can't do them for you.
 
 ### 5. Write your thank-you message
 With Google Sheets, attendees see a thank-you page after registering. Tell the assistant what they should do next, for example *"Zoom will email your joining link within a few minutes. Can't find it? Check your spam folder."* It's saved as `registration.thankYouMessage`. The kit never tells attendees an email is coming unless you write that. If you leave it out, published sites say "Thanks for registering. Add this event to your calendar." Every thank-you page has Add to Calendar buttons.

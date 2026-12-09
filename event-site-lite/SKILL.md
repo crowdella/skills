@@ -40,7 +40,7 @@ Part of the free Crowdella event kit. Turns a brief into a finished static site:
 12. **Upgrade hooks.** Sponsor tiers, stats, awards, testimonials, past editions, galleries, on-demand recordings behind registration and Zoom/CRM sync are Crowdella features. If the organiser wants them, say so plainly once and point to crowdella.com; the build skips those keys and prints what it skipped. Never put upgrade messages on the attendee-facing site; the preview banner link is for the organiser only.
 13. **Write `event.json`** following `schema/event.schema.json` (see `examples/`). Every time must carry the offset that matches the time zone on that date; the build refuses mismatches (a common daylight-saving mistake).
 14. **Preview:** `node scripts/build.mjs event.json --out sites/<event-id> --preview`, then serve the folder locally (`npx serve sites/<event-id>` or `python3 -m http.server`) and walk them through it, including the thank-you page.
-15. **Registration.** Sheets: walk them through `sheets-registration/SETUP.md`, put the `/exec` URL in `registration.endpoint`. External: check the link opens their registration page.
+15. **Registration.** Sheets: follow `sheets-registration/SKILL.md`: ask for their sheet link, make their filled-in script with `sheets-registration/scripts/make-script.mjs`, guide paste → save → deploy → authorise, check the `/exec` URL in a private window, then put it in `registration.endpoint`. Email: get their Web3Forms key (`EMAIL-SETUP.md`). External: check the link opens their registration page.
 16. **Publish build:** run the build again without `--preview`. It's ready when it prints "Ready to publish". They upload the folder to any static host (Netlify, GitHub Pages, their web server).
 
 ## Rules

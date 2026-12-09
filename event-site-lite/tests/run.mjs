@@ -276,9 +276,9 @@ t('preview banner links to the Crowdella account (organiser only); published bui
   const out2 = join(tmp, 'cv-10'); okBuild(build(conclave((e) => ({ ...e, registration: { ...e.registration, endpoint: SHEETS_URL } })), out2));
   expect(!read(out2, 'index.html').includes('utm_medium=preview'), 'leaked into publish');
 });
-t('Sheets build prints the CONFIG.REQUIRED line to paste into Code.gs', () => {
+t('Sheets build tells the assistant how to make the ready-to-paste Apps Script', () => {
   const r = build(conclave((e) => ({ ...e, registration: { ...e.registration, endpoint: SHEETS_URL } })), join(tmp, 'cv-11'));
-  expect(/CONFIG\.REQUIRED in Code\.gs to \["first_name","last_name","email","phone","company","job_title"\]/.test(r.stdout), r.stdout);
+  expect(/make-script\.mjs .+ --sheet "<their sheet link>"/.test(r.stdout), r.stdout);
 });
 
 // ---------- recipes, structured menu, keynote, sponsors ----------

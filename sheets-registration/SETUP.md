@@ -1,6 +1,6 @@
-# Connect your registration form to Google Sheets (about 10 minutes)
+# Connect your registration form to Google Sheets (about 5 minutes)
 
-Registrations go straight into a Google Sheet in **your** Google account. Crowdella never receives them. Steps 1–5 happen in your Google account; your AI assistant can't do them for you, but it can guide you through each one.
+Registrations go straight into a Google Sheet in **your** Google account. Crowdella never receives them. Steps 1–5 happen in your Google account; your AI assistant can't do them for you, but it prepares the script and guides you through each click.
 
 ## 1. Create the sheet and copy its ID
 1. Go to **sheets.new** and name the sheet after your event (e.g. "Summit 2027 registrations").
@@ -8,14 +8,11 @@ Registrations go straight into a Google Sheet in **your** Google account. Crowde
 3. The part between `/d/` and `/edit` is the **spreadsheet ID**. Copy it.
 
 ## 2. Add the script
-1. In the sheet: **Extensions → Apps Script**. Delete any code in the editor.
-2. Paste all of `apps-script/Code.gs`.
-3. At the top, fill in:
-   - `SPREADSHEET_ID`: the ID from step 1.
-   - `EVENT_ID`: the `id` from your `event.json` (your assistant tells you).
-   - `REQUIRED`: the fields your form requires. The site build prints the exact line to paste, e.g. `["first_name","last_name","email","phone","company","job_title","city"]`.
-   - `NOTIFY_EMAIL` (optional): your email, for a message on each registration.
-4. Click **Save** (disk icon).
+1. Send your assistant the sheet's link, and the email address that should get a message on each registration (optional). It gives you a script already filled in for your sheet and event (`Code-<event-id>.gs`): nothing to edit.
+   (Doing it by hand? Run `node scripts/make-script.mjs event.json --sheet "<sheet link>"`, or paste `apps-script/Code.gs` and fill in `SPREADSHEET_ID`, `EVENT_ID`, `REQUIRED` and `NOTIFY_EMAIL` at the top.)
+2. In the sheet: **Extensions → Apps Script**. Select everything in the editor and delete it.
+3. Paste **all** of the script. It ends with `function json_(obj) { … }`; if the editor says "Unexpected end of input", part of it is missing: paste again.
+4. Click **Save** (disk icon). The toolbar should show `doGet` instead of "No functions".
 
 ## 3. Deploy it as a web app
 1. **Deploy → New deployment**. Next to *Select type* click the gear and choose **Web app**.
@@ -28,7 +25,7 @@ Registrations go straight into a Google Sheet in **your** Google account. Crowde
 ## 4. Run the setup check
 Open the `/exec` URL in your browser.
 - `{"ok":true, "spreadsheet":"Summit 2027 registrations", …}`: all good.
-- `{"ok":false, "error":"setup_spreadsheet_id", "fix":"…"}`: the ID isn't filled in. Do step 2.3, then deploy a new version (see *Changing the script*).
+- `{"ok":false, "error":"setup_spreadsheet_id", "fix":"…"}`: the ID isn't filled in. Get a filled-in script (step 2.1), then deploy a new version (see *Changing the script*).
 - `{"ok":false, "error":"setup_no_access", …}`: wrong ID, or the account in *Execute as* can't edit that sheet.
 - `{"ok":false, "error":"setup_event_id", …}`: set `EVENT_ID`.
 
