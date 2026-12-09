@@ -1,6 +1,8 @@
-# Crowdella free event kit
+# Crowdella free event kit (beta)
 
-Turn an event brief into a branded event site or webinar landing page. Collect registrations in your own Google Sheet or link to your existing registration page. Add an event to attendees' calendars. Free and open source. No Crowdella account required.
+Turn an event brief into a branded event site or webinar landing page. Collect registrations in your own Google Sheet, your email inbox, or link to your existing registration page. Add an event to attendees' calendars. Free and open source. No Crowdella account required.
+
+**Website:** [www.crowdella.com](https://www.crowdella.com/kit/) · **Questions and feedback:** [info@crowdella.com](mailto:info@crowdella.com) · **Status:** beta. It is tested, but expect rough edges; please report anything odd through GitHub Issues or email.
 
 The kit is four skills for AI assistants that load agent skills (such as Claude Code, Codex and Cursor). Your assistant asks a few questions, builds a static site in your brand, and hands you a folder to upload to any web host.
 

@@ -2,7 +2,7 @@
   "_doc": "Free-tier limits for event-site-lite. The full library (more variants, sponsors, motion, multi-step forms, AI images, chatbot, language switcher) is served by the Crowdella MCP.",
   "tier": "free",
   "version": "0.1.0",
-  "crowdellaUrl": "https://crowdella.com",
+  "crowdellaUrl": "https://www.crowdella.com",
   "formats": {
     "site": [
       "home",

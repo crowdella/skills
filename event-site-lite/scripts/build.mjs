@@ -409,7 +409,7 @@ const view = (pageId) => ({
   hero: { image: heroImage, alt: ev.hero?.alt || '', art: 'assets/img/crowd.svg', svgWide: `<img src="assets/img/crowd-wide.svg" alt="" width="1920" height="1080">`, svg: `<img src="assets/img/crowd.svg" alt="" width="1200" height="1500">`, formInHero: pageId === 'home' && placement === 'hero', formHtml: '', treatment, styleVars: heroStyle, focus: ev.hero?.focus || '' },
   credit: credit || null, countdownUnits: ['day', 'hour', 'minute', 'second'],
   thanks: { ...thanks, widgetHtml: widgetHtml(eventForIcs, { t: T, icsHref: 'event.ics', iconSprite: 'assets/icons/sprite.svg' }) },
-  upgradeUrl: `${config.crowdellaUrl}/?utm_source=free-kit&utm_medium=preview&utm_campaign=${encodeURIComponent(ev.id)}`,
+  upgradeUrl: `${config.crowdellaUrl}/pricing/?utm_source=free-kit&utm_medium=preview&utm_campaign=${encodeURIComponent(ev.id)}`,
   links: { register: registerHref(pageId), calendar: 'event.ics', privacy: reg.privacyUrl || '', terms: reg.termsUrl || '',
     badge: `${config.crowdellaUrl}/?utm_source=free-kit&utm_medium=badge&utm_campaign=${encodeURIComponent(ev.id)}` },
   assets: { css: 'assets/css/site.css', locale: 'assets/js/locale.js', register: 'assets/js/register.js', countdown: 'assets/js/countdown.js' },
@@ -485,6 +485,6 @@ ok(`Pages: ${written.join(', ')} · event.ics · ${used.size} icons · fonts: ${
 ok(`Registration: ${{ sheets: 'built-in form → Google Sheet', email: 'built-in form → your inbox (Web3Forms free plan: 250 registrations a month; keep the emails, Web3Forms keeps 30 days)', external: `link to ${provider} (they handle registration and confirmation; no thank-you page)`, inactive: 'INACTIVE (preview)', closed: 'CLOSED (message shown, no form)' }[regState]}${['external', 'closed'].includes(regState) ? '' : ` · thank-you text: ${thankYou ? "organiser's" : preview ? 'placeholder (preview only)' : 'neutral fallback'}`}`);
 results.forEach((r) => ok(r));
 if (regState === 'sheets') { const req = fields.filter((f) => required.has(f)); console.log(`\nGoogle Sheets: set CONFIG.REQUIRED in Code.gs to ${JSON.stringify(req)} so the sheet refuses incomplete sign-ups too.`); }
-if (upgrades.length) console.log(`\n↑ Skipped, available with Crowdella (${config.crowdellaUrl}/pricing):\n${upgrades.map((k) => `  - ${k}: ${config.upgradeKeys[k]}`).join('\n')}`);
+if (upgrades.length) console.log(`\n↑ Skipped, available with Crowdella (${config.crowdellaUrl}/pricing/):\n${upgrades.map((k) => `  - ${k}: ${config.upgradeKeys[k]}`).join('\n')}`);
 if (preview) console.log('\nPREVIEW build: not ready to publish. ' + (regState !== 'inactive' ? 'Rebuild without --preview to publish.' : mode === 'email' ? 'Add your Web3Forms access key as registration.accessKey and rebuild.' : mode === 'sheets' ? 'Add your Apps Script /exec URL as registration.endpoint (sheets-registration/SETUP.md) and rebuild.' : 'Choose a registration route (Google Sheets or an external page) and rebuild.') + (thankYou || regState === 'external' ? '' : ' Add registration.thankYouMessage to replace the thank-you placeholder.'));
 else console.log(`\nReady to publish: upload the "${basename(OUT)}" folder to any static host (Netlify, GitHub Pages, your own web server).`);
