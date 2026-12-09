@@ -218,7 +218,12 @@ const dateText = sameDay ? fmt({ weekday: 'short', year: 'numeric', month: 'long
 const timeOnly = fmt(['ja', 'zh'].some((l) => htmlLang.startsWith(l)) ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } : { hour: 'numeric', minute: '2-digit' });
 // Japanese ranges from Intl.formatRange switch to 10時00分～; build them from single times instead.
 const timeRange = (a, b) => (htmlLang.startsWith('ja') ? `${timeOnly.format(a)}～${timeOnly.format(b)}` : timeOnly.formatRange(a, b));
-const tzName = (d, style) => fmt({ timeZoneName: style }).formatToParts(d).find((p) => p.type === 'timeZoneName')?.value || tz;
+// English has no short name for many zones and prints "GMT+5:30"; use the name attendees there use (no daylight saving in these zones).
+const TZ_ABBR = { 'Asia/Kolkata': 'IST', 'Asia/Calcutta': 'IST', 'Asia/Dubai': 'GST', 'Asia/Singapore': 'SGT', 'Asia/Hong_Kong': 'HKT', 'Asia/Tokyo': 'JST', 'Asia/Seoul': 'KST', 'Asia/Karachi': 'PKT', 'Asia/Jakarta': 'WIB', 'Asia/Manila': 'PHT', 'Asia/Riyadh': 'AST' };
+const tzName = (d, style) => {
+  const v = fmt({ timeZoneName: style }).formatToParts(d).find((p) => p.type === 'timeZoneName')?.value || tz;
+  return style === 'short' && htmlLang.startsWith('en') && /^(GMT|UTC)[+-]/.test(v) && TZ_ABBR[tz] ? TZ_ABBR[tz] : v;
+};
 const tzStart = tzName(start, 'short'), tzEnd = tzName(end, 'short');
 // Across a daylight-saving change the zone name differs (EST → EDT): show each end with its own name.
 const timeText = !sameDay ? `${timeOnly.format(start)} ${tzStart}`
@@ -410,7 +415,7 @@ const view = (pageId) => ({
   })(),
   keynotes: keynotes.map((x) => ({ ...x, href: ev.format === 'site' && pageId !== 'speakers' ? `speakers.html#speaker-${x.slug}` : (x.url || '') })), sponsorGroups, sponsorCta, presentersInline: isWebinarHero ? speakers.slice(0, 3) : [], speakersTitle: isWebinarHero ? t('webinar.presenters') : t('speakers.title'),
   brand: { logo, name: ev.organiser.name },
-  event: { ...ev, placeIcon: isOnline ? 'video' : 'map-pin', shortName: ev.shortName || ev.name, longTitle: [...ev.name].length > 42, durationText, logoSrc: eventLogo, tags: [ev.edition, ev.hashtag].filter(Boolean), start: ev.start, timezone: tz, dateText, timeText, placeText, typeLabel, isOnline, free: ev.free !== false, localTemplate: t('agenda.your_time') },
+  event: { ...ev, placeIcon: isOnline ? 'video' : 'map-pin', shortName: ev.shortName || ev.name, longTitle: [...ev.name].length > 42, durationText, logoSrc: eventLogo, tags: [ev.edition, ev.hashtag].filter(Boolean), start: ev.start, timezone: tz, dateText, timeText, placeText, placeLong: [...placeText].length > 28, typeLabel, isOnline, free: ev.free !== false, localTemplate: t('agenda.your_time') },
   about: (() => { const ps = ev.about?.length ? ev.about : [ev.summary].filter(Boolean); return { title: ev.aboutTitle || t('about.title'), lead: ps[0] || '', rest: ps.slice(1), facts: ev.about_facts || [] }; })(),
   ticket, heroSpeakers,
   agenda: { days, multiDay: days.length > 1, timesIn: t('agenda.times_in', { timezone: tzLong }) },

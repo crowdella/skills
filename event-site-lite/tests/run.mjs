@@ -156,7 +156,7 @@ t('Asia/Kolkata (+05:30): page, visitor-local and calendar all describe the same
   const home = read(out, 'index.html'), ics = unfold(read(out, 'event.ics'));
   const dt = home.match(/<time datetime="([^"]+)">/)[1], local = home.match(/data-local-time="([^"]+)"/)[1];
   expect(utc(dt) === '20270304T130000Z' && utc(local) === '20270304T130000Z' && ics.includes('DTSTART:20270304T130000Z') && ics.includes('DTEND:20270304T143000Z'), `${dt} ${local}`);
-  expect(/6:30\s?[–-]\s?8:00\s?PM GMT\+5:30/.test(home), `page time text: ${home.match(/clock[\s\S]{0,200}?<span>([^<]*)/)?.[1]}`);
+  expect(/6:30\s?[–-]\s?8:00\s?PM IST/.test(home), `page time text: ${home.match(/clock[\s\S]{0,200}?<span>([^<]*)/)?.[1]}`);
   const g = home.match(/calendar\.google\.com[^"]*dates=([^&"]+)/); // widget only on thank-you; check links there
   const ty = read(out, 'thank-you.html'); expect(decodeURIComponent(ty.match(/dates=([^&"]+)/)[1]) === '20270304T130000Z/20270304T143000Z', 'Google link dates');
 });
@@ -443,5 +443,13 @@ t('photo credit sits on its own small line in the footer', () => {
   expect(!readFileSync(join(tmp, 'ex-en', 'index.html'), 'utf8').includes('site-footer__credit'), 'examples must not carry a photo credit');
   const home = readFileSync(join(out, 'index.html'), 'utf8');
   expect(/<p class="site-footer__credit">[^<]*<a /.test(home), 'credit line missing');
+});
+
+t('English sites name zones like Asia/Kolkata "IST", not "GMT+5:30"; long venue names are marked', () => {
+  const out = join(tmp, 'tz-ist');
+  okBuild(build(conclave((e) => ({ ...e, timezone: 'Asia/Kolkata', venue: { ...e.venue, name: 'Jio World Convention Centre', city: 'Mumbai' }, registration: { ...e.registration, endpoint: SHEETS_URL } })), out));
+  const h = readFileSync(join(out, 'index.html'), 'utf8');
+  expect(/PM IST/.test(h) && !h.includes('GMT+5:30'), 'IST label: ' + (h.match(/[^>]{0,30}GMT[^<]{0,10}/) || [''])[0]);
+  expect(/<dd data-long>Jio World Convention Centre, Mumbai<\/dd>/.test(h), 'long place marked');
 });
 process.exit(failed ? 1 : 0);

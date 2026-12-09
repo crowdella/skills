@@ -8,7 +8,7 @@
       <dl class="hero__facts">
         <div><dt>{{t "ticket.date"}}</dt><dd><time datetime="{{event.start}}">{{event.dateText}}</time></dd></div>
         <div><dt>{{t "ticket.time"}}</dt><dd>{{event.timeText}}{{#if event.timeNote}}<small class="hero__note">{{event.timeNote}}</small>{{/if}}</dd></div>
-        <div><dt>{{t "ticket.place"}}</dt><dd>{{event.placeText}}</dd></div>
+        <div><dt>{{t "ticket.place"}}</dt><dd{{#if event.placeLong}} data-long{{/if}}>{{event.placeText}}</dd></div>
       </dl>
       <p class="event-meta__local" data-local-time="{{event.start}}" data-event-tz="{{event.timezone}}" data-template="{{event.localTemplate}}" data-format="datetime"></p>
       {{#if event.tags}}<p class="hero__tags">{{#each event.tags}}<span>{{this}}</span>{{/each}}</p>{{/if}}
