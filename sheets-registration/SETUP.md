@@ -21,6 +21,8 @@ Registrations go straight into a Google Sheet in **your** Google account. Crowde
 1. **Deploy → New deployment**. Next to *Select type* click the gear and choose **Web app**.
 2. *Execute as*: **Me**. *Who has access*: **Anyone**. (Anyone means attendees don't need a Google account; the script only ever writes to your sheet.)
 3. Click **Deploy**, then **Authorize access** and choose your account. Google warns that it "hasn't verified this app" because the script is yours: click **Advanced → Go to … (unsafe)** and **Allow**.
+   - If the Authorize step was skipped, visitors see Google's "You need access" page. Open the `/exec` URL while signed in, finish **Review permissions → Allow**, then check it again in a private window: it should show `"ok":true`.
+   - Google Workspace (work) accounts: if a private window still shows "You need access" after authorising, your admin blocks sharing outside the organisation. Ask them to turn on **Admin console → Apps → Google Workspace → Drive and Docs → Sharing settings → Sharing outside of <your domain>**, or use a personal Gmail account for the sheet and script.
 4. Copy the **Web app URL**. It looks like `https://script.google.com/macros/s/AKfy…/exec`. Make sure it ends in **`/exec`** (not `/dev`).
 
 ## 4. Run the setup check
