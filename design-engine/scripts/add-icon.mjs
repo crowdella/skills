@@ -15,11 +15,26 @@ import {
 const args = parseArgs(process.argv.slice(2));
 const [family, ...names] = args._;
 if (!family || !names.length) fail('Usage: add-icon <lucide|tabler|phosphor|iconify:<prefix>> <name...> [--weight <w>]');
+// Names become file paths: allow only plain icon names, so nothing can be read or written outside the icon folders.
+const NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+for (const n of names) if (!NAME_RE.test(n)) fail(`"${n}" is not a valid icon name (lowercase letters, digits and single hyphens only)`);
+if (family.startsWith('iconify:') && !NAME_RE.test(family.slice('iconify:'.length))) fail('Iconify prefix must be lowercase letters, digits and hyphens');
+if (args.weight !== undefined && !NAME_RE.test(String(args.weight))) fail('--weight must be a plain name');
 
 const allow = loadAllowlist();
 const reg = loadRegistry();
 
-function save(name, svg, { familyKey, weight, info, license, style, credit }) {
+// Icons are drawings only: drop scripts, event handlers, external references and foreign content before saving.
+function cleanSvg(svg) {
+  return svg
+    .replace(/<script\b[\s\S]*?<\/script\s*>/gi, '')
+    .replace(/<foreignObject\b[\s\S]*?<\/foreignObject\s*>/gi, '')
+    .replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/\s+(?:xlink:)?href\s*=\s*("(?!#)[^"]*"|'(?!#)[^']*')/gi, '');
+}
+
+function save(name, rawSvg, { familyKey, weight, info, license, style, credit }) {
+  const svg = cleanSvg(rawSvg);
   const dir = join(ROOT, 'assets', 'icons', familyKey, ...(weight ? [weight] : []));
   ensureDir(dir);
   const file = join(dir, `${name}.svg`);
