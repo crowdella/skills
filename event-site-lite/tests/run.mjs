@@ -74,7 +74,8 @@ t('bad registration settings are refused with the fix', () => {
   r = build(summit((e) => ({ ...e, registration: { ...e.registration, mode: 'sheets', endpoint: 'https://docs.google.com/spreadsheets/d/abc/edit' } })), join(tmp, 'x-r2'));
   expect(r.status === 1 && /ending in \/exec/.test(r.stderr), r.stderr);
   r = build(summit((e) => ({ ...withSheets(e), registration: { ...withSheets(e).registration, privacyUrl: '' } })), join(tmp, 'x-r3'));
-  expect(r.status === 1 && /privacyUrl/.test(r.stderr), r.stderr);
+  expect(r.status === 0 && /no privacy policy link yet/.test(r.stderr) && /PREVIEW build: not ready to publish\. Add the privacy policy link/.test(r.stdout), r.stdout + r.stderr);
+  { const h = read(join(tmp, 'x-r3'), 'index.html'); expect(h.includes('class="preview-banner') || /Preview: not ready to publish/.test(h), 'preview banner when privacy link is missing'); expect(/privacy policy/.test(h) && !/href=""/.test(h), 'consent text without an empty link'); }
   r = build(summit((e) => ({ ...e, registration: { mode: 'eventbrite' } })), join(tmp, 'x-r4'));
   expect(r.status === 1 && /registration.mode must be/.test(r.stderr), r.stderr);
 });

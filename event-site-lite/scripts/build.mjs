@@ -119,13 +119,13 @@ if (mode === 'external') {
     if (isLocal(ep)) warn('registration.endpoint points at localhost: fine for testing, not for publishing');
     regState = 'sheets';
   }
-  need(reg.privacyUrl, 'registration.privacyUrl is required for the built-in form: the consent checkbox must link to your privacy policy');
 } else if (mode === 'email') {
   // Web3Forms: free form-to-email service. The access key is sent to the organiser's inbox at web3forms.com and only ever emails that address.
   const key = reg.accessKey || '';
   if (key) { need(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key), 'registration.accessKey must be the Web3Forms access key emailed to you (looks like 1a2b3c4d-....); get one free at web3forms.com'); regState = 'email'; }
-  need(reg.privacyUrl, 'registration.privacyUrl is required for the built-in form: the consent checkbox must link to your privacy policy');
 }
+// No privacy link yet: allowed while building (organisers often add it later), but only as a preview; publishing needs one.
+const missingPrivacy = ['sheets', 'email'].includes(mode) && !reg.privacyUrl;
 let hasLiveForm = ['sheets', 'email'].includes(regState);
 const fields = reg.fields || config.registrationFields.default;
 for (const f of fields) need(config.registrationFields.allowed.includes(f), `registration.fields: "${f}" not available (allowed: ${config.registrationFields.allowed.join(', ')})`);
@@ -170,7 +170,8 @@ need(!(placement === 'page' && ev.format === 'landing'), 'registration.placement
 need(reg.thankYouMessage === undefined || (typeof reg.thankYouMessage === 'string' && reg.thankYouMessage.length <= 600), 'registration.thankYouMessage must be plain text, up to 600 characters');
 if (errors.length) die(`event.json has problems:\n  - ${errors.join('\n  - ')}`);
 
-const preview = argv.includes('--preview') || regState === 'inactive';
+const preview = argv.includes('--preview') || regState === 'inactive' || missingPrivacy;
+if (missingPrivacy) warn('no privacy policy link yet (registration.privacyUrl): building a PREVIEW. Before publishing, add their privacy policy link or "site" to generate one; never guess it');
 if (regState === 'inactive') warn(mode === 'sheets'
   ? 'Google Sheets chosen but registration.endpoint is empty: building a PREVIEW with registration inactive (sheets-registration/SETUP.md)'
   : mode === 'email' ? 'Email chosen but registration.accessKey is empty: building a PREVIEW with registration inactive. Get a free access key at web3forms.com (enter your email; the key arrives in your inbox).'
@@ -338,8 +339,8 @@ const required = new Set([...config.registrationFields.alwaysRequired, ...(reg.r
 const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const consentSrc = reg.consentText || (reg.termsUrl ? t('form.consent_terms') : t('form.consent'));
 const legalHref = (u, file) => (u === LEGAL_SITE ? file : u);
-const consentHtml = reg.privacyUrl ? h(consentSrc).replace('{privacy_policy}', `<a href="${h(legalHref(reg.privacyUrl, 'privacy.html'))}" target="_blank" rel="noopener">${h(t('form.privacy_policy'))}</a>`)
-  .replace('{terms}', reg.termsUrl ? `<a href="${h(legalHref(reg.termsUrl, 'terms.html'))}" target="_blank" rel="noopener">${h(t('form.terms'))}</a>` : h(t('form.terms'))) : '';
+const consentHtml = h(consentSrc).replace('{privacy_policy}', reg.privacyUrl ? `<a href="${h(legalHref(reg.privacyUrl, 'privacy.html'))}" target="_blank" rel="noopener">${h(t('form.privacy_policy'))}</a>` : h(t('form.privacy_policy')))
+  .replace('{terms}', reg.termsUrl ? `<a href="${h(legalHref(reg.termsUrl, 'terms.html'))}" target="_blank" rel="noopener">${h(t('form.terms'))}</a>` : h(t('form.terms')));
 const provider = reg.externalProvider || (regState === 'external' ? new URL(reg.externalUrl).hostname.replace(/^www\./, '') : '');
 // Built-in hero art: a crowd under stage lights, drawn in the brand's colours (deterministic per event).
 const mixHex = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
@@ -556,5 +557,5 @@ if (SECTIONS.privacy || SECTIONS.terms) ok(`Generated ${[SECTIONS.privacy && 'pr
   })(ev, '');
   if (links.length) console.log(`\nLinks on this site (confirm each one with the organiser; never guess a link):\n  - ${links.join('\n  - ')}`);
 }
-if (preview) console.log('\nPREVIEW build: not ready to publish. ' + (regState !== 'inactive' ? 'Rebuild without --preview to publish.' : mode === 'email' ? 'Add your Web3Forms access key as registration.accessKey and rebuild.' : mode === 'sheets' ? 'Add your Apps Script /exec URL as registration.endpoint (sheets-registration/SETUP.md) and rebuild.' : 'Choose a registration route (Google Sheets or an external page) and rebuild.') + (thankYou || regState === 'external' ? '' : ' Add registration.thankYouMessage to replace the thank-you placeholder.'));
+if (preview) console.log('\nPREVIEW build: not ready to publish. ' + (missingPrivacy ? 'Add the privacy policy link (registration.privacyUrl, or "site" to generate one) and rebuild. ' : '') + (regState !== 'inactive' ? 'Rebuild without --preview to publish.' : mode === 'email' ? 'Add your Web3Forms access key as registration.accessKey and rebuild.' : mode === 'sheets' ? 'Add your Apps Script /exec URL as registration.endpoint (sheets-registration/SETUP.md) and rebuild.' : 'Choose a registration route (Google Sheets or an external page) and rebuild.') + (thankYou || regState === 'external' ? '' : ' Add registration.thankYouMessage to replace the thank-you placeholder.'));
 else console.log(`\nReady to publish: upload the "${basename(OUT)}" folder to any static host (Netlify, GitHub Pages, your own web server).`);
