@@ -424,7 +424,7 @@ t('publish build refuses example.com / *.example links; preview only warns', () 
 });
 t('privacyUrl/termsUrl "site" generate privacy.html and terms.html from the event details', () => {
   const out = join(tmp, 'legal-1');
-  const r = build(conclave((e) => ({ ...e, organiser: { ...e.organiser, email: 'events@meridian.test' }, registration: { ...e.registration, mode: 'email', accessKey: '55ce030d-4a88-4783-a337-80d4382bc730', privacyUrl: 'site', termsUrl: 'site', retention: 'We delete registrations six months after the event.' } })), out);
+  const r = build(conclave((e) => ({ ...e, organiser: { ...e.organiser, email: 'events@meridian.test' }, registration: { ...e.registration, mode: 'email', accessKey: '00000000-0000-4000-8000-000000000000', privacyUrl: 'site', termsUrl: 'site', retention: 'We delete registrations six months after the event.' } })), out);
   okBuild(r); expect(/Generated privacy\.html and terms\.html/.test(r.stdout), r.stdout);
   const pr = readFileSync(join(out, 'privacy.html'), 'utf8'), te = readFileSync(join(out, 'terms.html'), 'utf8'), home = readFileSync(join(out, 'index.html'), 'utf8');
   expect(pr.includes('<h1>Privacy notice</h1>') && pr.includes('Web3Forms') && pr.includes('six months after the event') && pr.includes('mailto:events@meridian.test') && pr.includes('company name') && pr.includes("event&#39;s partners") , 'privacy content missing');

@@ -13,7 +13,7 @@ let failed = 0;
 const t = (name, fn) => { try { fn(); console.log(`PASS  ${name}`); } catch (e) { failed++; console.log(`FAIL  ${name}\n      ${e.message}`); } };
 const expect = (c, m) => { if (!c) throw new Error(m); };
 const run = (args) => spawnSync('node', [SCRIPT, ...args], { encoding: 'utf8' });
-const ID = '1KX11MtXzZ3-YWNZ2C9i17An702ce9O5AVUj8PkHP34w';
+const ID = '1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcde';
 const ev = join(tmp, 'event.json');
 writeFileSync(ev, JSON.stringify({ id: 'summit-2027', name: 'Summit 2027', registration: { mode: 'sheets', fields: ['first_name', 'last_name', 'email', 'phone', 'company', 'city'], required: ['phone', 'company'] } }));
 
