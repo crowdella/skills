@@ -20,7 +20,13 @@
     const loadedAt = Date.now();
     const status = form.querySelector('[data-form-status]');
     const msg = (k) => form.dataset[`msg${k}`] || '';
-    const setStatus = (text, kind) => { if (status) { status.textContent = text; status.dataset.kind = kind || ''; } };
+    // Errors mark the whole form (red border) and bring the message into view, so nobody thinks the form did nothing.
+    const markForm = (kind) => { if (kind) form.dataset.state = kind; else delete form.dataset.state; };
+    const setStatus = (text, kind) => {
+      if (status) { status.textContent = text; status.dataset.kind = kind || ''; }
+      markForm(text ? kind : '');
+      if (text && status && status.scrollIntoView) status.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
     const fieldError = (input, text) => {
       input.setAttribute('aria-invalid', text ? 'true' : 'false');
       const el = form.querySelector(`[data-error-for="${input.name}"]`);
@@ -40,7 +46,7 @@
         fieldError(input, err);
         if (err && !firstBad) firstBad = input;
       });
-      if (firstBad) { firstBad.focus(); return; }
+      if (firstBad) { markForm('error'); firstBad.focus(); return; }
 
       const endpoint = form.dataset.endpoint;
       if (!endpoint || /REPLACE/.test(endpoint)) { setStatus(msg('Error'), 'error'); console.warn('Registration endpoint not set (see sheets-registration/SETUP.md)'); return; }
