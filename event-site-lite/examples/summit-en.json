@@ -161,11 +161,7 @@
   "hero": {
     "image": "img/conference-audience-headway.jpg",
     "alt": "Audience seated in a darkened conference hall",
-    "focus": "50% 70%",
-    "credit": {
-      "name": "Headway on Unsplash",
-      "url": "https://unsplash.com/photos/crowd-of-people-sitting-on-chairs-inside-room-F2KRf_QfCqw"
-    }
+    "focus": "50% 70%"
   },
   "recipe": "brand-event",
   "themes": [

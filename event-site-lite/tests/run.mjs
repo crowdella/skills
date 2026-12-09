@@ -217,11 +217,11 @@ t('no hero image: crowd art in the brand colours is generated; ticket shows day 
   expect(svg.toLowerCase().includes(ev.brand.primary.toLowerCase()) && h.includes('assets/img/crowd.svg') && /ticket__day[^>]*>4–5</.test(h), 'art or ticket missing');
 });
 
-t('poster hero: full-bleed duotone photo, title, date, time, venue and CTA; photo credit in the footer', () => {
+t('poster hero: full-bleed duotone photo, title, date, time, venue and CTA; no photo credit by default', () => {
   const out = join(tmp, 'po-1'); okBuild(build(summit(withSheets), out)); const h = read(out, 'index.html');
   const hero = h.slice(h.indexOf('class="hero hero--poster'), h.indexOf('</section>', h.indexOf('hero--poster')));
   expect(hero.includes('hero--duotone') && hero.includes('assets/img/conference-audience-headway.jpg') && hero.includes('hero__facts') && hero.includes('Marina Conference Centre') && hero.includes('btn--primary') && hero.includes('object-position: 50% 70%'), 'hero');
-  expect(/Photo: <a href="https:\/\/unsplash\.com\/photos\/[^"]+" rel="noopener">Headway on Unsplash<\/a>/.test(h), 'credit');
+  expect(!h.includes('site-footer__credit'), 'no credit unless hero.credit is set');
 });
 t('countdown band is the second section on the home page, with its script; not on inner pages', () => {
   const out = join(tmp, 'po-2'); okBuild(build(summit(withSheets), out)); const h = read(out, 'index.html'), a = read(out, 'agenda.html');
@@ -439,7 +439,8 @@ t('"site" legal pages need organiser.email and English', () => {
   expect(r.status === 1 && /generates an English page/.test(r.stderr), r.stderr);
 });
 t('photo credit sits on its own small line in the footer', () => {
-  const out = join(tmp, 'credit-1'); okBuild(build(summit(withSheets), out));
+  const out = join(tmp, 'credit-1'); okBuild(build(summit((e) => ({ ...withSheets(e), hero: { ...e.hero, credit: { name: 'Jane Doe (CC BY 4.0)', url: 'https://creativecommons.org/licenses/by/4.0/' } } })), out));
+  expect(!readFileSync(join(tmp, 'ex-en', 'index.html'), 'utf8').includes('site-footer__credit'), 'examples must not carry a photo credit');
   const home = readFileSync(join(out, 'index.html'), 'utf8');
   expect(/<p class="site-footer__credit">[^<]*<a /.test(home), 'credit line missing');
 });

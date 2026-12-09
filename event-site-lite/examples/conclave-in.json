@@ -59,11 +59,7 @@
   ],
   "hero": {
     "image": "img/audience-stage-kevin-gonzalez.jpg",
-    "focus": "50% 40%",
-    "credit": {
-      "name": "Kevin Gonzalez on Unsplash",
-      "url": "https://unsplash.com/photos/audience-watching-speaker-on-bright-screen--NXNaE9lu6w"
-    }
+    "focus": "50% 40%"
   },
   "brand": {
     "primary": "#1F2F7A",

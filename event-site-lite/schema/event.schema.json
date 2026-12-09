@@ -296,6 +296,7 @@
           "description": "Focal point of the photo, e.g. \"50% 70%\"."
         },
         "credit": {
+          "description": "Only when the photo's licence requires attribution (e.g. CC BY) or the organiser asks; Unsplash and Pexels need none. Shown small at the bottom of the footer.",
           "type": "object",
           "required": [
             "name"
