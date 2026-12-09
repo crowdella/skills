@@ -13,7 +13,7 @@ The skills work as a set and must sit side by side in the same folder.
 
 Needs [Node.js](https://nodejs.org) 18 or later (check with `node -v`).
 
-- **With the skills installer:** `npx skills add crowdella/skills`. On the selection screen press Space on **Select All** (4/4), then Enter. The skills go into `~/.agents/skills/`. It may then offer an extra skill, find-skills, which Crowdella doesn't need.
+- **With the skills installer:** `npx skills add crowdella/skills`. On the selection screen press Space on **Select All** (4/4), then Enter; choose **Global** scope and keep **Symlink**. The skills go into `~/.agents/skills/`. It may then offer an extra skill, find-skills, which Crowdella doesn't need.
   - **Claude Code** isn't in the installer's Universal group: on **Which agents do you want to install to?**, arrow down to Claude Code and press Space to tick it, then Enter. Missed it? Copy them once: `mkdir -p ~/.claude/skills && cp -R ~/.agents/skills/{calendar-file,design-engine,event-site-lite,sheets-registration} ~/.claude/skills/`
 - **From the ZIP:** unzip, then copy the four folders `calendar-file`, `design-engine`, `event-site-lite` and `sheets-registration` into your assistant's skills folder, next to each other. For Claude Code that's `~/.claude/skills/` (all projects) or `.claude/skills/` inside one project; for other assistants, see their documentation on skills. Nothing else is needed: no npm install, no account.
 
