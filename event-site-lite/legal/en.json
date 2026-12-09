@@ -1,0 +1,33 @@
+{
+  "_doc": "Starting-point privacy notice and registration terms, generated on the organiser's own site when registration.privacyUrl or termsUrl is \"site\". Filled from event.json. Not legal advice: the organiser should have them reviewed. {placeholders} are filled by the build.",
+  "updated": "Last updated: {date}",
+  "privacy": {
+    "title": "Privacy notice",
+    "intro": "{organiser} runs {event}. This notice explains what we collect when you register on this website, why, and what you can do about it.",
+    "sections": [
+      { "h": "What we collect", "p": ["When you register, we collect: {fields}. We also record your consent choices, the page you registered from, the site that sent you there, and the time."] },
+      { "h": "Why we use it", "p": ["To manage your registration, to contact you about this event (confirmation, joining details and any changes) and to plan the event."], "partner": "If you tick the optional box to share your details with the event's partners{partners}, we pass your details to them and they may contact you about their products and events. You can withdraw this consent at any time." },
+      { "h": "Where it is kept", "p": ["{storage}", "We don't sell your details."] },
+      { "h": "Cookies and tracking", "p": ["This website sets no cookies and uses no analytics or advertising trackers. Its fonts and icons are served from this website."] },
+      { "h": "How long we keep it", "p": ["{retention}"] },
+      { "h": "Your choices", "p": ["You can ask to see, correct or delete your details, or withdraw your consent, by emailing {email}."] },
+      { "h": "Contact", "p": ["{contact}"] }
+    ],
+    "storage": {
+      "sheets": "Registrations are stored in a Google Sheet in our own Google account. Google processes this data on our behalf.",
+      "email": "Registrations are sent to our email inbox through Web3Forms, a form-to-email service, which keeps a copy for up to 30 days. Our inbox is our record of your registration."
+    },
+    "retention": "We keep your registration for as long as we need it to run the event and its follow-up, and then delete it."
+  },
+  "terms": {
+    "title": "Registration terms",
+    "intro": "These terms apply when you register for {event}, organised by {organiser}.",
+    "sections": [
+      { "h": "Your registration", "p": ["Please give accurate details and register only yourself. Registering doesn't guarantee a place: we may confirm or decline registrations, for example when the event is full."] },
+      { "h": "Changes", "p": ["The agenda, speakers, venue and timings may change. We will tell registered attendees about significant changes, and by email if we have to postpone or cancel the event."] },
+      { "h": "Conduct", "p": ["Please be respectful to other attendees, speakers and staff. We may refuse or remove anyone who isn't."] },
+      { "h": "Your details", "p": ["How we use your details is explained in our privacy notice."] },
+      { "h": "Contact", "p": ["{contact}"] }
+    ]
+  }
+}

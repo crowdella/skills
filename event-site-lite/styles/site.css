@@ -561,3 +561,13 @@ a.sponsor__mark:hover { border-color: var(--brand-primary); transform: translate
 }
 .hero--with-form .hero__facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .hero--with-form .hero__facts > div:not(:last-child) dd { white-space: normal; }
+
+/* ---------- legal pages (generated privacy notice and terms) ---------- */
+.legal__inner { max-width: 72ch; }
+.legal h2 { font-size: var(--text-lg); margin-block: var(--space-md) var(--space-2xs); }
+.legal__updated { color: var(--color-text-muted); font-size: var(--text-sm); }
+
+/* ---------- footer: photo credit, small and quiet ---------- */
+.site-footer__credit { flex-basis: 100%; max-width: none; order: 9; font-size: 0.75rem; opacity: .8; }
+.site-footer__credit a { color: inherit; }
+.thanks__side .ticket__fields { grid-template-columns: 1fr; } /* narrow column: stack time and place so long venue names fit */

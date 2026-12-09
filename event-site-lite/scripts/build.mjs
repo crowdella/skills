@@ -58,6 +58,7 @@ const localIso = (d, tz) => { // the same instant written in zone tz, e.g. 2027-
 };
 
 const errors = [];
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const need = (cond, msg) => { if (!cond) errors.push(msg); };
 function checkTime(label, value, tz) {
   if (typeof value !== 'string' || !ISO.test(value)) { errors.push(`${label} "${value ?? ''}" must be ISO 8601 with a UTC offset, e.g. 2027-03-04T09:00:00+08:00`); return null; }
@@ -97,6 +98,16 @@ for (const s of ev.premium || []) errors.push(`"${s}" is a Crowdella feature, no
 const mode = reg.mode;
 need(mode === undefined || ['sheets', 'email', 'external'].includes(mode), 'registration.mode must be "sheets" (built-in form → your Google Sheet), "email" (built-in form → your inbox, via Web3Forms) or "external" (link to your Zoom, Teams, Google Forms, Microsoft Forms or other registration page)');
 const isLocal = (u) => /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(u);
+// Privacy notice and terms: the organiser's own https page, or "site" to generate a starting-point page on this site (English only for now).
+const LEGAL_SITE = 'site';
+for (const k of ['privacyUrl', 'termsUrl']) {
+  const v = reg[k];
+  if (v === undefined || v === '') continue;
+  if (v === LEGAL_SITE) {
+    need(lang === 'en', `registration.${k}: "site" generates an English page; for a ${lang} site, link your own page (https://…)`);
+    need(EMAIL_RE.test(ev.organiser?.email || ''), `registration.${k}: "site" needs organiser.email (where attendees can ask about their details)`);
+  } else need(/^https:\/\/[^\s]+$/.test(v), `registration.${k} must be your page's https address, or "site" to generate one on this site`);
+}
 let regState = 'inactive';
 if (mode === 'external') {
   need(/^https:\/\/[^\s]+$/.test(reg.externalUrl || ''), 'registration.externalUrl must be the https address of your registration page');
@@ -164,6 +175,20 @@ if (regState === 'inactive') warn(mode === 'sheets'
   ? 'Google Sheets chosen but registration.endpoint is empty: building a PREVIEW with registration inactive (sheets-registration/SETUP.md)'
   : mode === 'email' ? 'Email chosen but registration.accessKey is empty: building a PREVIEW with registration inactive. Get a free access key at web3forms.com (enter your email; the key arrives in your inbox).'
   : 'No registration route chosen: building a PREVIEW with registration inactive. Set registration.mode to "sheets" or "external".');
+
+// ---------- placeholder links: never publish example.com / *.example addresses ----------
+const PLACEHOLDER = /(^|[\/@.])(example\.(com|org|net)|[a-z0-9-]+\.example)([\/:?#]|$)/i;
+const placeholders = [];
+(function walk(v, path) {
+  if (typeof v === 'string') { if (/^(https?:\/\/|mailto:)|@/.test(v) && (PLACEHOLDER.test(v.replace(/^https?:\/\//, '/')) || /^https:\/\/[^/]+\/(.*\/)?@?(example|yourcompany|your-company)\/?$/i.test(v))) placeholders.push(`${path}: ${v}`); }
+  else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`));
+  else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (!k.startsWith('_')) walk(x, path ? `${path}.${k}` : k);
+})(ev, '');
+if (placeholders.length) {
+  const list = placeholders.slice(0, 12).join('\n  - ') + (placeholders.length > 12 ? `\n  - …and ${placeholders.length - 12} more` : '');
+  if (preview || process.env.CROWDELLA_KIT_EXAMPLES === '1') warn(`placeholder links (fine in a preview, not when publishing):\n  - ${list}`);
+  else die(`placeholder links must be replaced before publishing (ask the organiser for the real ones, or remove the field):\n  - ${list}`);
+}
 
 // ---------- output folder ownership ----------
 let prevMarker = null;
@@ -307,8 +332,9 @@ const eventLogo = copyImg(ev.logo);
 const required = new Set([...config.registrationFields.alwaysRequired, ...(reg.required ?? (reg.fields ? [] : config.registrationFields.defaultRequired))]);
 const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const consentSrc = reg.consentText || (reg.termsUrl ? t('form.consent_terms') : t('form.consent'));
-const consentHtml = reg.privacyUrl ? h(consentSrc).replace('{privacy_policy}', `<a href="${h(reg.privacyUrl)}" target="_blank" rel="noopener">${h(t('form.privacy_policy'))}</a>`)
-  .replace('{terms}', reg.termsUrl ? `<a href="${h(reg.termsUrl)}" target="_blank" rel="noopener">${h(t('form.terms'))}</a>` : h(t('form.terms'))) : '';
+const legalHref = (u, file) => (u === LEGAL_SITE ? file : u);
+const consentHtml = reg.privacyUrl ? h(consentSrc).replace('{privacy_policy}', `<a href="${h(legalHref(reg.privacyUrl, 'privacy.html'))}" target="_blank" rel="noopener">${h(t('form.privacy_policy'))}</a>`)
+  .replace('{terms}', reg.termsUrl ? `<a href="${h(legalHref(reg.termsUrl, 'terms.html'))}" target="_blank" rel="noopener">${h(t('form.terms'))}</a>` : h(t('form.terms'))) : '';
 const provider = reg.externalProvider || (regState === 'external' ? new URL(reg.externalUrl).hostname.replace(/^www\./, '') : '');
 // Built-in hero art: a crowd under stage lights, drawn in the brand's colours (deterministic per event).
 const mixHex = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
@@ -365,7 +391,7 @@ const registerHref = (pageId) => (regState === 'external' && placement !== 'page
   : pageId === 'register' ? '#register' : pageId === 'home' && placement !== 'page' ? '#register' : hasRegisterPage ? 'register.html' : 'index.html#register');
 const view = (pageId) => ({
   lang: htmlLang, dir: T._meta.dir, year: new Date().getFullYear(), preview,
-  page: { id: pageId, title: pageId === 'home' ? `${ev.name} | ${typeLabel}` : `${pageId === 'thanks' ? t('thanks.title') : pageId === 'register' ? t('form.title') : pagesAll[pageId][1]} · ${ev.name}`, description: (ev.summary || ev.tagline || ev.name).slice(0, 155), hasForm: hasLiveForm && (pageId === 'register' || (pageId === 'home' && placement !== 'page')), isHome: pageId === 'home' },
+  page: { id: pageId, title: pageId === 'home' ? `${ev.name} | ${typeLabel}` : `${pageId === 'thanks' ? t('thanks.title') : pageId === 'register' ? t('form.title') : (pagesAll[pageId] || [])[1]} · ${ev.name}`, description: (ev.summary || ev.tagline || ev.name).slice(0, 155), hasForm: hasLiveForm && (pageId === 'register' || (pageId === 'home' && placement !== 'page')), isHome: pageId === 'home' },
   site: { multiPage: ev.format === 'site', hasNav: true, primary: primaryNav(pageId), secondary: secondaryNav, pages: [...primaryNav(pageId), ...secondaryNav.map((n) => ({ ...n, external: true }))] },
   description: (() => {
     // Plain text: paragraphs separated by blank lines; a block whose lines all start with "- " becomes a list.
@@ -410,7 +436,7 @@ const view = (pageId) => ({
   credit: credit || null, countdownUnits: ['day', 'hour', 'minute', 'second'],
   thanks: { ...thanks, widgetHtml: widgetHtml(eventForIcs, { t: T, icsHref: 'event.ics', iconSprite: 'assets/icons/sprite.svg' }) },
   upgradeUrl: `${config.crowdellaUrl}/pricing/?utm_source=free-kit&utm_medium=preview&utm_campaign=${encodeURIComponent(ev.id)}`,
-  links: { register: registerHref(pageId), calendar: 'event.ics', privacy: reg.privacyUrl || '', terms: reg.termsUrl || '',
+  links: { register: registerHref(pageId), calendar: 'event.ics', privacy: reg.privacyUrl === LEGAL_SITE ? 'privacy.html' : (reg.privacyUrl || ''), terms: reg.termsUrl === LEGAL_SITE ? 'terms.html' : (reg.termsUrl || ''),
     badge: `${config.crowdellaUrl}/?utm_source=free-kit&utm_medium=badge&utm_campaign=${encodeURIComponent(ev.id)}` },
   assets: { css: 'assets/css/site.css', locale: 'assets/js/locale.js', register: 'assets/js/register.js', countdown: 'assets/js/countdown.js' },
   fontCss,
@@ -437,15 +463,32 @@ if (ev.format === 'site') Object.assign(SECTIONS, { about: ['description', ...['
 if (ev.format === 'site' && regState !== 'external') SECTIONS.register = ['register-page'];
 if (placement === 'page') SECTIONS.register = ['register-page'];
 if (!['external', 'closed'].includes(regState)) SECTIONS.thanks = ['thanks']; // external providers show their own confirmation
+if (reg.privacyUrl === LEGAL_SITE) SECTIONS.privacy = ['legal'];
+if (reg.termsUrl === LEGAL_SITE) SECTIONS.terms = ['legal'];
+const LEGAL_PAGES = { privacy: 'privacy.html', terms: 'terms.html' };
+const legalView = (kind) => {
+  const L = JSON.parse(readFileSync(join(SKILL, 'legal', 'en.json'), 'utf8')), doc = L[kind];
+  const fieldNames = fields.map((f) => (fieldLabels[f] || t(FIELD[f][0])).toLowerCase());
+  const partnerNames = [...new Set([...(ev.partners || []).map((p) => p.name), ...sponsorGroups.flatMap((g) => g.items.map((x) => x.name))].filter((n) => n && n !== ev.organiser.name))];
+  const contact = [h(ev.organiser.name), `<a href="mailto:${h(ev.organiser.email)}">${h(ev.organiser.email)}</a>`, ev.organiser.website ? `<a href="${h(ev.organiser.website)}" rel="noopener">${h(ev.organiser.website.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</a>` : ''].filter(Boolean).join(' · ');
+  const fill = (s) => h(s).replace(/\{(\w+)\}/g, (m, k) => ({ organiser: h(ev.organiser.name), event: h(ev.name), email: `<a href="mailto:${h(ev.organiser.email)}">${h(ev.organiser.email)}</a>`, contact,
+    fields: h(fieldNames.length > 1 ? `${fieldNames.slice(0, -1).join(', ')} and ${fieldNames[fieldNames.length - 1]}` : fieldNames[0] || ''),
+    partners: partnerNames.length ? h(` (${partnerNames.join(', ')})`) : '', storage: h(doc.storage?.[regState] || doc.storage?.sheets || ''), retention: h(reg.retention || doc.retention || ''),
+    date: h(new Date().toISOString().slice(0, 10)) }[k] ?? m));
+  const sections = doc.sections.map((sec) => ({ h: sec.h, p: [...sec.p, ...(sec.partner && reg.partnerConsent ? [sec.partner] : [])].map(fill) }))
+    .map((sec) => (kind === 'terms' && sec.h === 'Your details' && reg.privacyUrl ? { ...sec, p: [`${sec.p[0].replace('privacy notice', `<a href="${h(legalHref(reg.privacyUrl, 'privacy.html'))}">privacy notice</a>`)}`] } : sec));
+  return { title: doc.title, updated: h(L.updated).replace('{date}', new Date().toISOString().slice(0, 10)), intro: fill(doc.intro).replace(/&amp;/g, '&'), sections };
+};
 
 const written = [];
 for (const [pageId, sections] of Object.entries(SECTIONS)) {
-  if (!['thanks', 'register'].includes(pageId) && !pageIds.includes(pageId)) continue;
+  if (!['thanks', 'register', 'privacy', 'terms'].includes(pageId) && !pageIds.includes(pageId)) continue;
   const v = view(pageId);
+  if (LEGAL_PAGES[pageId]) { v.legal = legalView(pageId); v.page.title = `${v.legal.title} · ${ev.name}`; v.page.hasForm = false; }
   v.registration.cardHtml = render(d.card, v);
   if (v.hero.formInHero) v.hero.formHtml = v.registration.cardHtml;
   const html = render('layout', { ...v, headerHtml: render(d.header, v), mainHtml: sections.map((s) => render(s, v)).join('\n') });
-  const name = pageId === 'thanks' ? 'thank-you.html' : pageId === 'register' ? 'register.html' : pagesAll[pageId][0];
+  const name = pageId === 'thanks' ? 'thank-you.html' : pageId === 'register' ? 'register.html' : LEGAL_PAGES[pageId] || pagesAll[pageId][0];
   writeFileSync(join(STAGE, name), html); written.push(name);
 }
 
@@ -487,4 +530,5 @@ results.forEach((r) => ok(r));
 if (regState === 'sheets') { const req = fields.filter((f) => required.has(f)); console.log(`\nGoogle Sheets: set CONFIG.REQUIRED in Code.gs to ${JSON.stringify(req)} so the sheet refuses incomplete sign-ups too.`); }
 if (upgrades.length) console.log(`\n↑ Skipped, available with Crowdella (${config.crowdellaUrl}/pricing/):\n${upgrades.map((k) => `  - ${k}: ${config.upgradeKeys[k]}`).join('\n')}`);
 if (preview) console.log('\nPREVIEW build: not ready to publish. ' + (regState !== 'inactive' ? 'Rebuild without --preview to publish.' : mode === 'email' ? 'Add your Web3Forms access key as registration.accessKey and rebuild.' : mode === 'sheets' ? 'Add your Apps Script /exec URL as registration.endpoint (sheets-registration/SETUP.md) and rebuild.' : 'Choose a registration route (Google Sheets or an external page) and rebuild.') + (thankYou || regState === 'external' ? '' : ' Add registration.thankYouMessage to replace the thank-you placeholder.'));
+if (SECTIONS.privacy || SECTIONS.terms) ok(`Generated ${[SECTIONS.privacy && 'privacy.html', SECTIONS.terms && 'terms.html'].filter(Boolean).join(' and ')} from the kit's starting-point template: show them to the organiser and suggest a legal review (not legal advice)`);
 else console.log(`\nReady to publish: upload the "${basename(OUT)}" folder to any static host (Netlify, GitHub Pages, your own web server).`);

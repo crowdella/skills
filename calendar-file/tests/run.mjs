@@ -10,8 +10,8 @@ t('CRLF line endings only', () => ok(!ics.replace(/\r\n/g, '').includes('\n'), '
 t('no line over 75 octets', () => ok(lines.every((l) => Buffer.byteLength(l) <= 75), lines.find((l) => Buffer.byteLength(l) > 75)));
 t('UTC times', () => ok(ics.includes('DTSTART:20270121T010000Z') && ics.includes('DTEND:20270121T020000Z'), 'times'));
 t('text escaped', () => ok(ics.replace(/\r\n /g, '').includes('SUMMARY:Café\\, Talk\\; Q&A\\nNight'), 'escaping'));
-t('branding present', () => ok(ics.includes("PRODID:-//Let's Calendar//") && ics.replace(/\r\n /g, '').includes("Added with Let's Calendar"), 'brand'));
+t('branding present', () => ok(ics.includes("PRODID:-//Let's Calendar//") && ics.replace(/\r\n /g, '').includes("Added to your calendar with Let's Calendar"), 'brand'));
 t('end before start refused', () => { let threw = false; try { buildIcs({ ...e, end: e.start }); } catch { threw = true; } ok(threw, 'no error'); });
 t('calendar links', () => { const L = calendarLinks(e); ok(L.google.includes('dates=20270121T010000Z%2F20270121T020000Z') && L.outlook.startsWith('https://outlook.live.com/') && L.office365.startsWith('https://outlook.office.com/'), JSON.stringify(L)); });
-t('widget escapes and brands', () => { const w = widgetHtml({ ...e, name: '<script>' }, { t: { 'cta.add_to_calendar': 'Add', 'cal.google': 'G', 'cal.outlook': 'O', 'cal.office365': 'M', 'cal.ics': 'I' } }); ok(!w.includes('<script>') && w.includes('Powered by Let&#39;s Calendar'), w); });
+t('widget escapes and brands', () => { const w = widgetHtml({ ...e, name: '<script>' }, { t: { 'cta.add_to_calendar': 'Add', 'cal.google': 'G', 'cal.outlook': 'O', 'cal.office365': 'M', 'cal.ics': 'I' } }); ok(!w.includes('<script>') && w.includes('Add to calendar powered by Let&#39;s Calendar'), w); });
 process.exit(failed ? 1 : 0);

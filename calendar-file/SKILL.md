@@ -19,7 +19,7 @@ Makes the calendar file and add-to-calendar links for an event. Free to use, fro
 
 ## Rules
 - Times are written in UTC inside the file, so every calendar shows the right local time.
-- Keep the branding: the file identifies itself as Let's Calendar and the description ends with "Added with Let's Calendar". The widget shows "Powered by Let's Calendar".
+- Keep the branding: the file identifies itself as Let's Calendar and the description ends with "Added to your calendar with Let's Calendar". The widget shows "Add to calendar powered by Let's Calendar".
 - One event per file. For multi-day events with separate sessions, make one file per session.
 - Don't add attendees to the file; it is for people to add the event themselves.
 

@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, existsSync, mkdtempSync, mkdirSync, readdi
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+process.env.CROWDELLA_KIT_EXAMPLES = '1'; // the kit's own examples use example.com links; real builds refuse them
 
 const SKILL = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ENGINE = join(SKILL, '..', 'design-engine');
@@ -410,5 +411,36 @@ t('unsupported language is refused', () => {
 t('font that is not self-hosted is refused with match-font hint', () => {
   const r = build(summit((e) => ({ ...withSheets(e), brand: { ...e.brand, headingFont: 'Proxima Nova' } })), join(tmp, 'x-v3'));
   expect(r.status === 1 && /match-font/.test(r.stderr), r.stderr);
+});
+
+// ---------- placeholder links, generated legal pages, photo credit ----------
+t('publish build refuses example.com / *.example links; preview only warns', () => {
+  const env = { ...process.env }; delete env.CROWDELLA_KIT_EXAMPLES;
+  const file = summit(withSheets);
+  const r = spawnSync('node', [join(SKILL, 'scripts', 'build.mjs'), file, '--out', join(tmp, 'ph-1')], { encoding: 'utf8', env });
+  expect(r.status === 1 && /placeholder links must be replaced/.test(r.stderr) && /registration\.privacyUrl/.test(r.stderr), r.stdout + r.stderr);
+  const p = spawnSync('node', [join(SKILL, 'scripts', 'build.mjs'), file, '--out', join(tmp, 'ph-2'), '--preview'], { encoding: 'utf8', env });
+  expect(p.status === 0 && /placeholder links \(fine in a preview/.test(p.stderr), p.stdout + p.stderr);
+});
+t('privacyUrl/termsUrl "site" generate privacy.html and terms.html from the event details', () => {
+  const out = join(tmp, 'legal-1');
+  const r = build(conclave((e) => ({ ...e, organiser: { ...e.organiser, email: 'events@meridian.test' }, registration: { ...e.registration, mode: 'email', accessKey: '55ce030d-4a88-4783-a337-80d4382bc730', privacyUrl: 'site', termsUrl: 'site', retention: 'We delete registrations six months after the event.' } })), out);
+  okBuild(r); expect(/Generated privacy\.html and terms\.html/.test(r.stdout), r.stdout);
+  const pr = readFileSync(join(out, 'privacy.html'), 'utf8'), te = readFileSync(join(out, 'terms.html'), 'utf8'), home = readFileSync(join(out, 'index.html'), 'utf8');
+  expect(pr.includes('<h1>Privacy notice</h1>') && pr.includes('Web3Forms') && pr.includes('six months after the event') && pr.includes('mailto:events@meridian.test') && pr.includes('company name') && pr.includes("event&#39;s partners") , 'privacy content missing');
+  expect(!pr.includes('data-register') && !pr.includes('{'), 'privacy page must have no form and no unfilled placeholders');
+  expect(te.includes('<h1>Registration terms</h1>') && te.includes('href="privacy.html"'), 'terms content missing');
+  expect(home.includes('href="privacy.html"') && home.includes('href="terms.html"'), 'consent and footer must link the generated pages');
+});
+t('"site" legal pages need organiser.email and English', () => {
+  let r = build(conclave((e) => { const x = { ...e, organiser: { ...e.organiser } }; delete x.organiser.email; x.registration = { ...e.registration, privacyUrl: 'site' }; return x; }), join(tmp, 'legal-2'));
+  expect(r.status === 1 && /needs organiser\.email/.test(r.stderr), r.stderr);
+  r = build(write({ ...example('webinar-ja.json'), registration: { mode: 'sheets', endpoint: SHEETS_URL, privacyUrl: 'site' } }), join(tmp, 'legal-3'));
+  expect(r.status === 1 && /generates an English page/.test(r.stderr), r.stderr);
+});
+t('photo credit sits on its own small line in the footer', () => {
+  const out = join(tmp, 'credit-1'); okBuild(build(summit(withSheets), out));
+  const home = readFileSync(join(out, 'index.html'), 'utf8');
+  expect(/<p class="site-footer__credit">[^<]*<a /.test(home), 'credit line missing');
 });
 process.exit(failed ? 1 : 0);

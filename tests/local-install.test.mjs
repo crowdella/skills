@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+process.env.CROWDELLA_KIT_EXAMPLES = '1'; // the kit's own examples use example.com links; real builds refuse them
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SKILLS = ['calendar-file', 'design-engine', 'event-site-lite', 'sheets-registration'];

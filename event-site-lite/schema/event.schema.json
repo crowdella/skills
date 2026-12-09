@@ -441,12 +441,18 @@
         },
         "privacyUrl": {
           "type": "string",
-          "format": "uri",
-          "description": "Required in sheets mode (linked from the consent checkbox); shown in the footer in all modes."
+          "pattern": "^(https://\\S+|site)$",
+          "description": "Required for the built-in form (linked from the consent checkbox); shown in the footer. Your page's https address, or \"site\" to generate a starting-point privacy notice (privacy.html) on this site from the event details (English; needs organiser.email; have it reviewed)."
         },
         "termsUrl": {
           "type": "string",
-          "pattern": "^https://"
+          "pattern": "^(https://\\S+|site)$",
+          "description": "Optional. Your terms page's https address, or \"site\" to generate starting-point registration terms (terms.html) on this site (English; needs organiser.email)."
+        },
+        "retention": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional: how long you keep registrations, used in the generated privacy notice."
         },
         "fields": {
           "type": "array",

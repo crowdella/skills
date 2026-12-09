@@ -1,0 +1,10 @@
+<!-- Generated from the Crowdella free event kit's starting-point template. Not legal advice: have it reviewed before relying on it. -->
+<section class="section legal">
+  <div class="container legal__inner">
+    <h1>{{legal.title}}</h1>
+    <p class="legal__updated">{{legal.updated}}</p>
+    <p class="hero__lead">{{legal.intro}}</p>
+    {{#each legal.sections}}<h2>{{h}}</h2>{{#each p}}<p>{{{this}}}</p>{{/each}}{{/each}}
+    <p><a class="thanks__back" href="index.html">{{event.name}} {{icon "arrow-right"}}</a></p>
+  </div>
+</section>
