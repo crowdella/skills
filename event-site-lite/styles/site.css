@@ -580,3 +580,5 @@ a.sponsor__mark:hover { border-color: var(--brand-primary); transform: translate
 @media (min-width: 1100px) { .hero__facts { grid-template-columns: auto auto minmax(0, 1fr); } }
 .hero__facts > div:last-child dd { text-wrap: balance; }
 .hero__facts > div:last-child dd:where([data-long]) { font-size: clamp(1.05rem, .8rem + .8vw, 1.45rem); }
+/* Date card: a long venue name gets the full width under the time instead of a narrow column. */
+.ticket__fields:has(dd[data-long]) { grid-template-columns: 1fr; }

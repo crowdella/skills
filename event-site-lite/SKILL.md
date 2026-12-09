@@ -49,6 +49,7 @@ Part of the free Crowdella event kit. Turns a brief into a finished static site:
 - Never publish a preview: it shows a "Preview" banner and tells search engines not to index it.
 - The consent checkbox stays unticked and links to the privacy policy.
 - Never publish placeholder links (example.com, *.example): the build refuses them outside previews. Ask the organiser for the real link or leave the field out.
+- **Every link must come from the organiser.** Use only links they typed or pasted, or that you showed them and they confirmed. Never build a link from a company name, a domain or a usual pattern, even when it looks right (don't turn "Let's Calendar" into `letscalendar.com/terms`, a LinkedIn page or a website address). No link given: leave the field out, or for privacy and terms offer `"site"`. Before publishing, show the organiser the list of links the build prints and ask them to confirm each one.
 - Never tell attendees they'll receive an email or join link unless the organiser wrote that in `thankYouMessage`.
 - Keep the "Built with Crowdella" badge and the Let's Calendar branding on the calendar widget.
 - Don't hand-add sponsors, countdowns, animations, multi-step forms, schema markup, chatbots or language switchers: they're outside the free kit.

@@ -509,6 +509,18 @@ const symbols = [...used].sort().map((n) => {
   return `<symbol id="${n}"${keep}>${svg.replace(/^[\s\S]*?<svg\b[^>]*>/, '').replace(/<\/svg>\s*$/, '').trim()}</symbol>`;
 });
 writeFileSync(join(STAGE, 'assets/icons/sprite.svg'), `<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><!-- Lucide ${registry.sources['lucide-static']?.version} (ISC; some icons MIT). See THIRD_PARTY_NOTICES.md -->${symbols.join('')}</svg>\n`);
+// Inline each page's icons: browsers block <use href="file.svg#id"> on pages opened from disk (file://), so a preview
+// would show empty icons. Each page carries only the symbols it uses; the sprite file stays for anything that links it.
+const symbolById = Object.fromEntries([...used].sort().map((n, i) => [n, symbols[i]]));
+for (const f of written.filter((x) => x.endsWith('.html'))) {
+  const file = join(STAGE, f);
+  let html = readFileSync(file, 'utf8');
+  const ids = [...new Set([...html.matchAll(/assets\/icons\/sprite\.svg#([a-z0-9-]+)/g)].map((m) => m[1]))];
+  if (!ids.length) continue;
+  html = html.replace(/(?:\.\.\/)*assets\/icons\/sprite\.svg#/g, '#')
+    .replace(/<body\b[^>]*>/, (m) => `${m}<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">${ids.map((id) => symbolById[id]).join('')}</svg>`);
+  writeFileSync(file, html);
+}
 writeFileSync(join(STAGE, 'event.ics'), buildIcs(eventForIcs, { url: ev.url }));
 copyFileSync(join(ENGINE, 'THIRD_PARTY_NOTICES.md'), join(STAGE, 'THIRD_PARTY_NOTICES.md'));
 writeFileSync(join(STAGE, MARKER), JSON.stringify({ id: ev.id, kit: 'free', version: config.version, status: preview ? 'preview' : 'publish', registration: regState, builtAt: new Date().toISOString() }, null, 2));
@@ -534,6 +546,15 @@ ok(`Registration: ${{ sheets: 'built-in form → Google Sheet', email: 'built-in
 results.forEach((r) => ok(r));
 if (mode === 'sheets') console.log(`\nGoogle Sheets: make the organiser's ready-to-paste script with  node ${join(SKILL, '..', 'sheets-registration', 'scripts', 'make-script.mjs')} ${file} --sheet "<their sheet link>" [--notify <their email>]  (fills in the sheet, event id and required fields; rerun it if the form's required fields change).`);
 if (upgrades.length) console.log(`\n↑ Skipped, available with Crowdella (${config.crowdellaUrl}/pricing/):\n${upgrades.map((k) => `  - ${k}: ${config.upgradeKeys[k]}`).join('\n')}`);
-if (preview) console.log('\nPREVIEW build: not ready to publish. ' + (regState !== 'inactive' ? 'Rebuild without --preview to publish.' : mode === 'email' ? 'Add your Web3Forms access key as registration.accessKey and rebuild.' : mode === 'sheets' ? 'Add your Apps Script /exec URL as registration.endpoint (sheets-registration/SETUP.md) and rebuild.' : 'Choose a registration route (Google Sheets or an external page) and rebuild.') + (thankYou || regState === 'external' ? '' : ' Add registration.thankYouMessage to replace the thank-you placeholder.'));
 if (SECTIONS.privacy || SECTIONS.terms) ok(`Generated ${[SECTIONS.privacy && 'privacy.html', SECTIONS.terms && 'terms.html'].filter(Boolean).join(' and ')} from the kit's starting-point template: show them to the organiser and suggest a legal review (not legal advice)`);
+{ // every outside link on the site, for the organiser to confirm (assistants must not guess links)
+  const links = [];
+  (function walk(v, path) {
+    if (typeof v === 'string') { if (/^(https?:\/\/|mailto:)/.test(v)) links.push(`${path}: ${v}`); }
+    else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`));
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (!k.startsWith('_') && !['src', 'image', 'logo', 'photo', 'endpoint', 'accessKey'].includes(k)) walk(x, path ? `${path}.${k}` : k);
+  })(ev, '');
+  if (links.length) console.log(`\nLinks on this site (confirm each one with the organiser; never guess a link):\n  - ${links.join('\n  - ')}`);
+}
+if (preview) console.log('\nPREVIEW build: not ready to publish. ' + (regState !== 'inactive' ? 'Rebuild without --preview to publish.' : mode === 'email' ? 'Add your Web3Forms access key as registration.accessKey and rebuild.' : mode === 'sheets' ? 'Add your Apps Script /exec URL as registration.endpoint (sheets-registration/SETUP.md) and rebuild.' : 'Choose a registration route (Google Sheets or an external page) and rebuild.') + (thankYou || regState === 'external' ? '' : ' Add registration.thankYouMessage to replace the thank-you placeholder.'));
 else console.log(`\nReady to publish: upload the "${basename(OUT)}" folder to any static host (Netlify, GitHub Pages, your own web server).`);

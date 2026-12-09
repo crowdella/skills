@@ -342,7 +342,7 @@ t('webinar description block replaces "You\'re invited": paragraphs, bullet list
 // ---------- about page, register page, speaker links, contacts, form defaults, multi-track ----------
 t('site events get a detailed About page (description + why attend + themes + who should attend) and a "More about the event" link on home', () => {
   const out = join(tmp, 'ab-1'); okBuild(build(conclave(), out)); const a = read(out, 'about.html'), h = read(out, 'index.html');
-  expect(a.includes('class="section description"') && a.includes('What you will learn:') && a.includes('class="description__list"') && a.includes('class="section takeaways"') && a.includes('class="section themes"') && a.includes('class="section audience"') && a.includes('icon" aria-hidden="true"><use href="assets/icons/sprite.svg#map-pin"'), 'about page');
+  expect(a.includes('class="section description"') && a.includes('What you will learn:') && a.includes('class="description__list"') && a.includes('class="section takeaways"') && a.includes('class="section themes"') && a.includes('class="section audience"') && a.includes('icon" aria-hidden="true"><use href="#map-pin"'), 'about page');
   expect(h.includes('href="about.html"') && h.includes('More about the event'), 'home link');
 });
 t('every multi-page site gets a form-first register.html for campaigns; inner pages link to it', () => {
@@ -425,7 +425,7 @@ t('publish build refuses example.com / *.example links; preview only warns', () 
 t('privacyUrl/termsUrl "site" generate privacy.html and terms.html from the event details', () => {
   const out = join(tmp, 'legal-1');
   const r = build(conclave((e) => ({ ...e, organiser: { ...e.organiser, email: 'events@meridian.test' }, registration: { ...e.registration, mode: 'email', accessKey: '00000000-0000-4000-8000-000000000000', privacyUrl: 'site', termsUrl: 'site', retention: 'We delete registrations six months after the event.' } })), out);
-  okBuild(r); expect(/Generated privacy\.html and terms\.html/.test(r.stdout), r.stdout);
+  okBuild(r); expect(/Generated privacy\.html and terms\.html/.test(r.stdout) && /Ready to publish/.test(r.stdout), r.stdout);
   const pr = readFileSync(join(out, 'privacy.html'), 'utf8'), te = readFileSync(join(out, 'terms.html'), 'utf8'), home = readFileSync(join(out, 'index.html'), 'utf8');
   expect(pr.includes('<h1>Privacy notice</h1>') && pr.includes('Web3Forms') && pr.includes('six months after the event') && pr.includes('mailto:events@meridian.test') && pr.includes('company name') && pr.includes("event&#39;s partners") , 'privacy content missing');
   expect(!pr.includes('data-register') && !pr.includes('{'), 'privacy page must have no form and no unfilled placeholders');
@@ -451,5 +451,18 @@ t('English sites name zones like Asia/Kolkata "IST", not "GMT+5:30"; long venue 
   const h = readFileSync(join(out, 'index.html'), 'utf8');
   expect(/PM IST/.test(h) && !h.includes('GMT+5:30'), 'IST label: ' + (h.match(/[^>]{0,30}GMT[^<]{0,10}/) || [''])[0]);
   expect(/<dd data-long>Jio World Convention Centre, Mumbai<\/dd>/.test(h), 'long place marked');
+});
+t('icons are inlined in each page so they show when opened from disk (file://)', () => {
+  const out = join(tmp, 'icons-inline'); okBuild(build(summit(withSheets), out));
+  for (const f of ['index.html', 'thank-you.html']) {
+    const h = read(out, f);
+    expect(!/sprite\.svg#/.test(h), `${f}: no external sprite references`);
+    const used = [...h.matchAll(/<use href="#([a-z0-9-]+)"/g)].map((m) => m[1]);
+    expect(used.length && used.every((id) => h.includes(`<symbol id="${id}"`)), `${f}: every icon has an inline symbol`);
+  }
+});
+t('build lists every outside link for the organiser to confirm', () => {
+  const r = build(conclave((e) => ({ ...e, registration: { ...e.registration, endpoint: SHEETS_URL } })), join(tmp, 'links-list'));
+  okBuild(r); expect(/Links on this site \(confirm each one with the organiser; never guess a link\):/.test(r.stdout) && /registration\.privacyUrl: https:/.test(r.stdout) && !/endpoint:/.test(r.stdout), r.stdout.slice(-800));
 });
 process.exit(failed ? 1 : 0);
