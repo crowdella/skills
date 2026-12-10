@@ -2,8 +2,8 @@
   <div class="container">
     <div class="section-head"><h2 id="speakers-title">{{speakersTitle}}</h2></div>
     <ul class="speakers-grid" role="list">{{#each speakers}}
-      <li class="speaker" id="speaker-{{slug}}">
-        <div class="speaker__photo">{{#if photo}}<img src="{{photo}}" alt="{{photoAlt}}" width="480" height="600" loading="lazy">{{else}}<span class="avatar avatar--tile" aria-hidden="true">{{initials}}</span>{{/if}}</div>
+      <li class="speaker {{#if photo}}speaker--photo{{else}}speaker--text{{/if}}" id="speaker-{{slug}}">
+        <div class="speaker__photo">{{#if photo}}<img src="{{photo}}" alt="{{photoAlt}}" width="480" height="600" loading="lazy">{{else}}<span class="speaker__mono" aria-hidden="true">{{initials}}</span>{{/if}}</div>
         <h3 class="speaker__name">{{#if href}}<a class="speaker__link" href="{{href}}"{{#if url}} rel="noopener"{{/if}}>{{name}}</a>{{else}}{{name}}{{/if}}</h3>
         <p class="speaker__role">{{role}}</p>{{#if linkedin}}<a class="speaker__social" href="{{linkedin}}" rel="noopener" aria-label="{{t "speaker.linkedin"}}">{{icon "brand-linkedin"}}</a>{{/if}}
         {{#if showBio}}{{#if bio}}<p class="speaker__bio">{{bio}}</p>{{/if}}{{/if}}

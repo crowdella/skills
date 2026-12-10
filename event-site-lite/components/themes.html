@@ -1,8 +1,8 @@
 <section class="section themes" aria-labelledby="themes-title">
   <div class="container">
     <div class="section-head"><h2 id="themes-title">{{themes.title}}</h2></div>
-    <ol class="themes__list" role="list">{{#each themes.items}}
-      <li class="theme"><span class="theme__num" aria-hidden="true">{{num}}</span><h3 class="theme__title">{{title}}</h3>{{#if text}}<p>{{text}}</p>{{/if}}</li>{{/each}}
-    </ol>
+    <ul class="themes__list" role="list">{{#each themes.items}}
+      <li class="theme"><h3 class="theme__title">{{title}}</h3>{{#if text}}<p>{{text}}</p>{{/if}}</li>{{/each}}
+    </ul>
   </div>
 </section>

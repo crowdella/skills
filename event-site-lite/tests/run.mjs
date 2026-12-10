@@ -251,9 +251,15 @@ t('conclave example: partner strip, form in hero with B2B fields and labels, opt
   expect(h.includes('Join us in Mumbai') && h.includes('Reserve your seat'), 'closing');
   expect(h.includes('aria-label="LinkedIn"') && read(out, 'assets/icons/sprite.svg').includes('id="brand-linkedin"'), 'social');
 });
-t('themes render numbered', () => {
+t('themes render as an editorial list, without decorative numbers', () => {
   const out = join(tmp, 'cv-2'); okBuild(build(conclave((e) => ({ ...e, themes: [{ title: 'AI at scale' }, { title: 'Cyber resilience', text: 'From compliance to confidence.' }] })), out));
-  const h = read(out, 'index.html'); expect(/theme__num[^>]*>01</.test(h) && /theme__num[^>]*>02</.test(h) && h.includes('Cyber resilience'), 'themes');
+  const h = read(out, 'index.html'); expect(/<h3 class="theme__title">AI at scale<\/h3>/.test(h) && h.includes('Cyber resilience') && !h.includes('theme__num'), 'themes');
+});
+t('speakers without photos get typographic cards; the keynote is led by its session', () => {
+  const out = join(tmp, 'sp-text'); okBuild(build(summit(withSheets), out));
+  const h = read(out, 'index.html');
+  expect(/class="speaker speaker--text"/.test(h) && /class="speaker__mono"[^>]*>[A-Z]{1,2}</.test(h) && !h.includes('avatar--tile'), 'text speaker cards');
+  expect(/keynote__item keynote__item--text/.test(h) && /<p class="keynote__session">/.test(h) && h.indexOf('keynote__session') < h.indexOf('keynote__name'), 'keynote text layout');
 });
 t('registration closed: message instead of the form, no form script, no thank-you page', () => {
   const out = join(tmp, 'cv-3'); okBuild(build(conclave((e) => ({ ...e, registration: { ...e.registration, endpoint: SHEETS_URL, status: 'closed', closedMessage: 'Registrations are closed. See you at the next edition.' } })), out));

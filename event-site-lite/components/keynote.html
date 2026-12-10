@@ -2,12 +2,14 @@
   <div class="container">
     <h2 id="keynote-title" class="keynote__label">{{t "keynote.title"}}</h2>
     <ul class="keynote__list" role="list">{{#each keynotes}}
-      <li class="keynote__item" id="speaker-{{slug}}">
-        <div class="keynote__photo">{{#if photo}}<img src="{{photo}}" alt="{{photoAlt}}" width="600" height="720" loading="lazy">{{else}}<span class="avatar avatar--tile" aria-hidden="true">{{initials}}</span>{{/if}}</div>
+      <li class="keynote__item {{#if photo}}keynote__item--photo{{else}}keynote__item--text{{/if}}" id="speaker-{{slug}}">
+        {{#if photo}}<div class="keynote__photo"><img src="{{photo}}" alt="{{photoAlt}}" width="600" height="720" loading="lazy"></div>{{/if}}
         <div class="keynote__body">
-          <h3 class="keynote__name">{{#if href}}<a class="speaker__link" href="{{href}}">{{name}}</a>{{else}}{{name}}{{/if}}</h3>
-          <p class="keynote__role">{{role}}</p>{{#if linkedin}}<a class="speaker__social" href="{{linkedin}}" rel="noopener" aria-label="{{t "speaker.linkedin"}}">{{icon "brand-linkedin"}}</a>{{/if}}
           {{#if session}}<p class="keynote__session">{{session}}</p>{{/if}}
+          <div class="keynote__who">{{#unless photo}}<span class="speaker__mono keynote__mono" aria-hidden="true">{{initials}}</span>{{/unless}}<div>
+            <h3 class="keynote__name">{{#if href}}<a class="speaker__link" href="{{href}}">{{name}}</a>{{else}}{{name}}{{/if}}</h3>
+            <p class="keynote__role">{{role}}</p>{{#if linkedin}}<a class="speaker__social" href="{{linkedin}}" rel="noopener" aria-label="{{t "speaker.linkedin"}}">{{icon "brand-linkedin"}}</a>{{/if}}
+          </div></div>
           {{#if bio}}<p class="keynote__bio">{{bio}}</p>{{/if}}
         </div>
       </li>{{/each}}

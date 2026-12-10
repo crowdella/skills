@@ -343,13 +343,8 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* ---------- why you should attend ---------- */
 .takeaways { background: var(--color-bg-sunken); }
-.takeaways__grid { display: grid; gap: var(--space-md) var(--space-xl); }
-@media (min-width: 900px) { .takeaways__grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
 .takeaways__title { margin: 0; font-size: var(--text-3xl); letter-spacing: -0.02em; }
 .takeaways__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--space-md) var(--space-lg); margin: 0; padding: 0; list-style: none; }
-.takeaway { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-xs); align-items: start; max-width: none; }
-.takeaway__mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--brand-primary); color: var(--brand-primary-ink); }
-.takeaway__mark .icon { width: 1.05rem; height: 1.05rem; }
 .takeaway__title { margin: .2rem 0 var(--space-3xs); font-size: var(--text-lg); line-height: var(--leading-snug); }
 .takeaway p { margin: 0; color: var(--color-text-muted); }
 
@@ -357,17 +352,12 @@ a:hover { text-decoration-thickness: 2px; }
 .themes__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-md) var(--grid-gap); margin: 0; padding: 0; list-style: none; }
 .theme { border-top: 2px solid var(--color-text); padding-top: var(--space-sm); max-width: none; transition: border-color var(--dur-fast) var(--ease-out); }
 .theme:hover { border-top-color: var(--brand-primary); }
-.theme__num { display: block; font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-size: clamp(2.4rem, 1.6rem + 2vw, 3.6rem); line-height: 1; font-weight: 700; color: var(--brand-primary); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.03em; }
 .theme__title { margin: var(--space-xs) 0 var(--space-3xs); font-size: var(--text-xl); line-height: 1.2; }
 .theme p { margin: 0; color: var(--color-text-muted); }
 
 /* ---------- who should attend ---------- */
 .audience { background: color-mix(in oklab, var(--brand-primary) 9%, var(--color-bg)); }
-.audience__grid { display: grid; gap: var(--space-md) var(--space-xl); align-items: start; }
-@media (min-width: 900px) { .audience__grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
 .audience__title { margin: 0; font-size: var(--text-3xl); letter-spacing: -0.02em; }
-.audience__roles { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-xs); margin: 0; padding: 0; list-style: none; }
-.audience__roles li { padding: var(--space-2xs) var(--space-sm); border: 1px solid color-mix(in oklab, var(--brand-primary) 30%, transparent); border-radius: var(--radius-round); background: var(--color-bg-raised); font-weight: 600; max-width: none; }
 :is(:lang(ja), :lang(ko), :lang(zh)) :is(.takeaways__title, .audience__title) { letter-spacing: 0; }
 
 /* ---------- registration closed ---------- */
@@ -396,7 +386,6 @@ a:hover { text-decoration-thickness: 2px; }
 /* who should attend: a dark band, so it reads apart from the light sections around it */
 .audience { background: color-mix(in oklab, var(--brand-primary) 24%, #0b0d10); color: #fff; }
 .audience__title { color: #fff; }
-.audience__roles li { background: color-mix(in oklab, #fff 8%, transparent); border-color: color-mix(in oklab, #fff 26%, transparent); color: #fff; }
 .takeaways { background: var(--color-bg); border-top: var(--border); }
 @media (max-width: 999px) { .hero--poster.hero--with-form .hero__poster > * { min-width: 0; } }
 @media (max-width: 600px) {
@@ -582,3 +571,62 @@ a.sponsor__mark:hover { border-color: var(--brand-primary); transform: translate
 .hero__facts > div:last-child dd:where([data-long]) { font-size: clamp(1.05rem, .8rem + .8vw, 1.45rem); }
 /* Date card: a long venue name gets the full width under the time instead of a narrow column. */
 .ticket__fields:has(dd[data-long]) { grid-template-columns: 1fr; }
+
+
+/* ---------- speakers: photo cards, or typographic cards when there are no photos ---------- */
+.speakers-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.speakers-grid:has(.speaker--photo) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.speaker__mono { display: inline-grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: color-mix(in oklab, var(--brand-primary) 14%, var(--color-bg-raised)); color: var(--brand-primary); font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-weight: 700; font-size: 1.05rem; letter-spacing: .02em; }
+/* No photos anywhere: a card of type, not a placeholder tile */
+.speakers-grid:not(:has(.speaker--photo)) .speaker { display: grid; align-content: start; gap: var(--space-3xs); padding: var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-bg-raised); transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
+.speakers-grid:not(:has(.speaker--photo)) .speaker:hover { border-color: color-mix(in oklab, var(--brand-primary) 45%, var(--color-border)); transform: translateY(-2px); box-shadow: 0 14px 30px -20px color-mix(in oklab, var(--brand-ink) 45%, transparent); }
+.speakers-grid:not(:has(.speaker--photo)) .speaker__photo { aspect-ratio: auto; background: none; border-radius: 0; margin-bottom: var(--space-xs); overflow: visible; }
+.speakers-grid:not(:has(.speaker--photo)) .speaker__name { font-size: var(--text-xl); letter-spacing: -0.015em; text-wrap: balance; }
+/* Mixed: speakers without a photo keep the photo's shape, with a quiet monogram */
+.speakers-grid:has(.speaker--photo) .speaker--text .speaker__photo { display: grid; place-items: center; background: color-mix(in oklab, var(--brand-primary) 8%, var(--color-bg-raised)); border: 1px solid var(--color-border); }
+.speakers-grid:has(.speaker--photo) .speaker--text .speaker__mono { width: 5rem; height: 5rem; font-size: 1.6rem; }
+
+/* ---------- keynote: photo spotlight, or a typographic spotlight led by the session ---------- */
+.keynote__session { margin: 0 0 var(--space-md); font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-size: clamp(1.6rem, 1rem + 2.2vw, 3rem); line-height: 1.12; letter-spacing: -0.02em; font-weight: 600; color: var(--color-text); text-wrap: balance; }
+.keynote__session::before { content: open-quote; } .keynote__session::after { content: close-quote; }
+.keynote__who { display: flex; align-items: center; gap: var(--space-sm); }
+.keynote__name { margin: 0; }
+.keynote__role { margin: var(--space-3xs) 0 0; color: var(--color-text-muted); }
+.keynote__bio { max-width: 60ch; margin: var(--space-sm) 0 0; color: var(--color-text-muted); }
+.keynote__item--text { grid-template-columns: 1fr !important; max-width: 62rem; }
+.keynote__mono { width: 4rem; height: 4rem; font-size: 1.3rem; background: var(--brand-primary); color: var(--brand-primary-ink); }
+.keynote__list:has(> :nth-child(2)) .keynote__session { font-size: clamp(1.35rem, 1rem + 1.2vw, 2rem); }
+
+/* ---------- themes: an editorial list, title against description ---------- */
+.themes__list { display: grid; grid-template-columns: 1fr; gap: 0; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--color-border); }
+.theme { display: grid; gap: var(--space-2xs) var(--space-xl); padding-block: var(--space-md); border-top: 1px solid var(--color-border); max-width: none; }
+@media (min-width: 800px) { .theme { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: baseline; } }
+.theme__title { margin: 0; font-size: clamp(1.5rem, 1.1rem + 1.3vw, 2.3rem); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; transition: color var(--dur-fast) var(--ease-out); }
+.theme:hover .theme__title { color: var(--brand-primary); }
+.theme p { max-width: 52ch; font-size: var(--text-lg); line-height: var(--leading-normal, 1.5); }
+
+/* ---------- why attend: statements in two columns, no icon cards ---------- */
+.takeaways__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-lg) var(--space-xl); margin: 0; padding: 0; list-style: none; }
+.takeaway { max-width: 46ch; }
+.takeaway__title { margin: 0 0 var(--space-2xs); font-size: clamp(1.3rem, 1rem + .9vw, 1.75rem); line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+.takeaway p { font-size: var(--text-lg); }
+
+/* ---------- who should attend: a wall of roles in display type ---------- */
+.audience__title { margin: 0 0 var(--space-md); font-size: var(--text-xl); letter-spacing: 0; color: color-mix(in oklab, #fff 72%, transparent); font-weight: 600; }
+.audience__roles { display: flex; flex-wrap: wrap; gap: .1em .5em; margin: 0; padding: 0; list-style: none; font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-size: clamp(1.7rem, 1rem + 2.6vw, 3.4rem); line-height: 1.12; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance; }
+.audience__roles li { max-width: none; color: #fff; transition: color var(--dur-fast) var(--ease-out); }
+.audience__roles li:not(:last-child)::after { content: "/"; margin-inline-start: .5em; color: color-mix(in oklab, var(--brand-primary) 55%, #fff 20%); font-weight: 400; }
+.audience__roles li:hover { color: color-mix(in oklab, var(--brand-primary) 40%, #fff); }
+:is(:lang(ja), :lang(ko), :lang(zh)) .audience__roles { letter-spacing: 0; }
+/* keynote (text): the session leads, the name supports it */
+.keynote__item--text .keynote__name { font-size: var(--text-xl); letter-spacing: -0.01em; }
+.keynote__item--text .keynote__session { font-size: clamp(2rem, 1.1rem + 3vw, 3.8rem); max-width: 22ch; }
+/* why attend: two even columns, so four items never leave an orphan */
+@media (min-width: 800px) { .takeaways__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.keynote__mono, .speaker__mono { flex: none; }
+@media (max-width: 600px) {
+  .audience__roles { font-size: clamp(1.25rem, .9rem + 2.4vw, 1.7rem); }
+  .speakers-grid:not(:has(.speaker--photo)) .speaker { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-sm); padding: var(--space-sm); }
+  .speakers-grid:not(:has(.speaker--photo)) .speaker__photo { grid-row: span 3; margin: 0; }
+  .speakers-grid:not(:has(.speaker--photo)) .speaker > :not(.speaker__photo) { grid-column: 2; }
+}
