@@ -199,6 +199,18 @@
     "brand": {
       "type": "object",
       "properties": {
+        "palette": {
+          "type": "string",
+          "enum": [
+            "azure",
+            "ocean",
+            "midnight",
+            "magenta",
+            "ember",
+            "royal"
+          ],
+          "description": "Preset palette for organisers without brand colours: azure (azure and amber), ocean (ocean and orange), midnight (midnight and coral), magenta (magenta and gold), ember (ember and sky), royal (royal blue and lime). Any colour set alongside it overrides that part."
+        },
         "primary": {
           "type": "string",
           "pattern": "^#[0-9A-Fa-f]{6}$"

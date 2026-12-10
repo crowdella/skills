@@ -4,10 +4,11 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, mkdirSync, readdirSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 process.env.CROWDELLA_KIT_EXAMPLES = '1'; // the kit's own examples use example.com links; real builds refuse them
 
 const SKILL = join(dirname(fileURLToPath(import.meta.url)), '..');
+const COLOUR = await import(pathToFileURL(join(SKILL, '..', 'design-engine', 'tokens', 'colour.mjs')).href);
 const ENGINE = join(SKILL, '..', 'design-engine');
 const tmp = mkdtempSync(join(tmpdir(), 'esl-'));
 mkdirSync(join(tmp, 'img')); for (const f of readdirSync(join(SKILL, 'examples', 'img'))) copyFileSync(join(SKILL, 'examples', 'img', f), join(tmp, 'img', f));
@@ -282,6 +283,20 @@ t('motion layer: page cross-fades, overlay keynote band, rolling countdown; hero
   expect(/@keyframes de-lift \{ from \{ transform: translateY\(\.35em\); \} \}/.test(css) && css.includes('[data-enter] .hero__title { animation: de-lift'), 'hero text stays visible');
   expect(css.includes('@media (prefers-reduced-motion: no-preference)') && js.includes("prefers-reduced-motion: reduce") && js.includes('--stick-top'), 'reduced motion and band fit');
   expect(cd.includes("classList.add('is-tick')"), 'rolling digits');
+});
+t('colour check: muted brand colours get a brighter suggestion (never applied silently); preset palettes for organisers without a brand', () => {
+  const r = build(summit((e) => ({ ...e, brand: { ...e.brand, primary: '#5B6B73' } })), join(tmp, 'cl-1'));
+  expect(r.status === 0 && /colour check: brand.primary #5B6B73 looks muted/.test(r.stderr + r.stdout) && /#[0-9A-F]{6}/.test(r.stderr + r.stdout), r.stdout + r.stderr);
+  expect(read(join(tmp, 'cl-1'), 'assets/css/site.css').includes('--brand-primary: #5B6B73;'), 'organiser colour kept');
+  const r2 = build(summit((e) => ({ ...e, brand: { ...e.brand, primary: '#0F6E6E' } })), join(tmp, 'cl-2'));
+  expect(/can't get much brighter/.test(r2.stderr + r2.stdout) && /brand.palette/.test(r2.stderr + r2.stdout), r2.stdout + r2.stderr);
+  const r3 = build(summit(), join(tmp, 'cl-3')); expect(!/colour check/.test(r3.stderr + r3.stdout), 'vivid brand passes quietly');
+  const { brand, ...rest } = example('summit-en.json');
+  okBuild(build(write({ ...rest, brand: { palette: 'magenta', headingFont: brand.headingFont, bodyFont: brand.bodyFont } }), join(tmp, 'cl-4')));
+  const css = read(join(tmp, 'cl-4'), 'assets/css/site.css'); expect(css.includes('--brand-primary: #BE185D;') && css.includes('--brand-accent: #FFB21F;'), 'palette applied');
+  const r5 = build(write({ ...rest, brand: { palette: 'teal' } }), join(tmp, 'cl-5')); expect(r5.status === 1 && /brand.palette "teal" is not a preset/.test(r5.stderr), r5.stderr);
+  const { PALETTES, contrast } = COLOUR;
+  for (const [k, p] of Object.entries(PALETTES)) expect(contrast(p.primary, '#FFFFFF') >= 4.5 && contrast(p.ink, p.surface) >= 7 && Math.max(contrast(p.accent, p.ink), contrast(p.accent, '#FFFFFF')) >= 4.5, `palette ${k} contrast`);
 });
 t('registration closed: message instead of the form, no form script, no thank-you page', () => {
   const out = join(tmp, 'cv-3'); okBuild(build(conclave((e) => ({ ...e, registration: { ...e.registration, endpoint: SHEETS_URL, status: 'closed', closedMessage: 'Registrations are closed. See you at the next edition.' } })), out));

@@ -28,6 +28,7 @@ const ok = (m) => console.log(`✓ ${m}`);
 for (const [n, d] of [['design-engine', ENGINE], ['calendar-file', CAL], ['sheets-registration', SHEETS]])
   if (!existsSync(d)) die(`Missing sibling skill "${n}" (${d}). Install all four skills together (see README).`);
 const { buildIcs, widgetHtml } = await import(pathToFileURL(join(CAL, 'scripts', 'ics.mjs')).href);
+const { PALETTES, isDull, vivid } = await import(pathToFileURL(join(ENGINE, 'tokens', 'colour.mjs')).href);
 
 // ---------- args + event ----------
 const argv = process.argv.slice(2);
@@ -281,7 +282,17 @@ if (T._meta.font) fontDirs.push(`assets/fonts/${T._meta.font}`);
 const hex = (c) => /^#[0-9a-f]{6}$/i.test(c || '');
 const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-const B = { primary: '#4338CA', accent: '#E8573A', ink: '#15161A', surface: '#FAFAF7', radius: 'soft', ...ev.brand };
+const palette = ev.brand?.palette;
+if (palette && !PALETTES[palette]) die(`brand.palette "${palette}" is not a preset. Use one of: ${Object.entries(PALETTES).map(([k, p]) => `${k} (${p.label})`).join(', ')}`);
+const B = { primary: '#1B5BE8', accent: '#F2A91D', ink: '#121A33', surface: '#F7F8FC', radius: 'soft', ...(palette ? PALETTES[palette] : {}), ...ev.brand };
+// Colour check: a muted brand colour makes the whole site look dull. Suggest, never change: the organiser decides.
+if (!palette && ev.brand?.primary && isDull(ev.brand.primary)) {
+  const v = vivid(ev.brand.primary, { forWhiteText: true });
+  warn(v.gain >= 0.04
+    ? `colour check: brand.primary ${ev.brand.primary} looks muted on screen. A brighter version of the same hue that still reads with white text: ${v.hex}. Ask the organiser whether to use it; keep theirs if they prefer.`
+    : `colour check: brand.primary ${ev.brand.primary} looks muted on screen, and this hue can't get much brighter with readable white text. Offer a brighter accent, or a preset palette (brand.palette): ${Object.keys(PALETTES).join(', ')}. Keep theirs if they prefer.`);
+}
+if (!palette && ev.brand?.accent && isDull(ev.brand.accent, 0.12)) warn(`colour check: brand.accent ${ev.brand.accent} looks muted; buttons and highlights will be quiet. A brighter version of the same hue: ${vivid(ev.brand.accent).hex}. Ask the organiser whether to use it.`);
 for (const k of ['primary', 'accent', 'ink', 'surface']) if (!hex(B[k])) die(`brand.${k} must be a 6-digit hex colour like #4338CA`);
 const onColour = (bg) => (contrast(bg, '#FFFFFF') >= contrast(bg, B.ink) ? '#FFFFFF' : B.ink);
 const primaryInk = onColour(B.primary);
