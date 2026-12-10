@@ -1,6 +1,9 @@
-<section class="section audience" aria-labelledby="audience-title">
+<section class="section audience{{#if audience.bg}} audience--photo{{/if}}" aria-labelledby="audience-title">
+  {{#if audience.bg}}<div class="audience__bg" aria-hidden="true"><img src="{{audience.bg}}" alt="" loading="lazy"></div>{{/if}}
   <div class="container">
-    <h2 id="audience-title" class="audience__title">{{audience.title}}</h2>
-    <ul class="audience__roles" role="list">{{#each audience.roles}}<li>{{this}}</li>{{/each}}</ul>
+    <div class="audience__panel" data-rv>
+      <h2 id="audience-title" class="audience__title">{{audience.title}}</h2>
+      <ul class="audience__roles" role="list">{{#each audience.roles}}<li class="role"><span class="role__icon">{{icon icon}}</span>{{label}}</li>{{/each}}</ul>
+    </div>
   </div>
 </section>

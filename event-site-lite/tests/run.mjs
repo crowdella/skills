@@ -218,10 +218,10 @@ t('no hero image: crowd art in the brand colours is generated; ticket shows day 
   expect(svg.toLowerCase().includes(ev.brand.primary.toLowerCase()) && h.includes('assets/img/crowd.svg') && /ticket__day[^>]*>4–5</.test(h), 'art or ticket missing');
 });
 
-t('poster hero: full-bleed duotone photo, title, date, time, venue and CTA; no photo credit by default', () => {
+t('poster hero: full-bleed photo under a brand wash (natural by default), title, date, time, venue and CTA; no photo credit by default', () => {
   const out = join(tmp, 'po-1'); okBuild(build(summit(withSheets), out)); const h = read(out, 'index.html');
   const hero = h.slice(h.indexOf('class="hero hero--poster'), h.indexOf('</section>', h.indexOf('hero--poster')));
-  expect(hero.includes('hero--duotone') && hero.includes('assets/img/conference-audience-headway.jpg') && hero.includes('hero__facts') && hero.includes('Marina Conference Centre') && hero.includes('btn--primary') && hero.includes('object-position: 50% 70%'), 'hero');
+  expect(hero.includes('hero--natural') && hero.includes('assets/img/conference-audience-headway.jpg') && hero.includes('hero__facts') && hero.includes('Marina Conference Centre') && hero.includes('btn--primary') && hero.includes('object-position: 50% 70%'), 'hero');
   expect(!h.includes('site-footer__credit'), 'no credit unless hero.credit is set');
 });
 t('countdown band is the second section on the home page, with its script; not on inner pages', () => {
@@ -251,15 +251,37 @@ t('conclave example: partner strip, form in hero with B2B fields and labels, opt
   expect(h.includes('Join us in Mumbai') && h.includes('Reserve your seat'), 'closing');
   expect(h.includes('aria-label="LinkedIn"') && read(out, 'assets/icons/sprite.svg').includes('id="brand-linkedin"'), 'social');
 });
-t('themes render as an editorial list, without decorative numbers', () => {
+t('themes render as cards with an icon each, without decorative numbers', () => {
   const out = join(tmp, 'cv-2'); okBuild(build(conclave((e) => ({ ...e, themes: [{ title: 'AI at scale' }, { title: 'Cyber resilience', text: 'From compliance to confidence.' }] })), out));
-  const h = read(out, 'index.html'); expect(/<h3 class="theme__title">AI at scale<\/h3>/.test(h) && h.includes('Cyber resilience') && !h.includes('theme__num'), 'themes');
+  const h = read(out, 'index.html'); expect(/<span class="theme__icon"><svg class="icon"[^>]*><use href="#layers"\/><\/svg><\/span><h3 class="theme__title">AI at scale<\/h3>/.test(h) && h.includes('Cyber resilience') && !h.includes('theme__num'), 'themes');
 });
-t('speakers without photos get typographic cards; the keynote is led by its session', () => {
-  const out = join(tmp, 'sp-text'); okBuild(build(summit(withSheets), out));
+t('speakers without photos get abstract artwork with their initials (labelled in previews); the keynote is led by its session', () => {
+  const out = join(tmp, 'sp-text'); okBuild(build(summit(), out));
   const h = read(out, 'index.html');
-  expect(/class="speaker speaker--text"/.test(h) && /class="speaker__mono"[^>]*>[A-Z]{1,2}</.test(h) && !h.includes('avatar--tile'), 'text speaker cards');
-  expect(/keynote__item keynote__item--text/.test(h) && /<p class="keynote__session">/.test(h) && h.indexOf('keynote__session') < h.indexOf('keynote__name'), 'keynote text layout');
+  expect(/class="speaker"/.test(h) && /<div class="art art--\d"><span class="art__mono" aria-hidden="true">[A-Z]{1,2}<\/span><span class="art__tag">/.test(h) && !h.includes('avatar--tile'), 'art speaker cards in preview');
+  expect(/<p class="keynote__session">/.test(h) && h.indexOf('keynote__session') < h.indexOf('keynote__name') && h.includes('keynote__frame'), 'keynote layout');
+  const pub = join(tmp, 'sp-pub'); okBuild(build(summit(withSheets), pub)); const p = read(pub, 'index.html');
+  expect(p.includes('art__mono') && !p.includes('art__tag'), 'published build keeps the artwork but drops the "replace" label');
+});
+t('photo-led sections: collage uses the organiser\'s photos, keynote band and blurred audience panel borrow from them, icons per item, reveal script', () => {
+  const out = join(tmp, 'pl-1'); okBuild(build(conclave((e) => ({ ...e, gallery: [{ src: 'img/audience-stage-kevin-gonzalez.jpg', alt: 'Last year on stage' }], takeaways: [{ title: 'One', text: 'x', icon: 'rocket' }, 'Two'], audience: [{ label: 'CIO', icon: 'briefcase' }, 'CTO'] })), out));
+  const a = read(out, 'about.html'), h = read(out, 'index.html');
+  expect(/class="collage__item"><img src="assets\/img\/audience-stage-kevin-gonzalez.jpg" alt="Last year on stage"/.test(a), 'collage photo');
+  expect(a.includes('#rocket') && a.includes('#sparkles') || a.includes('#lightbulb'), 'item icons with defaults');
+  expect(a.includes('audience--photo') && a.includes('#briefcase') && a.includes('>CIO</li>'), 'audience panel');
+  expect(h.includes('keynote--band') && h.includes('assets/js/reveal.js') && existsSync(join(out, 'assets/js/reveal.js')), 'keynote band and reveal');
+  const r = build(conclave((e) => ({ ...e, takeaways: [{ title: 'One', icon: 'unicorn' }] })), join(tmp, 'pl-2'));
+  expect(r.status === 1 && /icon "unicorn" is not in the kit's icon set/.test(r.stderr), r.stderr);
+  const r2 = build(conclave((e) => ({ ...e, gallery: [{ src: 'img/audience-stage-kevin-gonzalez.jpg' }] })), join(tmp, 'pl-3'));
+  expect(r2.status === 1 && /gallery/.test(r2.stderr), r2.stderr);
+});
+t('motion layer: page cross-fades, overlay keynote band, rolling countdown; hero text never starts invisible; reduced motion respected', () => {
+  const out = join(tmp, 'mo-1'); okBuild(build(summit(), out));
+  const css = read(out, 'assets/css/site.css'), js = read(out, 'assets/js/reveal.js'), cd = read(out, 'assets/js/countdown.js');
+  expect(css.includes('@view-transition { navigation: auto; }') && css.includes('animation-timeline: view()') && css.includes('.rv-on .keynote--band { position: sticky;'), 'css');
+  expect(/@keyframes de-lift \{ from \{ transform: translateY\(\.35em\); \} \}/.test(css) && css.includes('[data-enter] .hero__title { animation: de-lift'), 'hero text stays visible');
+  expect(css.includes('@media (prefers-reduced-motion: no-preference)') && js.includes("prefers-reduced-motion: reduce") && js.includes('--stick-top'), 'reduced motion and band fit');
+  expect(cd.includes("classList.add('is-tick')"), 'rolling digits');
 });
 t('registration closed: message instead of the form, no form script, no thank-you page', () => {
   const out = join(tmp, 'cv-3'); okBuild(build(conclave((e) => ({ ...e, registration: { ...e.registration, endpoint: SHEETS_URL, status: 'closed', closedMessage: 'Registrations are closed. See you at the next edition.' } })), out));
@@ -310,10 +332,10 @@ t('menu items appear only when content exists; one-page sites link to sections',
 });
 t('keynote speaker gets the spotlight with their keynote session; grid shows the others', () => {
   const out = join(tmp, 'rc-6'); okBuild(build(conclave(), out)); const h = read(out, 'index.html');
-  const k = h.slice(h.indexOf('class="section keynote"'), h.indexOf('</section>', h.indexOf('class="section keynote"')));
+  const k = h.slice(h.indexOf('class="section keynote'), h.indexOf('</section>', h.indexOf('class="section keynote')));
   const g = h.slice(h.indexOf('id="speakers"'), h.indexOf('</section>', h.indexOf('id="speakers"')));
   expect(k.includes('Ananya Rao') && k.includes('From pilots to production') && !g.includes('Ananya Rao') && g.includes('Vikram Sethi'), 'keynote');
-  const sp = read(out, 'speakers.html'); expect(sp.includes('class="section keynote"') && (sp.match(/Ananya Rao/g) || []).length === 1, 'speakers page');
+  const sp = read(out, 'speakers.html'); expect(sp.includes('class="section keynote') && (sp.match(/Ananya Rao/g) || []).length === 1, 'speakers page');
 });
 t('sponsors: tier rows on home and sponsors page, "Be a sponsor" button; over 8 logos refused with the upgrade note', () => {
   const out = join(tmp, 'rc-7'); okBuild(build(conclave(), out)); const s1 = read(out, 'sponsors.html');
@@ -349,7 +371,7 @@ t('webinar description block replaces "You\'re invited": paragraphs, bullet list
 // ---------- about page, register page, speaker links, contacts, form defaults, multi-track ----------
 t('site events get a detailed About page (description + why attend + themes + who should attend) and a "More about the event" link on home', () => {
   const out = join(tmp, 'ab-1'); okBuild(build(conclave(), out)); const a = read(out, 'about.html'), h = read(out, 'index.html');
-  expect(a.includes('class="section description"') && a.includes('What you will learn:') && a.includes('class="description__list"') && a.includes('class="section takeaways"') && a.includes('class="section themes"') && a.includes('class="section audience"') && a.includes('icon" aria-hidden="true"><use href="#map-pin"'), 'about page');
+  expect(a.includes('class="section description"') && a.includes('What you will learn:') && a.includes('class="description__list"') && a.includes('class="section takeaways"') && a.includes('class="section themes"') && a.includes('class="section audience') && a.includes('icon" aria-hidden="true"><use href="#map-pin"'), 'about page');
   expect(h.includes('href="about.html"') && h.includes('More about the event'), 'home link');
 });
 t('every multi-page site gets a form-first register.html for campaigns; inner pages link to it', () => {

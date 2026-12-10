@@ -26,7 +26,7 @@
         for (const unit of Object.keys(SIZES)) {
           const n = Math.floor(s / SIZES[unit]); s -= n * SIZES[unit];
           const v = clock.querySelector(`[data-unit-value="${unit}"]`), l = clock.querySelector(`[data-unit-label="${unit}"]`);
-          if (v) v.textContent = unit === 'day' ? String(n) : String(n).padStart(2, '0');
+          if (v) { const txt = unit === 'day' ? String(n) : String(n).padStart(2, '0'); if (v.textContent !== txt) { v.textContent = txt; v.classList.remove('is-tick'); void v.offsetWidth; v.classList.add('is-tick'); } }
           if (l) l.textContent = label(lang, unit, n);
         }
         clock.hidden = false; fallback.hidden = true;

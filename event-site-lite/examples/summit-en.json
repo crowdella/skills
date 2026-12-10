@@ -28,10 +28,10 @@
     "website": "https://example.org"
   },
   "brand": {
-    "primary": "#0F6E6E",
-    "accent": "#E0A526",
-    "ink": "#14201F",
-    "surface": "#F7F8F6",
+    "primary": "#1B5BE8",
+    "accent": "#F2A91D",
+    "ink": "#121A33",
+    "surface": "#F7F8FC",
     "headingFont": "Fraunces",
     "bodyFont": "Source Sans 3",
     "radius": "soft"
@@ -167,48 +167,80 @@
   "themes": [
     {
       "title": "AI at the bedside",
-      "text": "Triage, imaging and clinical decision support in daily use."
+      "text": "Triage, imaging and clinical decision support in daily use.",
+      "icon": "heart-pulse"
     },
     {
       "title": "Safety and evaluation",
-      "text": "Monitoring models after go-live, and what to do when they drift."
+      "text": "Monitoring models after go-live, and what to do when they drift.",
+      "icon": "shield-check"
     },
     {
       "title": "Regulation and procurement",
-      "text": "What regulators expect and how hospitals buy AI well."
+      "text": "What regulators expect and how hospitals buy AI well.",
+      "icon": "scale"
     },
     {
       "title": "Data and trials",
-      "text": "Faster recruitment and better evidence with AI."
+      "text": "Faster recruitment and better evidence with AI.",
+      "icon": "flask-conical"
     }
   ],
   "takeaways": [
     {
       "title": "See real deployments",
-      "text": "Hospitals share what they run in production, with honest numbers."
+      "text": "Hospitals share what they run in production, with honest numbers.",
+      "icon": "activity"
     },
     {
       "title": "Get the regulator's view",
-      "text": "Hear directly how guidance is changing in 2027."
+      "text": "Hear directly how guidance is changing in 2027.",
+      "icon": "scale"
     },
     {
       "title": "Try the tools",
-      "text": "Day-two workshops on evaluation and monitoring."
+      "text": "Day-two workshops on evaluation and monitoring.",
+      "icon": "wrench"
     },
     {
       "title": "Meet your peers",
-      "text": "Clinicians, researchers and founders across Asia-Pacific."
+      "text": "Clinicians, researchers and founders across Asia-Pacific.",
+      "icon": "users"
     }
   ],
   "audience": [
-    "Chief Medical Information Officers",
-    "CIOs and CTOs",
-    "Clinicians and nurse leaders",
-    "Health data scientists",
-    "Hospital procurement leads",
-    "Regulators and policy makers",
-    "Health-tech founders",
-    "Researchers"
+    {
+      "label": "Chief Medical Information Officers",
+      "icon": "stethoscope"
+    },
+    {
+      "label": "CIOs and CTOs",
+      "icon": "cpu"
+    },
+    {
+      "label": "Clinicians and nurse leaders",
+      "icon": "heart-pulse"
+    },
+    {
+      "label": "Health data scientists",
+      "icon": "chart-line"
+    },
+    {
+      "label": "Hospital procurement leads",
+      "icon": "shopping-cart"
+    },
+    {
+      "label": "Regulators and policy makers",
+      "icon": "landmark"
+    },
+    {
+      "label": "Health-tech founders",
+      "icon": "rocket"
+    },
+    {
+      "label": "Researchers",
+      "icon": "book-open"
+    }
   ],
   "contacts": [
     {

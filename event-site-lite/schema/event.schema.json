@@ -124,7 +124,10 @@
           "type": "string",
           "description": "Optional photo of the venue or the event atmosphere, supplied by the organiser (a path next to event.json). Shown as a full-width band in the brand's duotone. Never a stock photo presented as the real venue."
         },
-        "photoAlt": { "type": "string", "maxLength": 200 },
+        "photoAlt": {
+          "type": "string",
+          "maxLength": 200
+        },
         "accessibility": {
           "type": "string"
         }
@@ -301,7 +304,7 @@
           "description": "Focal point of the photo, e.g. \"50% 70%\"."
         },
         "credit": {
-          "description": "Only when the photo's licence requires attribution (e.g. CC BY) or the organiser asks; Unsplash and Pexels need none. Shown small at the bottom of the footer.",
+          "description": "Photo credit shown in the footer, e.g. {\"name\": \"Headway on Unsplash\", \"url\": \"https://unsplash.com/photos/...\"}.",
           "type": "object",
           "required": [
             "name"
@@ -314,8 +317,27 @@
               "type": "string",
               "pattern": "^https://"
             }
+          }
+        }
+      }
+    },
+    "gallery": {
+      "type": "array",
+      "maxItems": 6,
+      "description": "The organiser's own event photos (a past edition, the venue, the crowd). Used beside \"why attend\" and behind the keynote and \"who should attend\". Only photos the organiser owns or has a licence for; never stock people presented as speakers or attendees of this event.",
+      "items": {
+        "type": "object",
+        "required": [
+          "src",
+          "alt"
+        ],
+        "properties": {
+          "src": {
+            "type": "string"
           },
-          "description": "Photo credit shown in the footer, e.g. {\"name\": \"Headway on Unsplash\", \"url\": \"https://unsplash.com/photos/...\"}."
+          "alt": {
+            "type": "string"
+          }
         }
       }
     },
@@ -639,6 +661,10 @@
                   },
                   "text": {
                     "type": "string"
+                  },
+                  "icon": {
+                    "type": "string",
+                    "description": "Optional icon from the kit's set (e.g. \"sparkles\", \"users\", \"stethoscope\"). Pick one that matches the item; the build lists the allowed names."
                   }
                 }
               },
@@ -684,13 +710,32 @@
       ]
     },
     "audience": {
-      "description": "\"Who should attend\": an array of roles, or {title, roles}.",
+      "description": "\"Who should attend\": an array of roles (strings, or {label, icon}), or {title, roles}.",
       "oneOf": [
         {
           "type": "array",
           "maxItems": 24,
           "items": {
-            "type": "string"
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "label"
+                ],
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "icon": {
+                    "type": "string",
+                    "description": "Optional icon from the kit's set (e.g. \"sparkles\", \"users\", \"stethoscope\"). Pick one that matches the item; the build lists the allowed names."
+                  }
+                }
+              }
+            ]
           }
         },
         {
@@ -703,7 +748,26 @@
               "type": "array",
               "maxItems": 24,
               "items": {
-                "type": "string"
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "label"
+                    ],
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "icon": {
+                        "type": "string",
+                        "description": "Optional icon from the kit's set (e.g. \"sparkles\", \"users\", \"stethoscope\"). Pick one that matches the item; the build lists the allowed names."
+                      }
+                    }
+                  }
+                ]
               }
             }
           }

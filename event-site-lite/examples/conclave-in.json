@@ -79,32 +79,66 @@
   "takeaways": [
     {
       "title": "Scale AI safely",
-      "text": "How leading banks move models from pilot to production without adding risk or technical debt."
+      "text": "How leading banks move models from pilot to production without adding risk or technical debt.",
+      "icon": "rocket"
     },
     {
       "title": "Meet the regulator's bar",
-      "text": "Practical steps for resilience, data protection and audit readiness."
+      "text": "Practical steps for resilience, data protection and audit readiness.",
+      "icon": "shield-check"
     },
     {
       "title": "Modernise the core",
-      "text": "Where cloud, APIs and platforms pay off, and where they don't."
+      "text": "Where cloud, APIs and platforms pay off, and where they don't.",
+      "icon": "layers"
     },
     {
       "title": "Learn from peers",
-      "text": "Candid lessons from CIOs and CISOs who have done it."
+      "text": "Candid lessons from CIOs and CISOs who have done it.",
+      "icon": "handshake"
     }
   ],
   "audience": [
-    "CIO",
-    "CTO",
-    "CISO",
-    "Chief Digital Officer",
-    "Chief Data Officer",
-    "Chief Risk Officer",
-    "Head of IT",
-    "VP Engineering",
-    "Head of Digital Banking",
-    "Head of Information Security"
+    {
+      "label": "CIO",
+      "icon": "briefcase"
+    },
+    {
+      "label": "CTO",
+      "icon": "cpu"
+    },
+    {
+      "label": "CISO",
+      "icon": "shield-check"
+    },
+    {
+      "label": "Chief Digital Officer",
+      "icon": "sparkles"
+    },
+    {
+      "label": "Chief Data Officer",
+      "icon": "chart-line"
+    },
+    {
+      "label": "Chief Risk Officer",
+      "icon": "scale"
+    },
+    {
+      "label": "Head of IT",
+      "icon": "network"
+    },
+    {
+      "label": "VP Engineering",
+      "icon": "code"
+    },
+    {
+      "label": "Head of Digital Banking",
+      "icon": "landmark"
+    },
+    {
+      "label": "Head of Information Security",
+      "icon": "shield-check"
+    }
   ],
   "speakers": [
     {
@@ -244,19 +278,23 @@
   "themes": [
     {
       "title": "AI at scale",
-      "text": "Moving models into core banking safely."
+      "text": "Moving models into core banking safely.",
+      "icon": "cpu"
     },
     {
       "title": "Cyber resilience",
-      "text": "From compliance to confidence."
+      "text": "From compliance to confidence.",
+      "icon": "shield-check"
     },
     {
       "title": "Platforms and APIs",
-      "text": "Open finance and partner ecosystems."
+      "text": "Open finance and partner ecosystems.",
+      "icon": "network"
     },
     {
       "title": "Data governance",
-      "text": "Trustworthy data for every decision."
+      "text": "Trustworthy data for every decision.",
+      "icon": "layers"
     }
   ],
   "description": "Indian banks, insurers and NBFCs are moving AI from pilots into core operations, while the regulator raises the bar on cyber resilience, outsourcing and data protection. Technology leaders have to deliver both at once.\n\nFinTech Leaders Conclave is an evening built for that job. Keynotes and CIO panels focus on what is working in production today, what failed and why, and what to build next.\n\nWhat you will learn:\n- How leading banks move AI models from pilot to production without adding risk or technical debt\n- Practical steps to meet the regulator's expectations on resilience, outsourcing and data protection\n- Where cloud, APIs and platforms pay off in core banking, and where they don't\n- How peers organise data governance so every model can be trusted and audited\n\nSeats are limited and confirmed by the organisers.",

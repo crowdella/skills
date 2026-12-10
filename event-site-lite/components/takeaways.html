@@ -1,8 +1,13 @@
 <section class="section takeaways" aria-labelledby="takeaways-title">
-  <div class="container">
-    <div class="section-head"><h2 id="takeaways-title" class="takeaways__title">{{takeaways.title}}</h2></div>
-    <ul class="takeaways__list" role="list">{{#each takeaways.items}}
-      <li class="takeaway"><h3 class="takeaway__title">{{title}}</h3>{{#if text}}<p>{{text}}</p>{{/if}}</li>{{/each}}
-    </ul>
+  <div class="container takeaways__grid">
+    <div class="collage" data-rv>{{#each takeaways.photos}}
+      <figure class="collage__item">{{#if src}}<img src="{{src}}" alt="{{alt}}" loading="lazy">{{else}}<div class="{{art}}">{{#if preview}}<span class="art__tag">{{t "art.replace"}}</span>{{/if}}</div>{{/if}}</figure>{{/each}}
+    </div>
+    <div class="takeaways__body">
+      <h2 id="takeaways-title" class="takeaways__title" data-rv>{{takeaways.title}}</h2>
+      <ul class="takeaways__list" role="list">{{#each takeaways.items}}
+        <li class="takeaway" data-rv><span class="takeaway__icon">{{icon icon}}</span><div><h3 class="takeaway__title">{{title}}</h3>{{#if text}}<p>{{text}}</p>{{/if}}</div></li>{{/each}}
+      </ul>
+    </div>
   </div>
 </section>

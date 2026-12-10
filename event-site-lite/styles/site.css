@@ -277,7 +277,7 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* ---------- poster hero: full-bleed photo in the brand's two colours ----------
    Theme hooks: --duo-shadow, --duo-highlight (hero.duotone), --hero-cta, --hero-cta-ink, hero.treatment, hero.focus. */
-.hero--poster { --duo-shadow: color-mix(in oklab, var(--brand-primary) 42%, #04070a); --duo-highlight: color-mix(in oklab, var(--brand-primary) 28%, #f4f0e6);
+.hero--poster { --duo-shadow: color-mix(in oklab, var(--brand-primary) 62%, #070a1c); --duo-highlight: color-mix(in oklab, var(--brand-primary) 28%, #f4f0e6);
   --hero-cta: var(--brand-accent); --hero-cta-ink: var(--brand-accent-ink);
   position: relative; isolation: isolate; color: #fff; background: var(--duo-shadow); }
 .hero__photo { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
@@ -409,7 +409,7 @@ a:hover { text-decoration-thickness: 2px; }
 .topbar__links a { color: var(--color-text); font-weight: 600; text-decoration: none; }
 .topbar__links a:hover { text-decoration: underline; }
 @media (max-width: 899px) { .topbar__links { display: none; } }
-.mainbar { --bar: color-mix(in oklab, var(--brand-primary) 30%, #0b0d10); background: var(--bar); color: #fff; border-bottom: 1px solid color-mix(in oklab, #fff 8%, transparent); }
+.mainbar { --bar: color-mix(in oklab, var(--brand-primary) 50%, #070a1c); background: var(--bar); color: #fff; border-bottom: 1px solid color-mix(in oklab, #fff 8%, transparent); }
 .mainbar__inner { position: relative; display: flex; align-items: center; gap: var(--space-sm); min-height: 4rem; }
 .mainbar__brand { margin-inline-end: auto; min-width: 0; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-weight: 700; font-size: var(--text-lg); letter-spacing: -0.01em; color: #fff; text-decoration: none; }
 .mainbar__brand img { height: 36px; width: auto; max-width: 200px; object-fit: contain; display: block; }
@@ -573,65 +573,6 @@ a.sponsor__mark:hover { border-color: var(--brand-primary); transform: translate
 .ticket__fields:has(dd[data-long]) { grid-template-columns: 1fr; }
 
 
-/* ---------- speakers: photo cards, or typographic cards when there are no photos ---------- */
-.speakers-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
-.speakers-grid:has(.speaker--photo) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
-.speaker__mono { display: inline-grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: color-mix(in oklab, var(--brand-primary) 14%, var(--color-bg-raised)); color: var(--brand-primary); font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-weight: 700; font-size: 1.05rem; letter-spacing: .02em; }
-/* No photos anywhere: a card of type, not a placeholder tile */
-.speakers-grid:not(:has(.speaker--photo)) .speaker { display: grid; align-content: start; gap: var(--space-3xs); padding: var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-bg-raised); transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
-.speakers-grid:not(:has(.speaker--photo)) .speaker:hover { border-color: color-mix(in oklab, var(--brand-primary) 45%, var(--color-border)); transform: translateY(-2px); box-shadow: 0 14px 30px -20px color-mix(in oklab, var(--brand-ink) 45%, transparent); }
-.speakers-grid:not(:has(.speaker--photo)) .speaker__photo { aspect-ratio: auto; background: none; border-radius: 0; margin-bottom: var(--space-xs); overflow: visible; }
-.speakers-grid:not(:has(.speaker--photo)) .speaker__name { font-size: var(--text-xl); letter-spacing: -0.015em; text-wrap: balance; }
-/* Mixed: speakers without a photo keep the photo's shape, with a quiet monogram */
-.speakers-grid:has(.speaker--photo) .speaker--text .speaker__photo { display: grid; place-items: center; background: color-mix(in oklab, var(--brand-primary) 8%, var(--color-bg-raised)); border: 1px solid var(--color-border); }
-.speakers-grid:has(.speaker--photo) .speaker--text .speaker__mono { width: 5rem; height: 5rem; font-size: 1.6rem; }
-
-/* ---------- keynote: photo spotlight, or a typographic spotlight led by the session ---------- */
-.keynote__session { margin: 0 0 var(--space-md); font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-size: clamp(1.6rem, 1rem + 2.2vw, 3rem); line-height: 1.12; letter-spacing: -0.02em; font-weight: 600; color: var(--color-text); text-wrap: balance; }
-.keynote__session::before { content: open-quote; } .keynote__session::after { content: close-quote; }
-.keynote__who { display: flex; align-items: center; gap: var(--space-sm); }
-.keynote__name { margin: 0; }
-.keynote__role { margin: var(--space-3xs) 0 0; color: var(--color-text-muted); }
-.keynote__bio { max-width: 60ch; margin: var(--space-sm) 0 0; color: var(--color-text-muted); }
-.keynote__item--text { grid-template-columns: 1fr !important; max-width: 62rem; }
-.keynote__mono { width: 4rem; height: 4rem; font-size: 1.3rem; background: var(--brand-primary); color: var(--brand-primary-ink); }
-.keynote__list:has(> :nth-child(2)) .keynote__session { font-size: clamp(1.35rem, 1rem + 1.2vw, 2rem); }
-
-/* ---------- themes: an editorial list, title against description ---------- */
-.themes__list { display: grid; grid-template-columns: 1fr; gap: 0; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--color-border); }
-.theme { display: grid; gap: var(--space-2xs) var(--space-xl); padding-block: var(--space-md); border-top: 1px solid var(--color-border); max-width: none; }
-@media (min-width: 800px) { .theme { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: baseline; } }
-.theme__title { margin: 0; font-size: clamp(1.5rem, 1.1rem + 1.3vw, 2.3rem); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; transition: color var(--dur-fast) var(--ease-out); }
-.theme:hover .theme__title { color: var(--brand-primary); }
-.theme p { max-width: 52ch; font-size: var(--text-lg); line-height: var(--leading-normal, 1.5); }
-
-/* ---------- why attend: statements in two columns, no icon cards ---------- */
-.takeaways__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-lg) var(--space-xl); margin: 0; padding: 0; list-style: none; }
-.takeaway { max-width: 46ch; }
-.takeaway__title { margin: 0 0 var(--space-2xs); font-size: clamp(1.3rem, 1rem + .9vw, 1.75rem); line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
-.takeaway p { font-size: var(--text-lg); }
-
-/* ---------- who should attend: a wall of roles in display type ---------- */
-.audience__title { margin: 0 0 var(--space-md); font-size: var(--text-xl); letter-spacing: 0; color: color-mix(in oklab, #fff 72%, transparent); font-weight: 600; }
-.audience__roles { display: flex; flex-wrap: wrap; gap: .1em .5em; margin: 0; padding: 0; list-style: none; font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-size: clamp(1.7rem, 1rem + 2.6vw, 3.4rem); line-height: 1.12; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance; }
-.audience__roles li { max-width: none; color: #fff; transition: color var(--dur-fast) var(--ease-out); }
-.audience__roles li:not(:last-child)::after { content: "/"; margin-inline-start: .5em; color: color-mix(in oklab, var(--brand-primary) 55%, #fff 20%); font-weight: 400; }
-.audience__roles li:hover { color: color-mix(in oklab, var(--brand-primary) 40%, #fff); }
-:is(:lang(ja), :lang(ko), :lang(zh)) .audience__roles { letter-spacing: 0; }
-/* keynote (text): the session leads, the name supports it */
-.keynote__item--text .keynote__name { font-size: var(--text-xl); letter-spacing: -0.01em; }
-.keynote__item--text .keynote__session { font-size: clamp(2rem, 1.1rem + 3vw, 3.8rem); max-width: 22ch; }
-/* why attend: two even columns, so four items never leave an orphan */
-@media (min-width: 800px) { .takeaways__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.keynote__mono, .speaker__mono { flex: none; }
-@media (max-width: 600px) {
-  .audience__roles { font-size: clamp(1.25rem, .9rem + 2.4vw, 1.7rem); }
-  .speakers-grid:not(:has(.speaker--photo)) .speaker { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-sm); padding: var(--space-sm); }
-  .speakers-grid:not(:has(.speaker--photo)) .speaker__photo { grid-row: span 3; margin: 0; }
-  .speakers-grid:not(:has(.speaker--photo)) .speaker > :not(.speaker__photo) { grid-column: 2; }
-}
-
-
 /* ---------- pass A: second photo moment, motion, sponsors, agenda, contacts ---------- */
 /* Venue photo: a full-width band in the same duotone as the hero, so the page reads as one world */
 .venue--photo { padding-top: 0; }
@@ -656,11 +597,218 @@ a.sponsor__mark:hover { box-shadow: 0 14px 30px -20px color-mix(in oklab, var(--
 .contact-card a { overflow-wrap: anywhere; word-break: normal; }
 .contact-card__name { font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-size: var(--text-lg); font-weight: 700; margin: var(--space-3xs) 0 var(--space-2xs) !important; }
 
-/* The one authored scroll moment: the role wall lights up as it enters the screen.
-   Visible by default; only browsers with scroll-driven animations play it, and never with reduced motion. */
+/* =====================================================================
+   Photo-led look (default, Dec 2026). The organiser's photos carry the page; where a photo is missing an abstract
+   artwork in the brand colours stands in (.art). Abstract shapes and gradients live only in backgrounds.
+   ===================================================================== */
+.section { position: relative; isolation: isolate; }
+
+/* Hero: the photo as supplied under a brand-colour wash, a calmer title, a slow settle */
+.hero--poster .hero__title { font-size: clamp(2.6rem, 1.2rem + 4.2vw, 5rem); line-height: 1.02; letter-spacing: -0.03em; max-width: 14ch; }
+.hero--poster.hero--with-form .hero__title { font-size: clamp(2.4rem, 1.1rem + 3.4vw, 4.2rem); }
+.hero--natural::after, .hero--tint::after { background: linear-gradient(90deg, color-mix(in oklab, var(--duo-shadow) 92%, transparent) 0%, color-mix(in oklab, var(--duo-shadow) 70%, transparent) 42%, color-mix(in oklab, var(--brand-primary) 15%, transparent) 78%), linear-gradient(0deg, color-mix(in oklab, var(--duo-shadow) 85%, transparent), transparent 50%); }
+@keyframes de-zoom { from { transform: scale(1.12); } to { transform: scale(1); } }
+[data-enter].hero--poster .hero__photo img { animation: de-zoom 22s var(--ease-out) both; }
+
+/* Abstract stand-in artwork: soft brand-colour mesh with fine grain. Replaced by the organiser's photo. */
+.art { position: relative; width: 100%; height: 100%; overflow: hidden; display: grid; place-items: center;
+  background: radial-gradient(60% 70% at 20% 25%, color-mix(in oklab, var(--brand-accent) 85%, #fff) 0, transparent 60%),
+              radial-gradient(55% 60% at 85% 30%, color-mix(in oklab, var(--brand-primary) 65%, #6fd6cc) 0, transparent 62%),
+              radial-gradient(70% 70% at 60% 95%, color-mix(in oklab, var(--brand-primary) 68%, #070a1c) 0, transparent 70%),
+              linear-gradient(135deg, var(--brand-primary), color-mix(in oklab, var(--brand-primary) 68%, #070a1c)); }
+.art--2 { background: radial-gradient(50% 60% at 75% 20%, color-mix(in oklab, var(--brand-accent) 80%, #fff) 0, transparent 60%),
+              radial-gradient(60% 70% at 15% 80%, color-mix(in oklab, var(--brand-primary) 60%, #7ee0d6) 0, transparent 65%),
+              linear-gradient(200deg, color-mix(in oklab, var(--brand-primary) 68%, #070a1c), var(--brand-primary)); }
+.art--3 { background: radial-gradient(45% 55% at 30% 70%, color-mix(in oklab, var(--brand-accent) 90%, #fff) 0, transparent 60%),
+              radial-gradient(60% 60% at 80% 80%, var(--brand-primary) 0, transparent 65%),
+              linear-gradient(160deg, color-mix(in oklab, var(--brand-accent) 55%, #fff), var(--brand-accent) 45%, var(--brand-primary)); }
+.art::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; opacity: .5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E"); }
+.art__mono { position: relative; z-index: 1; font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-weight: 700; font-size: clamp(2rem, 1.2rem + 2.4vw, 3.4rem); letter-spacing: .02em; color: color-mix(in oklab, #fff 92%, transparent); }
+.art__tag { position: absolute; z-index: 2; left: var(--space-2xs); top: var(--space-2xs); display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--radius-round); background: color-mix(in oklab, #fff 88%, transparent); color: var(--brand-ink); font-size: var(--text-xs); font-weight: 700; }
+.art__tag::before { content: ""; width: 11px; height: 11px; border-radius: 3px; border: 1.5px dashed currentColor; }
+
+/* Light sections: soft warm glows from the accent, kept inside the section so neighbouring sections never show a seam */
+.takeaways, .speakers, .about, .description, .themes, .faq-section { background:
+  radial-gradient(32rem 22rem at 90% 28%, color-mix(in oklab, var(--brand-accent) 15%, transparent), transparent 70%),
+  radial-gradient(26rem 18rem at 6% 72%, color-mix(in oklab, var(--brand-accent) 8%, transparent), transparent 70%),
+  color-mix(in oklab, var(--color-bg) 65%, #ffffff); border-top: 0; }
+
+/* Themes and tracks: cards with an icon, a compact title and a readable description */
+.themes__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr)); gap: var(--space-sm); margin: 0; padding: 0; list-style: none; border: 0; }
+.theme { display: grid; align-content: start; gap: var(--space-2xs); max-width: none; padding: var(--space-md); border: 1px solid color-mix(in oklab, var(--brand-ink) 8%, transparent); border-radius: calc(var(--radius-lg) * 1.4); background: var(--color-bg-raised);
+  box-shadow: 0 14px 34px -28px color-mix(in oklab, var(--brand-ink) 55%, transparent); transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out); }
+.theme:hover { transform: translateY(-4px); border-color: color-mix(in oklab, var(--brand-accent) 55%, transparent); box-shadow: 0 22px 40px -26px color-mix(in oklab, var(--brand-ink) 55%, transparent); }
+.theme__icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-bottom: var(--space-2xs); border-radius: calc(var(--radius) * 1.2); background: color-mix(in oklab, var(--brand-accent) 22%, var(--color-bg-raised)); color: color-mix(in oklab, var(--brand-accent) 55%, var(--brand-ink)); }
+.theme:nth-child(even) .theme__icon { background: color-mix(in oklab, var(--brand-primary) 14%, var(--color-bg-raised)); color: var(--brand-primary); }
+.theme__title { margin: 0; font-size: var(--text-lg); line-height: 1.25; letter-spacing: -0.01em; font-weight: 700; text-wrap: balance; color: var(--color-text); }
+.theme p { margin: 0; font-size: var(--text-base); line-height: 1.55; color: var(--color-text-muted); max-width: 40ch; }
+
+/* Why attend: a photo collage beside a list of reasons with icons */
+.takeaways__grid { display: grid; gap: var(--space-xl); align-items: center; }
+@media (min-width: 960px) { .takeaways__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(var(--space-xl), 5vw, 5rem); } }
+.collage { position: relative; min-height: clamp(20rem, 40vw, 34rem); }
+.collage::before { content: ""; position: absolute; z-index: -1; width: 38%; aspect-ratio: 1; border-radius: 50%; left: -6%; bottom: 6%; background: var(--brand-accent); opacity: .9; }
+.collage__item { position: absolute; margin: 0; overflow: hidden; border-radius: calc(var(--radius-lg) * 1.6); box-shadow: 0 30px 60px -32px color-mix(in oklab, var(--brand-ink) 60%, transparent); }
+.collage__item:first-child { inset: 0 18% 22% 0; }
+.collage__item:last-child { inset: 44% 0 0 34%; border: 8px solid var(--color-bg); }
+.collage__item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s var(--ease-out); }
+.collage__item:hover img { transform: scale(1.04); }
+.takeaways__title { margin: 0 0 var(--space-md); font-size: var(--text-3xl); letter-spacing: -0.02em; text-wrap: balance; }
+.takeaways__list { display: grid; grid-template-columns: 1fr !important; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
+.takeaway { display: flex; gap: var(--space-sm); align-items: flex-start; max-width: none; padding: var(--space-sm); border-radius: var(--radius-lg); background: var(--color-bg-raised);
+  box-shadow: 0 14px 34px -26px color-mix(in oklab, var(--brand-ink) 55%, transparent); transition: transform var(--dur-base) var(--ease-out), background var(--dur-base) var(--ease-out); }
+.takeaway:hover { transform: translateX(6px); background: color-mix(in oklab, var(--brand-primary) 9%, var(--color-bg-raised)); }
+.takeaway__icon { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: calc(var(--radius) * 1.2); background: var(--brand-primary); color: var(--brand-primary-ink); }
+.takeaway:nth-child(even) .takeaway__icon { background: var(--brand-accent); color: var(--brand-accent-ink); }
+.takeaway__title { margin: 0; font-size: var(--text-lg); line-height: var(--leading-snug); letter-spacing: -0.01em; }
+.takeaway p { margin: var(--space-3xs) 0 0; font-size: var(--text-base); color: var(--color-text-muted); }
+
+/* Keynote: over a photo band (or a brand gradient), the portrait framed on an accent block */
+.keynote { background: radial-gradient(70% 90% at 85% 40%, color-mix(in oklab, var(--brand-primary) 80%, #fff 0%) 0, transparent 60%), radial-gradient(50% 70% at 5% 95%, color-mix(in oklab, var(--brand-accent) 35%, transparent), transparent 60%), color-mix(in oklab, var(--brand-primary) 62%, #070a1c); color: #fff; overflow: clip; }
+.keynote__bg { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+.keynote__bg img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); will-change: transform; }
+.keynote--band::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, color-mix(in oklab, var(--brand-primary) 55%, #070a1c) 30%, color-mix(in oklab, var(--brand-primary) 75%, transparent) 62%, color-mix(in oklab, var(--brand-accent) 35%, transparent)); opacity: .95; }
+.keynote__label { color: var(--brand-accent); font-family: var(--font-body), var(--font-cjk, system-ui), var(--font-fallback); font-size: var(--text-sm); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 var(--space-sm); }
+:is(:lang(ja), :lang(ko), :lang(zh)) .keynote__label { letter-spacing: 0; text-transform: none; }
+.keynote__list { display: grid; gap: var(--space-xl); margin: 0; padding: 0; list-style: none; grid-template-columns: 1fr !important; }
+.keynote__item { display: grid; gap: var(--space-lg) var(--space-xl); align-items: center; max-width: none; grid-template-columns: 1fr !important; }
+@media (min-width: 860px) { .keynote__item { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr) !important; } }
+.keynote__session { margin: 0 0 var(--space-sm); font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-size: clamp(1.8rem, 1.1rem + 2.4vw, 3rem); line-height: 1.12; letter-spacing: -0.02em; font-weight: 700; color: #fff; text-wrap: balance; max-width: 22ch; }
+.keynote__session::before, .keynote__session::after { content: none; }
+.keynote__name { margin: 0; font-size: var(--text-xl); line-height: 1.2; letter-spacing: -0.01em; color: #fff; }
+.keynote__session + .keynote__name { padding-top: var(--space-xs); }
+.keynote__name a { color: inherit; }
+.keynote__role { margin: var(--space-3xs) 0 0; font-size: var(--text-base); color: color-mix(in oklab, #fff 78%, transparent); }
+.keynote__bio { margin: var(--space-sm) 0 0; color: color-mix(in oklab, #fff 82%, transparent); max-width: 52ch; }
+.keynote .speaker__social { color: #fff; }
+.keynote__frame { position: relative; width: min(100%, 22rem); margin-inline: auto; }
+.keynote__frame::before { content: ""; position: absolute; inset: var(--space-md) calc(var(--space-md) * -1) calc(var(--space-md) * -1) var(--space-md); border-radius: calc(var(--radius-lg) * 1.6); background: var(--brand-accent); }
+.keynote__photo { position: relative; aspect-ratio: 4 / 5; border-radius: calc(var(--radius-lg) * 1.6); overflow: hidden; background: var(--color-bg-sunken); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .6); }
+.keynote__photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease-out); }
+.keynote__item:hover .keynote__photo img { transform: scale(1.03); }
+.keynote__list:has(> :nth-child(2)) .keynote__session { font-size: clamp(1.5rem, 1rem + 1.6vw, 2.2rem); }
+@media (max-width: 859px) { .keynote__frame { order: -1; width: min(80%, 18rem); margin-inline: 0 auto; } }
+
+/* Who should attend: a frosted panel over a blurred photo (or a soft brand gradient) */
+.audience { background: linear-gradient(180deg, color-mix(in oklab, var(--brand-primary) 8%, var(--color-bg)), color-mix(in oklab, var(--brand-accent) 10%, var(--color-bg))); color: var(--color-text); overflow: clip; }
+.audience__bg { position: absolute; inset: -40px; z-index: -2; }
+.audience__bg img { width: 100%; height: 100%; object-fit: cover; filter: blur(18px) saturate(1.2); }
+.audience--photo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(150deg, color-mix(in oklab, color-mix(in oklab, var(--brand-primary) 16%, #ffffff) 93%, transparent), color-mix(in oklab, color-mix(in oklab, var(--brand-accent) 22%, #ffffff) 92%, transparent)); }
+.audience__bg img { filter: blur(22px) saturate(1.5) brightness(1.15); }
+.audience__panel { padding: clamp(var(--space-md), 4vw, var(--space-xl)); border-radius: calc(var(--radius-lg) * 2); background: color-mix(in oklab, var(--color-bg-raised) 72%, transparent); border: 1px solid color-mix(in oklab, #fff 85%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 30px 60px -34px color-mix(in oklab, var(--brand-ink) 50%, transparent); }
+.audience__title { margin: 0 0 var(--space-md); font-size: var(--text-3xl); font-weight: 700; letter-spacing: -0.02em; color: var(--color-text); text-wrap: balance; }
+.audience__roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: var(--space-xs); margin: 0; padding: 0; list-style: none; font: inherit; }
+.role { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-xs); border-radius: var(--radius-lg); background: var(--color-bg-raised); font-weight: 600; line-height: 1.3; max-width: none;
+  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
+.role:hover { transform: translateY(-3px); box-shadow: 0 16px 30px -18px color-mix(in oklab, var(--brand-ink) 50%, transparent); }
+.role__icon { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: color-mix(in oklab, var(--brand-primary) 14%, var(--color-bg-raised)); color: var(--brand-primary); }
+.role:nth-child(odd) .role__icon { background: color-mix(in oklab, var(--brand-accent) 22%, var(--color-bg-raised)); color: color-mix(in oklab, var(--brand-accent) 60%, var(--brand-ink)); }
+.role__icon .icon { width: 1.1rem; height: 1.1rem; }
+
+/* Speakers: image-first cards, name over a dark fade */
+.speakers-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--space-md) var(--grid-gap); }
+.speaker__card { position: relative; aspect-ratio: 3 / 4; border-radius: calc(var(--radius-lg) * 1.4); overflow: hidden; color: #fff; background: var(--color-bg-sunken); }
+.speaker__card .speaker__photo { position: absolute; inset: 0; margin: 0; aspect-ratio: auto; border-radius: 0; background: none; }
+.speaker__card .speaker__photo img, .speaker__card .art { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease-out); }
+.speaker:hover .speaker__card .speaker__photo img, .speaker:hover .speaker__card .art { transform: scale(1.05); }
+.speaker__card .art { place-items: start center; padding-top: 22%; }
+.speaker__text { position: absolute; inset: auto 0 0; z-index: 2; padding: 3.5rem var(--space-sm) var(--space-sm); background: linear-gradient(0deg, rgba(4, 7, 10, .88), transparent); }
+.speaker__text .speaker__name { color: #fff; font-size: var(--text-lg); }
+.speaker__text .speaker__name a { color: inherit; }
+.speaker__text .speaker__role { color: color-mix(in oklab, #fff 82%, transparent); }
+.speaker__text .speaker__social { color: #fff; }
+.speaker__bio { margin-top: var(--space-xs); }
+
+/* Closing band: the hero photo again, under a brand-colour wash */
+.cta-band--photo { position: relative; isolation: isolate; overflow: clip; color: #fff; padding-block: clamp(var(--space-xl), 9vw, 8rem); }
+.cta-band__bg { position: absolute; inset: 0; z-index: -2; }
+.cta-band__bg img { width: 100%; height: 100%; object-fit: cover; }
+.cta-band--photo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(70% 90% at 30% 50%, color-mix(in oklab, var(--brand-primary) 88%, transparent), color-mix(in oklab, var(--brand-primary) 62%, #070a1c) 85%); }
+
+/* Scroll reveal (reveal.js adds .rv-on only when motion is allowed) */
+.rv-on [data-rv] { opacity: 0; transform: translateY(22px); transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); transition-delay: calc(var(--rv-i, 0) * 80ms); }
+.rv-on [data-rv].is-in { opacity: 1; transform: none; }
+@media (max-width: 600px) { .collage { min-height: 18rem; } .audience__roles { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .speakers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
+  .speaker__text { padding: 2.5rem var(--space-xs) var(--space-xs); }
+  .speaker__text .speaker__name { font-size: var(--text-base); }
+  .speaker__text .speaker__role { font-size: var(--text-xs); }
+  .art__mono { font-size: 1.8rem; }
+}
+
+/* Neighbouring light sections never share a background: every second one in a run gets a soft tint of the brand colour,
+   so section edges read clearly and white cards stand out. (Dark and photo bands already break the run.) */
+:is(.about, .description, .themes, .takeaways, .speakers, .sponsors, .agenda, .venue, .contact, .faq-section) + :is(.about, .description, .themes, .takeaways, .speakers, .sponsors, .agenda, .venue, .contact, .faq-section) {
+  background: radial-gradient(32rem 22rem at 90% 28%, color-mix(in oklab, var(--brand-accent) 14%, transparent), transparent 70%),
+              color-mix(in oklab, var(--brand-primary) 8%, #ffffff); }
+:is(.about, .description, .themes, .takeaways, .speakers, .sponsors, .agenda, .venue, .contact, .faq-section) + :is(.about, .description, .themes, .takeaways, .speakers, .sponsors, .agenda, .venue, .contact, .faq-section) + :is(.about, .description, .themes, .takeaways, .speakers, .sponsors, .agenda, .venue, .contact, .faq-section) {
+  background: radial-gradient(32rem 22rem at 90% 28%, color-mix(in oklab, var(--brand-accent) 15%, transparent), transparent 70%), color-mix(in oklab, var(--color-bg) 65%, #ffffff); }
+:is(.about, .description, .themes, .takeaways, .speakers, .sponsors, .agenda, .venue, .contact, .faq-section) + :is(.about, .description, .themes, .takeaways, .speakers, .sponsors, .agenda, .venue, .contact, .faq-section) + :is(.about, .description, .themes, .takeaways, .speakers, .sponsors, .agenda, .venue, .contact, .faq-section) + :is(.about, .description, .themes, .takeaways, .speakers, .sponsors, .agenda, .venue, .contact, .faq-section) {
+  background: radial-gradient(32rem 22rem at 90% 28%, color-mix(in oklab, var(--brand-accent) 14%, transparent), transparent 70%), color-mix(in oklab, var(--brand-primary) 8%, #ffffff); }
+.collage__item:last-child { border-color: #ffffff; }
+
+/* =====================================================================
+   Motion layer (10 Dec 2026). Pure CSS where browsers support it, a few lines in reveal.js and countdown.js.
+   Only transform, opacity and clip-path animate (no layout shift); every word is in the HTML and visible without
+   animation, so crawlers and AI answer engines read the full page; nothing plays when the visitor asks for less motion.
+   ===================================================================== */
+
+/* Hero text slides in but is never invisible, so the main content paints at once */
+@keyframes de-lift { from { transform: translateY(.35em); } }
+[data-enter] .hero__title { animation: de-lift .9s var(--ease-emphasis) both; }
+[data-enter] .hero__lead { animation: de-lift .9s var(--ease-emphasis) .06s both; }
+
+/* 1. Smooth page changes on multi-page sites: a short cross-fade, the header stays in place */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .32s; animation-timing-function: var(--ease-out); }
+
+/* 7. Hover details: icon tiles fill with the brand colour (no tilt), arrows nudge, the Register button catches a soft shine */
+.takeaway__icon, .theme__icon, .role__icon { transition: transform var(--dur-base) var(--ease-out), background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out); }
+.takeaway:hover .takeaway__icon, .theme:hover .theme__icon, .role:hover .role__icon { background: var(--brand-primary); color: var(--brand-primary-ink); }
+.btn:hover .icon:last-child { transform: translateX(3px); }
+.btn--cta, .hero--poster .btn--primary, .cta-band .btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn--cta::after, .hero--poster .btn--primary::after, .cta-band .btn::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, color-mix(in oklab, #fff 55%, transparent) 50%, transparent 70%); transform: translateX(-120%); }
+.btn--cta:hover::after, .hero--poster .btn--primary:hover::after, .cta-band .btn:hover::after { transform: translateX(120%); transition: transform .7s var(--ease-out); }
+
+/* 6. Countdown: a number rolls in when it changes (countdown.js adds .is-tick) */
+@keyframes digit-roll { from { transform: translateY(-38%); opacity: 0; } }
+.countdown__unit b { display: inline-block; }
+.countdown__unit b.is-tick { animation: digit-roll .45s var(--ease-emphasis); }
+
+/* 2. Overlay transitions: the keynote photo band holds for a moment while the next part slides over them.
+   reveal.js sets --stick-top so a band taller than the screen is fully seen first. Only with motion allowed. */
+.rv-on .keynote--band { position: sticky; top: var(--stick-top, 0px); z-index: 0; }
+.rv-on .keynote--band + * { position: relative; z-index: 2; margin-top: -2rem; border-radius: 2rem 2rem 0 0; box-shadow: 0 -24px 40px -24px rgba(7, 10, 28, .45); }
+
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .audience__roles li { animation: role-in linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
-    @keyframes role-in { from { opacity: .18; translate: 0 .35em; } to { opacity: 1; translate: 0 0; } }
+  @supports (animation-timeline: scroll()) {
+    /* 3. Header: deepens with a soft blur once the page scrolls; a thin brand-colour line shows how far you have read */
+    @keyframes bar-solid { to { background: color-mix(in oklab, var(--bar) 94%, transparent); backdrop-filter: blur(14px) saturate(1.3); box-shadow: 0 10px 30px -18px rgba(7, 10, 28, .6); } }
+    .mainbar { animation: bar-solid linear both; animation-timeline: scroll(root); animation-range: 0 140px; }
+    @keyframes read-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    body::after { content: ""; position: fixed; z-index: 30; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--brand-accent), var(--brand-primary)); transform-origin: 0 50%;
+      animation: read-line linear both; animation-timeline: scroll(root); pointer-events: none; }
+
+    /* 4. Image reveals: the hero photo eases back as you scroll past; photos uncover as they enter; the keynote photo drifts */
+    @keyframes hero-away { to { transform: translateY(8%) scale(1.06); } }
+    .hero--poster .hero__photo { animation: hero-away linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+    @keyframes uncover { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes settle-in { from { transform: scale(1.14); } }
+    :is(.collage__item, .keynote__photo, .speaker__card, .venue__photo) { animation: uncover linear both; animation-timeline: view(); animation-range: entry 5% entry 70%; }
+    :is(.collage__item, .keynote__photo, .speaker__card) img { animation: settle-in linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
+    @keyframes drift { from { transform: translateY(-6%) scale(1.14); } to { transform: translateY(6%) scale(1.14); } }
+    .keynote__bg img, .cta-band__bg img { animation: drift linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; transform: none; }
+
+    /* 5. Agenda: each session slides in and its rule draws across as it enters */
+    .timeline__item { position: relative; border-bottom-color: transparent; }
+    .timeline__item::after { content: ""; position: absolute; inset: auto 0 -1px 0; height: 1px; background: var(--color-border); transform-origin: 0 50%; animation: read-line linear both; animation-timeline: view(); animation-range: entry 10% entry 90%; }
+    @keyframes session-in { from { opacity: 0; transform: translateX(-18px); } }
+    .timeline__item > * { animation: session-in linear both; animation-timeline: view(); animation-range: entry 10% entry 70%; }
   }
 }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }

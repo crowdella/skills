@@ -1,6 +1,6 @@
 # Third-party notices: design-engine
 
-Generated 2026-12-05 from `registry/registry.json` by `npm run notices`. Do not edit by hand.
+Generated 2026-12-10 from `registry/registry.json` by `npm run notices`. Do not edit by hand.
 
 Every vendored asset is listed in the registry with its source, version, licence and SHA-256. Full licence texts are in `licenses/`; each font folder also carries its own `LICENSE.txt`.
 
@@ -35,8 +35,8 @@ Every vendored asset is listed in the registry with its source, version, licence
 | @fontsource/space-grotesk | 5.3.0 | OFL-1.1 | 4 | Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk) | `licenses/fontsource__space-grotesk.LICENSE.txt` |
 | @fontsource/tinos | 5.3.0 | OFL-1.1 | 4 | Copyright 2026 The Tinos Project Authors (https://github.com/googlefonts/tinos) Tinos-Italic.ttf: Copyright 2026 The Tinos Project Authors (https://github.com/googlefonts/tinos) Tinos-Bold.ttf: Copyright 2026 The Tinos Project Authors (https://github.com/googlefonts/tinos) Tinos-BoldItalic.ttf: Copyright 2026 The Tinos Project Authors (https://github.com/googlefonts/tinos) | `licenses/fontsource__tinos.LICENSE.txt` |
 | @phosphor-icons/core | 2.1.1 | MIT | 9 | Copyright (c) 2023 Phosphor Icons | `licenses/phosphor-icons__core.LICENSE.txt` |
-| @tabler/icons | 3.55.0 | MIT | 5 | Copyright (c) 2020-2026 Paweł Kuna | `licenses/tabler__icons.LICENSE.txt` |
-| lucide-static | 1.87.0 | ISC | 20 | Copyright (c) 2026 Lucide Icons and Contributors | `licenses/lucide-static.LICENSE.txt` |
+| @tabler/icons | 3.55.0 | MIT | 10 | Copyright (c) 2020-2026 Paweł Kuna | `licenses/tabler__icons.LICENSE.txt` |
+| lucide-static | 1.87.0 | ISC | 57 | Copyright (c) 2026 Lucide Icons and Contributors | `licenses/lucide-static.LICENSE.txt` |
 | open-props | 1.7.23 | MIT | 8 | Copyright (c) 2021 Adam Argyle | `licenses/open-props.LICENSE.txt` |
 
 ## Reference-only sources (no code or assets copied)

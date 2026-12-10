@@ -308,6 +308,7 @@ writeFileSync(join(STAGE, 'assets/css/site.css'), [
 ].join('\n'));
 copyFileSync(join(ENGINE, 'tokens', 'locale.js'), join(STAGE, 'assets/js/locale.js'));
 copyFileSync(join(SKILL, 'client', 'countdown.js'), join(STAGE, 'assets/js/countdown.js'));
+copyFileSync(join(SKILL, 'client', 'reveal.js'), join(STAGE, 'assets/js/reveal.js'));
 if (hasLiveForm) copyFileSync(join(SHEETS, 'client', 'register.js'), join(STAGE, 'assets/js/register.js'));
 
 // Images supplied by the organiser (paths relative to event.json)
@@ -317,8 +318,8 @@ const heroImage = copyImg(ev.hero?.image);
 const heroVariant = ev.design?.hero || 'poster';
 if (heroImage && !ev.hero.alt && heroVariant !== 'poster') die('hero.alt is required when hero.image is set (describe the image)');
 const HEX = /^#[0-9a-f]{6}$/i;
-const treatment = ev.hero?.treatment || (heroImage ? 'duotone' : 'natural');
-if (!['duotone', 'tint', 'natural'].includes(treatment)) die('hero.treatment must be "duotone" (photo in two brand colours, default), "tint" (photo with a brand-colour wash) or "natural" (photo as supplied)');
+const treatment = ev.hero?.treatment || 'natural';
+if (!['duotone', 'tint', 'natural'].includes(treatment)) die('hero.treatment must be "natural" (photo as supplied under a brand-colour wash, default), "tint" (stronger brand wash) or "duotone" (photo in two brand colours)');
 const duo = ev.hero?.duotone || {};
 for (const k of Object.keys(duo)) if (!['shadow', 'highlight'].includes(k) || !HEX.test(duo[k])) die('hero.duotone takes "shadow" and "highlight" as hex colours like "#0B2E2E"');
 if (ev.hero?.focus && !/^\d{1,3}% \d{1,3}%$/.test(ev.hero.focus)) die('hero.focus must look like "50% 30%" (horizontal and vertical focal point of the photo)');
@@ -326,11 +327,29 @@ const heroStyle = [duo.shadow && `--duo-shadow:${duo.shadow}`, duo.highlight && 
 const credit = ev.hero?.credit;
 if (credit && (!credit.name || (credit.url && !/^https:\/\//.test(credit.url)))) die('hero.credit needs "name" (e.g. "Headway on Unsplash") and an optional https "url"');
 
+// ---------- photo-led sections ----------
+// The organiser's own photos carry the page: hero, a gallery (past editions, the venue), the venue photo. Each later
+// section borrows from this pool (collage beside "why attend", the keynote band, the blurred "who should attend" panel,
+// the closing band). Where there are not enough photos, an abstract artwork in the brand colours stands in; previews
+// label it so the organiser knows to replace it. Never a stock photo of people presented as speakers or the venue.
+if (ev.gallery && (!Array.isArray(ev.gallery) || ev.gallery.some((g) => !g?.src || !g.alt))) die('gallery is a list of { "src": "img/photo.jpg", "alt": "what the photo shows" }, each with alt text');
+const galleryPhotos = (ev.gallery || []).map((g) => ({ src: copyImg(g.src), alt: g.alt }));
+const venuePhotoSrc = copyImg(ev.venue?.photo);
+const photoPool = [...galleryPhotos, venuePhotoSrc && { src: venuePhotoSrc, alt: ev.venue.photoAlt || ev.venue.name || '' }, heroImage && { src: heroImage, alt: ev.hero.alt || '' }]
+  .filter((x, i, a) => x && a.findIndex((y) => y && y.src === x.src) === i);
+const photos = { collage: [photoPool[0] || null, photoPool[1] || null], band: (photoPool[1] || photoPool[0] || {}).src || '', blur: (photoPool[2] || photoPool[0] || {}).src || '', close: heroImage || (photoPool[0] || {}).src || '' };
+const ICON_SET = ['activity', 'award', 'badge-check', 'book-open', 'briefcase', 'building-2', 'chart-line', 'code', 'coffee', 'compass', 'cpu', 'flask-conical', 'graduation-cap', 'handshake', 'heart-pulse', 'landmark', 'layers', 'lightbulb', 'megaphone', 'mic', 'network', 'palette', 'presentation', 'rocket', 'scale', 'shield-check', 'shopping-cart', 'sparkles', 'star', 'stethoscope', 'target', 'ticket', 'trending-up', 'user-check', 'users', 'wrench', 'zap', 'globe', 'video', 'calendar', 'message-circle'];
+const pickIcon = (x, fallback, where) => { if (!x) return fallback; if (!ICON_SET.includes(x)) die(`${where}: icon "${x}" is not in the kit's icon set. Use one of: ${ICON_SET.join(', ')}`); return x; };
+const TAKE_ICONS = ['sparkles', 'lightbulb', 'users', 'target', 'trending-up', 'handshake'];
+const THEME_ICONS = ['layers', 'target', 'compass', 'lightbulb', 'network', 'sparkles'];
+const ROLE_ICONS = ['user-check', 'briefcase', 'compass', 'users', 'badge-check', 'graduation-cap', 'rocket', 'book-open'];
+const artClass = (i) => `art art--${(i % 3) + 1}`;
+
 // ---------- view model ----------
 const HONORIFIC = /^(dr|prof|professor|mr|mrs|ms|mx|sir|dame|rev|hon)\.?$/i;
 // CJK names: first character of the family name (佐藤 美咲 → 佐). Others: first letters of first and last name, skipping titles.
 const initials = (n) => { const w = n.split(/\s+/).filter((x) => x && !HONORIFIC.test(x)); if (/[぀-ヿ㐀-鿿가-힯]/.test(n)) return [...w[0]][0]; return (w.length > 1 ? [w[0], w[w.length - 1]] : w).map((x) => [...x][0]).join('').toUpperCase(); };
-const speakers = (ev.speakers || []).map((s) => ({ ...s, slug: slugify(s.name), role: [s.title, s.company].filter(Boolean).join(', '), initials: initials(s.name), photo: copyImg(s.photo), photoAlt: s.photo ? (s.photoAlt || s.name) : '' }));
+const speakers = (ev.speakers || []).map((s, i) => ({ ...s, slug: slugify(s.name), role: [s.title, s.company].filter(Boolean).join(', '), initials: initials(s.name), art: artClass(i), photo: copyImg(s.photo), photoAlt: s.photo ? (s.photoAlt || s.name) : '' }));
 const heroSpeakers = { list: speakers.slice(0, 4), names: speakers.length ? speakers.slice(0, 2).map((x) => x.name).join(', ') + (speakers.length > 2 ? ` +${speakers.length - 2}` : '') : '' };
 const FIELD = { first_name: ['form.first_name', 'text', 'given-name'], last_name: ['form.last_name', 'text', 'family-name'], email: ['form.email', 'email', 'email'],
   company: ['form.company', 'text', 'organization'], job_title: ['form.job_title', 'text', 'organization-title'], phone: ['form.phone', 'tel', 'tel'], country: ['form.country', 'text', 'country-name'],
@@ -428,7 +447,7 @@ const view = (pageId) => ({
   aboutMore: ev.format === 'site' && pageId === 'home' && pageIds.includes('about'),
   contacts: ev.contacts || [],
   registerWhy: ((ev.takeaways?.items ?? ev.takeaways) || []).slice(0, 4).map((x) => (typeof x === 'string' ? x : x.title)), showBio: pageId !== 'home' || ev.format === 'landing',
-  venue: { ...(ev.venue || {}), photo: copyImg(ev.venue?.photo), photoAlt: ev.venue?.photo ? (ev.venue.photoAlt || ev.venue?.name || '') : '', addressLine: [ev.venue?.address, ev.venue?.city, ev.venue?.country].filter(Boolean).join(', '),
+  venue: { ...(ev.venue || {}), photo: venuePhotoSrc, photoAlt: ev.venue?.photo ? (ev.venue.photoAlt || ev.venue?.name || '') : '', addressLine: [ev.venue?.address, ev.venue?.city, ev.venue?.country].filter(Boolean).join(', '),
     mapUrl: ev.venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([ev.venue.name, ev.venue.address, ev.venue.city, ev.venue.country].filter(Boolean).join(', '))}` : '',
     onlineText: ev.online ? t('venue.online_only', { platform: ev.online.platform }) : '' },
   faq: ev.faq || [],
@@ -437,9 +456,10 @@ const view = (pageId) => ({
     fields: fields.map((f) => ({ name: f, label: fieldLabels[f] || t(FIELD[f][0]), type: FIELD[f][1], autocomplete: FIELD[f][2], required: required.has(f), wide: f === 'email' || f === 'address', optionalLabel: t('form.optional') })),
     partnerConsent: reg.partnerConsent || '', closedMessage: reg.closedMessage || t('reg.closed') },
   partners: partners.length ? partners : null,
-  takeaways: (() => { const items = ev.takeaways?.items ?? ev.takeaways; return items?.length ? { title: ev.takeaways?.title || t('takeaways.title'), items: items.map((x) => (typeof x === 'string' ? { title: x } : x)) } : null; })(),
-  themes: (() => { const items = ev.themes?.items ?? ev.themes; return items?.length ? { title: ev.themes?.title || t('themes.title'), items: items.map((x, i) => ({ ...(typeof x === 'string' ? { title: x } : x), num: String(i + 1).padStart(2, '0') })) } : null; })(),
-  audience: (() => { const roles = ev.audience?.roles ?? ev.audience; return roles?.length ? { title: ev.audience?.title || t('audience.title'), roles } : null; })(),
+  takeaways: (() => { const items = ev.takeaways?.items ?? ev.takeaways; return items?.length ? { title: ev.takeaways?.title || t('takeaways.title'), items: items.map((x, i) => { const o = typeof x === 'string' ? { title: x } : x; return { ...o, icon: pickIcon(o.icon, TAKE_ICONS[i % TAKE_ICONS.length], `takeaways item ${i + 1}`) }; }), photos: photos.collage.map((p, i) => (p ? { ...p } : { art: artClass(i + 2) })) } : null; })(),
+  themes: (() => { const items = ev.themes?.items ?? ev.themes; return items?.length ? { title: ev.themes?.title || t('themes.title'), items: items.map((x, i) => { const o = typeof x === 'string' ? { title: x } : x; return { ...o, icon: pickIcon(o.icon, THEME_ICONS[i % THEME_ICONS.length], `themes item ${i + 1}`) }; }) } : null; })(),
+  audience: (() => { const roles = ev.audience?.roles ?? ev.audience; return roles?.length ? { title: ev.audience?.title || t('audience.title'), bg: photos.blur, roles: roles.map((r, i) => { const o = typeof r === 'string' ? { label: r } : r; return { label: o.label, icon: pickIcon(o.icon, ROLE_ICONS[i % ROLE_ICONS.length], `audience role ${i + 1}`) }; }) } : null; })(),
+  photos,
   closing: ev.closing || null,
   hero: { image: heroImage, alt: ev.hero?.alt || '', art: 'assets/img/crowd.svg', svgWide: `<img src="assets/img/crowd-wide.svg" alt="" width="1920" height="1080">`, svg: `<img src="assets/img/crowd.svg" alt="" width="1200" height="1500">`, formInHero: pageId === 'home' && placement === 'hero', formHtml: '', treatment, styleVars: heroStyle, focus: ev.hero?.focus || '' },
   credit: credit || null, countdownUnits: ['day', 'hour', 'minute', 'second'],
@@ -447,7 +467,7 @@ const view = (pageId) => ({
   upgradeUrl: `${config.crowdellaUrl}/pricing/?utm_source=free-kit&utm_medium=preview&utm_campaign=${encodeURIComponent(ev.id)}`,
   links: { register: registerHref(pageId), calendar: 'event.ics', privacy: reg.privacyUrl === LEGAL_SITE ? 'privacy.html' : legalUrl(reg.privacyUrl), terms: reg.termsUrl === LEGAL_SITE ? 'terms.html' : legalUrl(reg.termsUrl),
     badge: `${config.crowdellaUrl}/?utm_source=free-kit&utm_medium=badge&utm_campaign=${encodeURIComponent(ev.id)}` },
-  assets: { css: 'assets/css/site.css', locale: 'assets/js/locale.js', register: 'assets/js/register.js', countdown: 'assets/js/countdown.js' },
+  assets: { css: 'assets/css/site.css', locale: 'assets/js/locale.js', register: 'assets/js/register.js', countdown: 'assets/js/countdown.js', reveal: 'assets/js/reveal.js' },
   fontCss,
 });
 

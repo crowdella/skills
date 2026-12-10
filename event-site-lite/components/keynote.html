@@ -1,16 +1,17 @@
-<section class="section keynote" id="keynote" aria-labelledby="keynote-title">
+<section class="section keynote{{#if photos.band}} keynote--band{{/if}}" id="keynote" aria-labelledby="keynote-title">
+  {{#if photos.band}}<div class="keynote__bg" aria-hidden="true"><img src="{{photos.band}}" alt="" loading="lazy"></div>{{/if}}
   <div class="container">
-    <h2 id="keynote-title" class="keynote__label">{{t "keynote.title"}}</h2>
+    <h2 id="keynote-title" class="keynote__label" data-rv>{{t "keynote.title"}}</h2>
     <ul class="keynote__list" role="list">{{#each keynotes}}
-      <li class="keynote__item {{#if photo}}keynote__item--photo{{else}}keynote__item--text{{/if}}" id="speaker-{{slug}}">
-        {{#if photo}}<div class="keynote__photo"><img src="{{photo}}" alt="{{photoAlt}}" width="600" height="720" loading="lazy"></div>{{/if}}
-        <div class="keynote__body">
+      <li class="keynote__item" id="speaker-{{slug}}">
+        <div class="keynote__body" data-rv>
           {{#if session}}<p class="keynote__session">{{session}}</p>{{/if}}
-          <div class="keynote__who">{{#unless photo}}<span class="speaker__mono keynote__mono" aria-hidden="true">{{initials}}</span>{{/unless}}<div>
-            <h3 class="keynote__name">{{#if href}}<a class="speaker__link" href="{{href}}">{{name}}</a>{{else}}{{name}}{{/if}}</h3>
-            <p class="keynote__role">{{role}}</p>{{#if linkedin}}<a class="speaker__social" href="{{linkedin}}" rel="noopener" aria-label="{{t "speaker.linkedin"}}">{{icon "brand-linkedin"}}</a>{{/if}}
-          </div></div>
+          <h3 class="keynote__name">{{#if href}}<a class="speaker__link" href="{{href}}">{{name}}</a>{{else}}{{name}}{{/if}}</h3>
+          <p class="keynote__role">{{role}}</p>{{#if linkedin}}<a class="speaker__social" href="{{linkedin}}" rel="noopener" aria-label="{{t "speaker.linkedin"}}">{{icon "brand-linkedin"}}</a>{{/if}}
           {{#if bio}}<p class="keynote__bio">{{bio}}</p>{{/if}}
+        </div>
+        <div class="keynote__frame" data-rv>
+          <div class="keynote__photo">{{#if photo}}<img src="{{photo}}" alt="{{photoAlt}}" width="600" height="750" loading="lazy">{{else}}<div class="{{art}}"><span class="art__mono" aria-hidden="true">{{initials}}</span>{{#if preview}}<span class="art__tag">{{t "art.replace"}}</span>{{/if}}</div>{{/if}}</div>
         </div>
       </li>{{/each}}
     </ul>
