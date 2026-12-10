@@ -494,4 +494,12 @@ t('publish: zip / Netlify Drop / Surge from a publish build; previews are refuse
   const p = spawnSync('node', [join(SKILL, 'scripts', 'publish.mjs'), prev, '--to', 'zip'], { encoding: 'utf8' });
   expect(p.status === 1 && /PREVIEW build/.test(p.stderr), p.stderr);
 });
+t('design pass A: venue photo band, keynote row marked, contact cards full width, no side-bar error style', () => {
+  const out = join(tmp, 'passA');
+  okBuild(build(conclave((e) => ({ ...e, venue: { ...e.venue, photo: e.hero.image?.src || e.hero.image }, registration: { ...e.registration, endpoint: SHEETS_URL } })), out));
+  const v = read(out, 'venue.html'); expect(/class="section venue venue--photo"/.test(v) && /<div class="venue__photo"><img src="assets\/img\/[^"]+" alt="[^"]+"/.test(v), 'venue photo band');
+  const a = read(out, 'agenda.html'); expect(/timeline__item is-keynote/.test(a), 'keynote row');
+  const c = read(out, 'contact.html'); expect(/contact__grid contact__grid--cards/.test(c), 'contact cards layout');
+  const css = readFileSync(join(out, 'assets', 'css', 'site.css'), 'utf8'); expect(!/\.form-status \{ border-inline-start/.test(css), 'no side bar on form messages');
+});
 process.exit(failed ? 1 : 0);

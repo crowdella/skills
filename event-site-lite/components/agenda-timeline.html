@@ -4,7 +4,7 @@
     {{#each agenda.days}}<div class="agenda-day">
       {{#if agenda.multiDay}}<h3 class="agenda-day__title">{{label}}</h3>{{/if}}
       <ol class="timeline" role="list">{{#each items}}
-        <li class="timeline__item{{#if isBreak}} is-break{{/if}}">
+        <li class="timeline__item{{#if isBreak}} is-break{{/if}}{{#if isKeynote}} is-keynote{{/if}}">
           <time class="timeline__time" datetime="{{start}}">{{time}}</time>
           <div class="timeline__body">
             {{#if typeLabel}}<p class="tag">{{typeLabel}}</p>{{/if}}

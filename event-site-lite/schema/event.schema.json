@@ -120,6 +120,11 @@
         "directions": {
           "type": "string"
         },
+        "photo": {
+          "type": "string",
+          "description": "Optional photo of the venue or the event atmosphere, supplied by the organiser (a path next to event.json). Shown as a full-width band in the brand's duotone. Never a stock photo presented as the real venue."
+        },
+        "photoAlt": { "type": "string", "maxLength": 200 },
         "accessibility": {
           "type": "string"
         }

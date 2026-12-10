@@ -256,7 +256,7 @@ for (const a of [...(ev.agenda || [])].sort((x, y) => new Date(x.start) - new Da
   if (!day) { day = { key, items: [], date: s }; days.push(day); }
   for (const n of a.speakers || []) if (!byName.has(n)) warn(`agenda "${a.title}" names unknown speaker "${n}"`);
   day.items.push({ start: a.start, time: timeRange(s, e), title: a.title || (TYPE_KEYS[a.type] ? t(TYPE_KEYS[a.type]) : ''),
-    typeLabel: ['keynote', 'panel', 'workshop'].includes(a.type) ? t(TYPE_KEYS[a.type]) : '', isBreak: ['break', 'lunch'].includes(a.type),
+    typeLabel: ['keynote', 'panel', 'workshop'].includes(a.type) ? t(TYPE_KEYS[a.type]) : '', isBreak: ['break', 'lunch'].includes(a.type), isKeynote: a.type === 'keynote',
     description: a.description || '', speakerNames: (a.speakers || []).join(', '), speakerLinks: (a.speakers || []).map((n, i) => ({ name: n, sep: i ? ', ' : '', slug: slugify(n) })) });
 }
 days.forEach((d, i) => { d.label = `${t('agenda.day', { n: i + 1 })} · ${fmt({ weekday: 'long', month: 'long', day: 'numeric' }).format(d.date)}`; });
@@ -428,7 +428,7 @@ const view = (pageId) => ({
   aboutMore: ev.format === 'site' && pageId === 'home' && pageIds.includes('about'),
   contacts: ev.contacts || [],
   registerWhy: ((ev.takeaways?.items ?? ev.takeaways) || []).slice(0, 4).map((x) => (typeof x === 'string' ? x : x.title)), showBio: pageId !== 'home' || ev.format === 'landing',
-  venue: { ...(ev.venue || {}), addressLine: [ev.venue?.address, ev.venue?.city, ev.venue?.country].filter(Boolean).join(', '),
+  venue: { ...(ev.venue || {}), photo: copyImg(ev.venue?.photo), photoAlt: ev.venue?.photo ? (ev.venue.photoAlt || ev.venue?.name || '') : '', addressLine: [ev.venue?.address, ev.venue?.city, ev.venue?.country].filter(Boolean).join(', '),
     mapUrl: ev.venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([ev.venue.name, ev.venue.address, ev.venue.city, ev.venue.country].filter(Boolean).join(', '))}` : '',
     onlineText: ev.online ? t('venue.online_only', { platform: ev.online.platform }) : '' },
   faq: ev.faq || [],

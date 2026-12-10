@@ -1,4 +1,5 @@
-<section class="section venue" id="venue" aria-labelledby="venue-title">
+<section class="section venue{{#if venue.photo}} venue--photo{{/if}}" id="venue" aria-labelledby="venue-title">
+  {{#if venue.photo}}<div class="venue__photo"><img src="{{venue.photo}}" alt="{{venue.photoAlt}}" loading="lazy"></div>{{/if}}
   <div class="container venue__grid">
     <h2 id="venue-title">{{t "venue.title"}}</h2>
     <div class="venue__body">

@@ -237,7 +237,7 @@ a:hover { text-decoration-thickness: 2px; }
 .form-status[data-kind="warning"] { background: color-mix(in oklab, var(--brand-accent) 14%, transparent); color: var(--color-text); }
 /* Something needs attention (missing field, already registered, try again): the whole card gets a red edge and the message a red bar. */
 .reg-card[data-state] { border-color: var(--color-danger); box-shadow: 0 0 0 2px var(--color-danger), 0 40px 80px -40px color-mix(in oklab, #000 60%, transparent); }
-.form-status { border-inline-start: 4px solid var(--color-danger); font-weight: 600; }
+.form-status { border: 1px solid color-mix(in oklab, var(--color-danger) 45%, transparent); font-weight: 600; }
 @media (prefers-reduced-motion: no-preference) { .reg-card[data-state] { transition: box-shadow var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); } }
 .register-inactive { border-style: dashed; border-width: 2px; }
 .register-inactive__note { padding: var(--space-xs); border-radius: var(--radius); background: color-mix(in oklab, var(--brand-accent) 16%, transparent); font-weight: 600; }
@@ -629,4 +629,38 @@ a.sponsor__mark:hover { border-color: var(--brand-primary); transform: translate
   .speakers-grid:not(:has(.speaker--photo)) .speaker { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-sm); padding: var(--space-sm); }
   .speakers-grid:not(:has(.speaker--photo)) .speaker__photo { grid-row: span 3; margin: 0; }
   .speakers-grid:not(:has(.speaker--photo)) .speaker > :not(.speaker__photo) { grid-column: 2; }
+}
+
+
+/* ---------- pass A: second photo moment, motion, sponsors, agenda, contacts ---------- */
+/* Venue photo: a full-width band in the same duotone as the hero, so the page reads as one world */
+.venue--photo { padding-top: 0; }
+.venue__photo { position: relative; height: clamp(16rem, 34vw, 30rem); margin-bottom: var(--space-xl); overflow: hidden; background: var(--duo-highlight, var(--brand-primary)); }
+.venue__photo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1) contrast(1.1) brightness(1.04); mix-blend-mode: multiply; }
+.venue__photo::after { content: ""; position: absolute; inset: 0; background: var(--duo-shadow, var(--brand-ink)); mix-blend-mode: lighten; pointer-events: none; }
+
+/* Sponsor logos: quiet until you point at them */
+.sponsor__mark img { filter: grayscale(1); opacity: .72; transition: filter var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out); }
+.sponsor__mark:hover img, .sponsor__mark:focus-visible img { filter: none; opacity: 1; }
+a.sponsor__mark:hover { box-shadow: 0 14px 30px -20px color-mix(in oklab, var(--brand-ink) 45%, transparent); }
+
+/* Agenda: times never wrap mid-range; the keynote row is marked with a tint, not a side bar */
+.timeline__item { grid-template-columns: minmax(max-content, 14rem) minmax(0, 1fr); }
+.timeline__time { white-space: nowrap; }
+.timeline__item.is-keynote { background: color-mix(in oklab, var(--brand-primary) 7%, transparent); padding-inline: var(--space-sm); margin-inline: calc(var(--space-sm) * -1); border-radius: var(--radius); }
+@media (max-width: 640px) { .timeline__item { grid-template-columns: 1fr; } .timeline__item.is-keynote { margin-inline: 0; } }
+
+/* Contacts: heading above, cards across the full width so email addresses fit on one line */
+@media (min-width: 900px) { .contact__grid--cards { grid-template-columns: 1fr; } }
+.contact-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.contact-card a { overflow-wrap: anywhere; word-break: normal; }
+.contact-card__name { font-family: var(--font-heading), var(--font-cjk, system-ui), var(--font-fallback); font-size: var(--text-lg); font-weight: 700; margin: var(--space-3xs) 0 var(--space-2xs) !important; }
+
+/* The one authored scroll moment: the role wall lights up as it enters the screen.
+   Visible by default; only browsers with scroll-driven animations play it, and never with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .audience__roles li { animation: role-in linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    @keyframes role-in { from { opacity: .18; translate: 0 .35em; } to { opacity: 1; translate: 0 0; } }
+  }
 }
