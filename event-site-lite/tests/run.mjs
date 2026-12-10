@@ -473,4 +473,19 @@ t('privacyUrl "none": the organiser can publish without a privacy page, with a w
   const h = read(out, 'index.html');
   expect(!/href="none"/.test(h) && !/href=""/.test(h) && /privacy policy/.test(h) && !/Preview: not ready to publish/.test(h), 'consent text, no fake links, no preview banner');
 });
+t('publish: zip / Netlify Drop / Surge from a publish build; previews are refused', () => {
+  const out = join(tmp, 'pub-site'); okBuild(build(summit(withSheets), out));
+  const pub = (to) => spawnSync('node', [join(SKILL, 'scripts', 'publish.mjs'), out, '--to', to], { encoding: 'utf8' });
+  const z = pub('zip'); expect(z.status === 0 && /Zipped \d+ files/.test(z.stdout), z.stdout + z.stderr);
+  const zipPath = z.stdout.match(/: (\/\S+\.zip)/)[1], buf = readFileSync(zipPath);
+  const eocd = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  const count = buf.readUInt16LE(eocd + 10), names = [];
+  for (let o = buf.readUInt32LE(eocd + 16), i = 0; i < count; i++) { const n = buf.readUInt16LE(o + 28), e = buf.readUInt16LE(o + 30), c = buf.readUInt16LE(o + 32); names.push(buf.toString('utf8', o + 46, o + 46 + n)); o += 46 + n + e + c; }
+  expect(names.includes('index.html') && names.includes('thank-you.html') && !names.some((n) => n.split('/').some((x) => x.startsWith('.'))), 'zip has the site files and no hidden files: ' + names.slice(0, 5));
+  const n = pub('netlify'); expect(n.status === 0 && /app\.netlify\.com\/drop/.test(n.stdout) && /claim/.test(n.stdout), n.stdout);
+  const g = pub('surge'); expect(g.status === 0 && /npx surge ".+" [a-z0-9-]+\.surge\.sh/.test(g.stdout), g.stdout);
+  const prev = join(tmp, 'pub-prev'); okBuild(build(summit(withSheets), prev, ['--preview']));
+  const p = spawnSync('node', [join(SKILL, 'scripts', 'publish.mjs'), prev, '--to', 'zip'], { encoding: 'utf8' });
+  expect(p.status === 1 && /PREVIEW build/.test(p.stderr), p.stderr);
+});
 process.exit(failed ? 1 : 0);

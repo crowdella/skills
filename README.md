@@ -42,7 +42,13 @@ Until you choose, the preview shows registration as inactive. The Google Sheets 
 With Google Sheets, attendees see a thank-you page after registering. Tell the assistant what they should do next, for example *"Zoom will email your joining link within a few minutes. Can't find it? Check your spam folder."* It's saved as `registration.thankYouMessage`. The kit never tells attendees an email is coming unless you write that. If you leave it out, published sites say "Thanks for registering. Add this event to your calendar." Every thank-you page has Add to Calendar buttons.
 
 ### 6. Publish
-The final build prints "Ready to publish". Upload the output folder to any static host: Netlify, Cloudflare Pages, GitHub Pages or your own web server.
+The final build prints "Ready to publish". Then pick how to put it online, always in your own accounts:
+
+- **Netlify Drop** (easiest): `node event-site-lite/scripts/publish.mjs sites/<event-id> --to netlify` zips the site; drag the zip onto app.netlify.com/drop, then sign up free and claim it within the hour.
+- **Surge** (free, own domain free): `--to surge` prints one command to run in your own Terminal.
+- **Your own host**: `--to zip` gives you a zip for any static host or your IT team.
+
+Crowdella never hosts free-kit sites. Hosting on your own domain comes with a free Crowdella account (coming soon).
 
 ### Build without an assistant
 ```bash
